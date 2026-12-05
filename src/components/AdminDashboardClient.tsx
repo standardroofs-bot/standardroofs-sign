@@ -24,7 +24,20 @@ import {
   Layers,
   Sparkles,
   Info,
+  UserPlus,
+  KeyRound,
+  Copy,
+  Check,
 } from "lucide-react";
+
+interface AdminOrgMember {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  title: string;
+  orgRole: string;
+}
 
 interface AdminOrg {
   id: string;
@@ -46,6 +59,7 @@ interface AdminOrg {
   totalRequests: number;
   totalTemplates: number;
   memberCount: number;
+  members?: AdminOrgMember[];
   owner: { name: string; email: string } | null;
   createdAt: string;
 }
@@ -77,9 +91,36 @@ export default function AdminDashboardClient({
 
   // Modal State
   const [selectedOrg, setSelectedOrg] = useState<AdminOrg | null>(null);
-  const [modalTab, setModalTab] = useState<"plan" | "dedicated" | "notes">("plan");
+  const [modalTab, setModalTab] = useState<"plan" | "dedicated" | "users" | "notes">("plan");
   const [updating, setUpdating] = useState(false);
   const [feedback, setFeedback] = useState("");
+
+  // Create User & Access Modal State
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newTitle, setNewTitle] = useState("Authorized User");
+  const [newPlatformRole, setNewPlatformRole] = useState<"STAFF" | "ADMIN" | "SUPER_ADMIN">("ADMIN");
+  const [orgMode, setOrgMode] = useState<"EXISTING" | "NEW">("EXISTING");
+  const [targetOrgId, setTargetOrgId] = useState(initialOrganizations[0]?.id || "");
+  const [newOrgName, setNewOrgName] = useState("");
+  const [newOrgPlan, setNewOrgPlan] = useState<"FREE" | "PRO" | "ENTERPRISE" | "PRIVATE_VAULT">("PRO");
+  const [newOrgRole, setNewOrgRole] = useState<"MEMBER" | "ADMIN" | "OWNER">("ADMIN");
+  const [creatingUser, setCreatingUser] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [createdCredentials, setCreatedCredentials] = useState<{
+    name: string;
+    email: string;
+    password: string;
+    role: string;
+    orgName: string;
+  } | null>(null);
+  const [copiedCreds, setCopiedCreds] = useState(false);
+
+  // Per-member password reset inside Manage Tenant
+  const [resetPasswords, setResetPasswords] = useState<Record<string, string>>({});
+  const [resettingUserId, setResettingUserId] = useState<string | null>(null);
 
   // Edit fields
   const [editPlan, setEditPlan] = useState("FREE");
@@ -228,6 +269,103 @@ export default function AdminDashboardClient({
     }
   }
 
+  function generateNeutralPassword(): string {
+    const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let suffix = "";
+    for (let i = 0; i < 6; i++) {
+      suffix += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return `SignPass#${suffix}`;
+  }
+
+  async function refreshAdminData() {
+    const res = await fetch("/api/admin", { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      setMetrics(data.metrics);
+      setOrganizations(data.organizations);
+      if (selectedOrg) {
+        const updated = (data.organizations as AdminOrg[]).find((o) => o.id === selectedOrg.id);
+        if (updated) setSelectedOrg(updated);
+      }
+    }
+  }
+
+  async function handleCreateUser(e: React.FormEvent) {
+    e.preventDefault();
+    setCreateError("");
+    setCreatingUser(true);
+    try {
+      const res = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_user",
+          name: newName,
+          email: newEmail,
+          password: newPassword,
+          title: newTitle,
+          role: newPlatformRole,
+          orgMode,
+          organizationId: targetOrgId,
+          newOrgName,
+          planTier: newOrgPlan,
+          orgRole: orgMode === "NEW" ? "OWNER" : newOrgRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCreateError(data.error || "Failed to create user access.");
+        return;
+      }
+      setCreatedCredentials({
+        name: data.user.name,
+        email: data.user.email,
+        password: newPassword,
+        role: data.user.role,
+        orgName: data.organization.name,
+      });
+      setCopiedCreds(false);
+      await refreshAdminData();
+      router.refresh();
+    } catch {
+      setCreateError("Network error while creating user access.");
+    } finally {
+      setCreatingUser(false);
+    }
+  }
+
+  async function handleResetMemberPassword(orgId: string, userId: string, userEmail: string) {
+    const pwd = (resetPasswords[userId] || "").trim();
+    if (pwd.length < 6) {
+      setFeedback("Password must be at least 6 characters.");
+      return;
+    }
+    setResettingUserId(userId);
+    setFeedback("");
+    try {
+      const res = await fetch("/api/admin", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "set_user_password",
+          organizationId: orgId,
+          userId,
+          password: pwd,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback(data.error || "Failed to update password.");
+        return;
+      }
+      setFeedback(`Updated login password for ${userEmail} successfully.`);
+      setResetPasswords((prev) => ({ ...prev, [userId]: "" }));
+    } finally {
+      setResettingUserId(null);
+    }
+  }
+
   async function handleSaveNotes() {
     if (!selectedOrg) return;
     setUpdating(true);
@@ -306,7 +444,28 @@ export default function AdminDashboardClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setCreateError("");
+              setCreatedCredentials(null);
+              setNewName("");
+              setNewEmail("");
+              setNewPassword(generateNeutralPassword());
+              setNewTitle("Authorized User");
+              setNewPlatformRole("ADMIN");
+              setOrgMode("EXISTING");
+              setTargetOrgId(organizations[0]?.id || "");
+              setNewOrgName("");
+              setCreateOpen(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold transition cursor-pointer shadow-sm"
+          >
+            <UserPlus className="w-4 h-4" />
+            Create User ID &amp; Access
+          </button>
+
           <Link
             href="/dashboard"
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold transition"
@@ -649,6 +808,17 @@ export default function AdminDashboardClient({
               </button>
               <button
                 type="button"
+                onClick={() => setModalTab("users")}
+                className={`flex-1 py-3 text-center border-b-2 cursor-pointer transition ${
+                  modalTab === "users"
+                    ? "border-indigo-600 text-indigo-700 bg-white"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                Users &amp; Passwords
+              </button>
+              <button
+                type="button"
                 onClick={() => setModalTab("notes")}
                 className={`flex-1 py-3 text-center border-b-2 cursor-pointer transition ${
                   modalTab === "notes"
@@ -849,7 +1019,101 @@ export default function AdminDashboardClient({
                 </div>
               )}
 
-              {/* TAB 3: ADMIN NOTES & EMERGENCY ACTIONS */}
+              {/* TAB 3: USERS & PASSWORD ACCESS */}
+              {modalTab === "users" && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        Authorized Users ({selectedOrg.members?.length || 0})
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        Set or reset a login password for any user inside this organization.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreateError("");
+                        setCreatedCredentials(null);
+                        setNewName("");
+                        setNewEmail("");
+                        setNewPassword(generateNeutralPassword());
+                        setOrgMode("EXISTING");
+                        setTargetOrgId(selectedOrg.id);
+                        setSelectedOrg(null);
+                        setCreateOpen(true);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      Add User
+                    </button>
+                  </div>
+
+                  <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
+                    {(selectedOrg.members || []).length === 0 ? (
+                      <div className="p-6 text-center text-slate-500">
+                        No users attached to this workspace yet.
+                      </div>
+                    ) : (
+                      (selectedOrg.members || []).map((m) => (
+                        <div key={m.id} className="p-3.5 bg-white space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <div>
+                              <div className="font-bold text-slate-900">{m.name}</div>
+                              <div className="text-[11px] text-slate-500 font-mono">{m.email}</div>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-bold text-[10px]">
+                                {m.orgRole}
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-[10px]">
+                                {m.role}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <input
+                              type="text"
+                              placeholder="Enter new password (min 6 chars)"
+                              value={resetPasswords[m.id] || ""}
+                              onChange={(e) =>
+                                setResetPasswords((prev) => ({ ...prev, [m.id]: e.target.value }))
+                              }
+                              className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setResetPasswords((prev) => ({
+                                  ...prev,
+                                  [m.id]: generateNeutralPassword(),
+                                }))
+                              }
+                              className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-[11px] cursor-pointer"
+                            >
+                              Generate
+                            </button>
+                            <button
+                              type="button"
+                              disabled={resettingUserId === m.id}
+                              onClick={() => handleResetMemberPassword(selectedOrg.id, m.id, m.email)}
+                              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[11px] cursor-pointer flex items-center gap-1"
+                            >
+                              <KeyRound className="w-3 h-3" />
+                              {resettingUserId === m.id ? "Saving..." : "Set Password"}
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: ADMIN NOTES & EMERGENCY ACTIONS */}
               {modalTab === "notes" && (
                 <div className="space-y-4">
                   <div>
@@ -922,6 +1186,263 @@ export default function AdminDashboardClient({
                     </div>
                   </div>
                 </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create User ID & Grant Access Modal */}
+      {createOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-6 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+              <div>
+                <div className="text-xs text-amber-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                  <UserPlus className="w-3.5 h-3.5" />
+                  Super Admin Access Provisioning
+                </div>
+                <h3 className="text-lg font-bold text-white mt-0.5">
+                  Create User ID &amp; Password Access
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto text-xs space-y-4">
+              {createdCredentials ? (
+                <div className="space-y-4">
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2">
+                    <div className="font-bold text-sm flex items-center gap-1.5 text-emerald-800">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      User Account Created &amp; Access Granted
+                    </div>
+                    <p className="text-[11px] text-emerald-800">
+                      Share these login credentials securely with <strong>{createdCredentials.name}</strong>:
+                    </p>
+                    <div className="bg-white rounded-xl border border-emerald-200 p-3 font-mono text-xs space-y-1">
+                      <div>Login URL: https://standardesignature.com/login</div>
+                      <div>User ID (Email): {createdCredentials.email}</div>
+                      <div>Password: {createdCredentials.password}</div>
+                      <div>Workspace: {createdCredentials.orgName}</div>
+                      <div>Role: {createdCredentials.role}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const text = `Standard e-Sign Login Access\nURL: https://standardesignature.com/login\nEmail ID: ${createdCredentials.email}\nPassword: ${createdCredentials.password}\nWorkspace: ${createdCredentials.orgName}\nRole: ${createdCredentials.role}`;
+                        navigator.clipboard.writeText(text);
+                        setCopiedCreds(true);
+                      }}
+                      className="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedCreds ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedCreds ? "Copied Login Credentials!" : "Copy Login Credentials"}
+                    </button>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreatedCredentials(null);
+                        setNewName("");
+                        setNewEmail("");
+                        setNewPassword(generateNeutralPassword());
+                      }}
+                      className="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Create Another User
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCreateOpen(false)}
+                      className="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleCreateUser} className="space-y-3.5">
+                  {createError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 font-medium">
+                      {createError}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Full Name</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Karthik R"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                        className="w-full p-2.5 rounded-xl border border-slate-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Designation / Title</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Operations Manager"
+                        value={newTitle}
+                        onChange={(e) => setNewTitle(e.target.value)}
+                        className="w-full p-2.5 rounded-xl border border-slate-200"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-bold text-slate-700 block mb-1">Login Email ID</label>
+                    <input
+                      type="email"
+                      required
+                      placeholder="user@company.com"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      className="w-full p-2.5 rounded-xl border border-slate-200 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-bold text-slate-700 block mb-1">Login Password</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        required
+                        minLength={6}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="flex-1 p-2.5 rounded-xl border border-slate-200 font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setNewPassword(generateNeutralPassword())}
+                        className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer"
+                      >
+                        Generate
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Platform Access Role</label>
+                      <select
+                        value={newPlatformRole}
+                        onChange={(e) =>
+                          setNewPlatformRole(e.target.value as "STAFF" | "ADMIN" | "SUPER_ADMIN")
+                        }
+                        className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-semibold"
+                      >
+                        <option value="STAFF">STAFF (Standard User)</option>
+                        <option value="ADMIN">ADMIN (Org Admin)</option>
+                        <option value="SUPER_ADMIN">SUPER_ADMIN (Platform Owner)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="font-bold text-slate-700 block mb-1">Workspace Mode</label>
+                      <select
+                        value={orgMode}
+                        onChange={(e) => setOrgMode(e.target.value as "EXISTING" | "NEW")}
+                        className="w-full p-2.5 rounded-xl border border-slate-200 bg-white font-semibold"
+                      >
+                        <option value="EXISTING">Existing Organization</option>
+                        <option value="NEW">Create New Organization</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {orgMode === "EXISTING" ? (
+                    <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Organization</label>
+                        <select
+                          value={targetOrgId}
+                          onChange={(e) => setTargetOrgId(e.target.value)}
+                          className="w-full p-2 rounded-xl border border-slate-200 bg-white"
+                        >
+                          {organizations.map((o) => (
+                            <option key={o.id} value={o.id}>
+                              {o.name} ({o.planTier})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Workspace Role</label>
+                        <select
+                          value={newOrgRole}
+                          onChange={(e) =>
+                            setNewOrgRole(e.target.value as "MEMBER" | "ADMIN" | "OWNER")
+                          }
+                          className="w-full p-2 rounded-xl border border-slate-200 bg-white"
+                        >
+                          <option value="MEMBER">MEMBER</option>
+                          <option value="ADMIN">ADMIN</option>
+                          <option value="OWNER">OWNER</option>
+                        </select>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">New Company Name</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Apex Builders Pvt Ltd"
+                          value={newOrgName}
+                          onChange={(e) => setNewOrgName(e.target.value)}
+                          className="w-full p-2 rounded-xl border border-slate-200 bg-white"
+                        />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Initial Plan Tier</label>
+                        <select
+                          value={newOrgPlan}
+                          onChange={(e) =>
+                            setNewOrgPlan(
+                              e.target.value as "FREE" | "PRO" | "ENTERPRISE" | "PRIVATE_VAULT"
+                            )
+                          }
+                          className="w-full p-2 rounded-xl border border-slate-200 bg-white"
+                        >
+                          <option value="FREE">Starter Free (₹0)</option>
+                          <option value="PRO">Business Pro (₹499)</option>
+                          <option value="ENTERPRISE">Enterprise 1TB (₹1,499)</option>
+                          <option value="PRIVATE_VAULT">Private Vault (₹4,999)</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setCreateOpen(false)}
+                      className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={creatingUser}
+                      className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer"
+                    >
+                      {creatingUser ? "Creating..." : "Create User & Grant Access"}
+                    </button>
+                  </div>
+                </form>
               )}
             </div>
           </div>

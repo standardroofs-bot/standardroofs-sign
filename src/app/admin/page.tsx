@@ -33,7 +33,7 @@ export default async function AdminPage() {
       include: {
         memberships: {
           include: {
-            user: { select: { id: true, name: true, email: true, role: true } },
+            user: { select: { id: true, name: true, email: true, role: true, title: true } },
           },
         },
         _count: {
@@ -88,6 +88,14 @@ export default async function AdminPage() {
       totalRequests: org._count.requests,
       totalTemplates: org._count.templates,
       memberCount: org.memberships.length,
+      members: org.memberships.map((m) => ({
+        id: m.user.id,
+        name: m.user.name,
+        email: m.user.email,
+        role: m.user.role,
+        title: m.user.title,
+        orgRole: m.role,
+      })),
       owner: ownerMembership
         ? {
             name: ownerMembership.user.name,
