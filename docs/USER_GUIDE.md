@@ -273,9 +273,10 @@ Click **Cloud Drive** in the navigation bar to access your organization's storag
 ### Real Physical Storage Metering:
 * Your drive shows **true, byte-by-byte storage** consumed on disk or Cloudflare R2 / AWS S3.
 * **Plan Quotas:**
-  * **Starter Free:** 10 documents/month limit • 1 GB Cloud Storage.
-  * **Business Pro:** Unlimited documents • 100 GB Cloud Storage (₹1,499/mo).
-  * **Enterprise 1TB:** Unlimited documents • 1,024 GB Cloud Storage (₹4,999/mo).
+  * **Starter Free:** 10 documents/month limit • 1 GB Cloud Storage (₹0/mo).
+  * **Business Pro:** Unlimited documents • 100 GB Cloud Storage (₹499/mo).
+  * **Enterprise 1TB:** Unlimited documents • 1,024 GB Cloud Storage • API & Bulk CSV (₹1,499/mo).
+  * **Private Vault:** Unlimited documents • 5 TB Dedicated Private DB & Storage Silo (₹4,999/mo).
 
 ---
 

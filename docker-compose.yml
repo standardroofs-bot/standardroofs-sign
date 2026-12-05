@@ -1,7 +1,7 @@
 services:
-  standardroofs-sign:
+  standard-esign:
     build: .
-    container_name: standardroofs-sign
+    container_name: standard-esign
     restart: unless-stopped
     ports:
       - "3030:3030"
@@ -9,5 +9,3 @@ services:
       - .env
     volumes:
       - ./storage:/app/storage
-      - ./prisma:/app/prisma
-

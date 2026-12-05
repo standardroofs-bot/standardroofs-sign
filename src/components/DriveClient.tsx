@@ -261,7 +261,7 @@ export default function DriveClient({
           </div>
         </div>
 
-        {/* Pricing Tiers: Free / Pro (100 GB) / Enterprise (1 TB) */}
+        {/* Pricing Tiers: Free / Pro (₹499) / Enterprise (₹1,499) / Private Vault (₹4,999) */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
@@ -273,11 +273,12 @@ export default function DriveClient({
             </span>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {Object.values(PLANS).map((p) => {
               const isCurrent = currentTier === p.id;
               const isPro = p.id === "PRO";
               const isEnt = p.id === "ENTERPRISE";
+              const isVault = p.id === "PRIVATE_VAULT";
 
               return (
                 <div
@@ -301,6 +302,8 @@ export default function DriveClient({
                             ? "bg-indigo-100 text-indigo-800"
                             : isEnt
                             ? "bg-purple-100 text-purple-800"
+                            : isVault
+                            ? "bg-amber-100 text-amber-900"
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >
@@ -345,6 +348,8 @@ export default function DriveClient({
                             ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20"
                             : isEnt
                             ? "bg-purple-700 hover:bg-purple-800 text-white shadow-sm shadow-purple-700/20"
+                            : isVault
+                            ? "bg-amber-700 hover:bg-amber-800 text-white shadow-sm shadow-amber-700/20"
                             : "bg-slate-900 hover:bg-slate-800 text-white shadow-xs"
                         }`}
                       >

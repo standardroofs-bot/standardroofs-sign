@@ -192,19 +192,20 @@ In production, container filesystems are ephemeral. Standard e-Sign includes a b
 ### Step 4: Live Payment Gateway (Razorpay)
 1. In your **Razorpay Dashboard**, switch to **Live Mode**.
 2. Copy `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` and paste them into your production environment variables.
-3. Subscription billing (₹1,499/mo Business Pro and ₹4,999/mo Enterprise) will immediately deposit revenue into your corporate bank account.
+3. Subscription billing (₹499/mo Business Pro, ₹1,499/mo Enterprise, and ₹4,999/mo Private Vault) will immediately deposit revenue into your corporate bank account.
 
 ---
 
 ## 💰 Commercial SaaS Pricing Tiers
 
-Standard e-Sign comes pre-configured with 3 revenue tiers managed via Razorpay:
+Standard e-Sign comes pre-configured with 4 revenue tiers managed via Razorpay:
 
 | Tier | Price | Monthly Docs | Cloud Storage | Key Features |
 | :--- | :---: | :---: | :---: | :--- |
 | **Starter Free** | ₹0 | 10 Docs/mo | 1 GB | Biometric Selfie, GPS Proof, Section 65B Certificate, WhatsApp 1-Click Delivery |
-| **Business Pro** | ₹1,499 / mo | **Unlimited** | **100 GB** | All Free Features + In-Browser PDF Editor, Team Management, Custom Branding |
-| **Enterprise 1TB** | ₹4,999 / mo | **Unlimited** | **1,024 GB (1 TB)** | All Pro Features + Dedicated Private Database Silo, Custom SMTP, Priority SLA |
+| **Business Pro** | ₹499 / mo | **Unlimited** | **100 GB** | All Free Features + In-Browser PDF Editor, Team Management, Custom Branding |
+| **Enterprise 1TB** | ₹1,499 / mo | **Unlimited** | **1,024 GB (1 TB)** | All Pro Features + Bulk CSV Broadcast, Custom SMTP, REST API & Webhooks |
+| **Private Vault** | ₹4,999 / mo | **Unlimited** | **5,120 GB (5 TB)** | Dedicated Private PostgreSQL DB Silo + Private R2/S3 Bucket + White-Label SLA |
 
 ---
 

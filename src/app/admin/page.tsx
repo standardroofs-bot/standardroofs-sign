@@ -45,7 +45,7 @@ export default async function AdminPage() {
 
   let totalStorageBytes = BigInt(0);
   let estimatedMRR = 0;
-  const tierCount = { FREE: 0, PRO: 0, ENTERPRISE: 0 };
+  const tierCount = { FREE: 0, PRO: 0, ENTERPRISE: 0, PRIVATE_VAULT: 0 };
 
   const serializedOrgs = organizations.map((org) => {
     const usedBytes = org.storageUsedBytes ?? BigInt(0);
@@ -53,11 +53,14 @@ export default async function AdminPage() {
 
     const tier = (org.planTier || "FREE").toUpperCase() as PlanTier;
     if (tier === "PRO") {
-      estimatedMRR += 1499;
+      estimatedMRR += PLANS.PRO.priceInr;
       tierCount.PRO++;
     } else if (tier === "ENTERPRISE") {
-      estimatedMRR += 4999;
+      estimatedMRR += PLANS.ENTERPRISE.priceInr;
       tierCount.ENTERPRISE++;
+    } else if (tier === "PRIVATE_VAULT") {
+      estimatedMRR += PLANS.PRIVATE_VAULT.priceInr;
+      tierCount.PRIVATE_VAULT++;
     } else {
       tierCount.FREE++;
     }

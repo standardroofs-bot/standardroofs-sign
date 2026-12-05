@@ -9,50 +9,57 @@ datasource db {
 }
 
 model Organization {
-  id                     String             @id @default(cuid())
-  name                   String
-  slug                   String             @unique
-  tagline                String             @default("Document Signing & Approvals")
-  website                String             @default("")
-  email                  String             @default("")
-  phone                  String             @default("")
-  address                String             @default("")
-  accentColor            String             @default("#991B1B")
-  publicBaseUrl          String             @default("")
-  accountType            String             @default("BUSINESS") // INDIVIDUAL | BUSINESS
-  gstin                  String             @default("")
-  
+  id                    String   @id @default(cuid())
+  name                  String
+  slug                  String   @unique
+  tagline               String   @default("Document Signing & Approvals")
+  website               String   @default("")
+  email                 String   @default("")
+  phone                 String   @default("")
+  address               String   @default("")
+  accentColor           String   @default("#991B1B")
+  publicBaseUrl         String   @default("")
+  accountType           String   @default("BUSINESS") // INDIVIDUAL | BUSINESS
+  gstin                 String   @default("")
+
   // Plan & Quota Tracking
-  planTier               String             @default("FREE") // FREE | PRO | ENTERPRISE
-  storageLimitBytes      BigInt             @default(1073741824) // 1 GB (FREE), 100 GB (PRO), 1 TB (ENTERPRISE)
-  storageUsedBytes       BigInt             @default(0)
-  monthlyDocLimit        Int                @default(10) // 10 (FREE), -1 (Unlimited)
-  docsSentThisMonth      Int                @default(0)
-  billingCycleResetAt    DateTime?
-  
+  planTier              String   @default("FREE") // FREE | PRO | ENTERPRISE | PRIVATE_VAULT
+  storageLimitBytes     BigInt   @default(1073741824) // 1 GB (FREE), 100 GB (PRO), 1 TB (ENTERPRISE), 5 TB (PRIVATE_VAULT)
+  storageUsedBytes      BigInt   @default(0)
+  monthlyDocLimit       Int      @default(10) // 10 (FREE), -1 (Unlimited)
+  docsSentThisMonth     Int      @default(0)
+  billingCycleResetAt   DateTime?
+
   // Razorpay Commercial Subscription
   razorpayCustomerId     String?
   razorpaySubscriptionId String?
 
+  // Customer Account Lifecycle & Isolation
+  status                 String  @default("ACTIVE") // ACTIVE | SUSPENDED | CANCELLED
+  isEnterpriseDedicated  Boolean @default(false)    // If true, routes to isolated private storage/DB
+  customDatabaseUrl      String  @default("")       // Dedicated private database connection string
+  customStorageBucket    String  @default("")       // Dedicated private S3/R2 bucket
+  adminNotes             String  @default("")       // Internal notes by Super Admin
+
   // Legacy fallback compatibility fields
-  plan                   String             @default("STARTER_10GB")
-  storageQuotaBytes      BigInt             @default(10737418240)
+  plan                   String  @default("STARTER_10GB")
+  storageQuotaBytes      BigInt  @default(10737418240)
 
   // Custom SMTP & Notifications
-  smtpHost               String             @default("")
-  smtpPort               Int                @default(587)
-  smtpUser               String             @default("")
-  smtpPass               String             @default("")
-  smtpFrom               String             @default("")
-  whatsappWebhookUrl     String             @default("")
-  smsWebhookUrl          String             @default("")
-  fast2smsApiKey         String             @default("")
-  whatsappApiToken       String             @default("")
-  whatsappPhoneNumberId String             @default("")
-  msg91AuthKey           String             @default("")
-  msg91TemplateId        String             @default("")
-  createdAt              DateTime           @default(now())
-  updatedAt              DateTime           @updatedAt
+  smtpHost               String  @default("")
+  smtpPort               Int     @default(587)
+  smtpUser               String  @default("")
+  smtpPass               String  @default("")
+  smtpFrom               String  @default("")
+  whatsappWebhookUrl     String  @default("")
+  smsWebhookUrl          String  @default("")
+  fast2smsApiKey         String  @default("")
+  whatsappApiToken       String  @default("")
+  whatsappPhoneNumberId  String  @default("")
+  msg91AuthKey           String  @default("")
+  msg91TemplateId        String  @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
   memberships            Membership[]
   templates              Template[]
@@ -64,7 +71,7 @@ model User {
   name         String
   email        String             @unique
   passwordHash String
-  role         String             @default("STAFF") // ADMIN | STAFF
+  role         String             @default("STAFF") // SUPER_ADMIN | ADMIN | STAFF
   title        String             @default("Member")
   activeOrgId  String?
   createdAt    DateTime           @default(now())
@@ -90,28 +97,29 @@ model Membership {
 }
 
 model CompanySettings {
-  id                 String   @id @default("default")
-  companyName        String   @default("Standard Roofs")
-  tagline            String   @default("Document Signing & Approvals")
-  website            String   @default("https://www.standardroofs.in")
-  email              String   @default("info@standardroofs.in")
-  phone              String   @default("+91-86084-75787")
-  address            String   @default("Erode, Tamil Nadu, India")
-  accentColor        String   @default("#991B1B")
-  publicBaseUrl      String   @default("")
-  smtpHost           String   @default("")
-  smtpPort           Int      @default(587)
-  smtpUser           String   @default("")
-  smtpPass           String   @default("")
-  smtpFrom           String   @default("Standard Roofs <info@standardroofs.in>")
-  whatsappWebhookUrl String   @default("")
-  smsWebhookUrl      String   @default("")
-  fast2smsApiKey     String   @default("")
-  whatsappApiToken   String   @default("")
-  whatsappPhoneNumberId String @default("")
-  msg91AuthKey       String   @default("")
-  msg91TemplateId    String   @default("")
-  updatedAt          DateTime @updatedAt
+  id                    String   @id @default("default")
+  companyName           String   @default("Standard e-Sign")
+  tagline               String   @default("Document Signing & Approvals")
+  website               String   @default("https://standardesign.in")
+  email                 String   @default("support@standardesign.in")
+  phone                 String   @default("")
+  address               String   @default("")
+  accentColor           String   @default("#991B1B")
+  publicBaseUrl         String   @default("")
+  smtpHost              String   @default("")
+  smtpPort              Int      @default(587)
+  smtpUser              String   @default("")
+  smtpPass              String   @default("")
+  smtpFrom              String   @default("Standard e-Sign <noreply@standardesign.in>")
+  whatsappWebhookUrl    String   @default("")
+  smsWebhookUrl         String   @default("")
+  fast2smsApiKey        String   @default("")
+  whatsappApiToken      String   @default("")
+  whatsappPhoneNumberId String   @default("")
+  msg91AuthKey          String   @default("")
+  msg91TemplateId       String   @default("")
+  googleMapsApiKey      String   @default("")
+  updatedAt             DateTime @updatedAt
 }
 
 model Template {
@@ -139,32 +147,36 @@ model Template {
 }
 
 model SignatureRequest {
-  id                   String       @id @default(cuid())
-  organizationId       String       @default("org_standard_roofs")
-  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  title                String
-  projectName          String       @default("")
-  category             String       @default("QUOTATION_BOQ")
-  message              String       @default("")
-  status               String       @default("PENDING") // PENDING | PARTIAL | COMPLETED | VOIDED
-  signingOrder         String       @default("SEQUENTIAL") // SEQUENTIAL | PARALLEL
-  requirePhotoLocation Boolean      @default(false)
-  originalPdfPath      String
-  signedPdfPath        String?
-  fileSizeBytes        Int          @default(0)
-  originalHash         String
-  signedHash           String?
-  fieldsJson           String       @default("[]")
-  templateId           String?
-  template             Template?    @relation(fields: [templateId], references: [id])
-  createdById          String
-  createdBy            User         @relation(fields: [createdById], references: [id])
-  signers              Signer[]
-  auditEvents          AuditEvent[]
-  expiresAt            DateTime?
-  lastReminderAt       DateTime?
-  createdAt            DateTime     @default(now())
-  completedAt          DateTime?
+  id                      String       @id @default(cuid())
+  organizationId          String       @default("org_standard_roofs")
+  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  title                   String
+  projectName             String       @default("")
+  category                String       @default("QUOTATION_BOQ")
+  message                 String       @default("")
+  status                  String       @default("PENDING") // PENDING | PARTIAL | COMPLETED | VOIDED | DECLINED | EXPIRED
+  declinedReason          String?
+  signingOrder            String       @default("SEQUENTIAL") // SEQUENTIAL | PARALLEL
+  requirePhotoLocation    Boolean      @default(false)
+  isConfidential          Boolean      @default(false)
+  accessPasscode          String?
+  requiredAttachmentsJson String       @default("[]")
+  originalPdfPath         String
+  signedPdfPath           String?
+  fileSizeBytes           Int          @default(0)
+  originalHash            String
+  signedHash              String?
+  fieldsJson              String       @default("[]")
+  templateId              String?
+  template                Template?    @relation(fields: [templateId], references: [id])
+  createdById             String
+  createdBy               User         @relation(fields: [createdById], references: [id])
+  signers                 Signer[]
+  auditEvents             AuditEvent[]
+  expiresAt               DateTime?
+  lastReminderAt          DateTime?
+  createdAt               DateTime     @default(now())
+  completedAt             DateTime?
 
   @@index([organizationId])
   @@index([status])
@@ -193,6 +205,12 @@ model Signer {
   locationLabel      String?
   locationAddress    String?
   locationCapturedAt DateTime?
+  accessPasscode     String?
+  passcodeVerifiedAt DateTime?
+  attachmentsJson    String           @default("[]")
+  declinedReason     String?
+  declinedAt         DateTime?
+  reassignedReason   String?
   fieldValuesJson    String           @default("{}")
   auditEvents        AuditEvent[]
 
@@ -206,7 +224,7 @@ model AuditEvent {
   request     SignatureRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
   signerId    String?
   signer      Signer?          @relation(fields: [signerId], references: [id], onDelete: SetNull)
-  action      String // CREATED | SENT | VIEWED | SIGNED | COMPLETED | VOIDED
+  action      String           // CREATED | SENT | VIEWED | SIGNED | COMPLETED | VOIDED
   details     String           @default("")
   ipAddress   String?
   userAgent   String?
@@ -216,4 +234,3 @@ model AuditEvent {
   @@index([requestId])
   @@index([action])
 }
-

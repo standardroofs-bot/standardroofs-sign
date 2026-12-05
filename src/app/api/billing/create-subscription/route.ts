@@ -70,7 +70,14 @@ export async function POST(req: Request) {
         planTier: targetPlan.id,
         storageLimitBytes: targetPlan.storageLimitBytes,
         monthlyDocLimit: targetPlan.monthlyDocLimit,
-        plan: targetPlan.id === "ENTERPRISE" ? "ENTERPRISE_1TB" : "PRO_100GB",
+        plan:
+          targetPlan.id === "PRIVATE_VAULT"
+            ? "VAULT_5TB"
+            : targetPlan.id === "ENTERPRISE"
+            ? "ENTERPRISE_1TB"
+            : targetPlan.id === "PRO"
+            ? "PRO_100GB"
+            : "STARTER_10GB",
         storageQuotaBytes: targetPlan.storageLimitBytes,
       },
     });

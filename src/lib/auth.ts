@@ -121,3 +121,12 @@ export async function getSessionUser() {
   };
 }
 
+/** Checks whether the authenticated user belongs to the target organization or holds SUPER_ADMIN. */
+export function userCanAccessOrganization(
+  user: NonNullable<Awaited<ReturnType<typeof getSessionUser>>>,
+  organizationId: string
+): boolean {
+  if (user.role === "SUPER_ADMIN") return true;
+  return user.organizations.some((org) => org.id === organizationId);
+}
+

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
 import { readPdfBuffer } from "@/lib/storage";
 import { PDFDocument } from "pdf-lib";
 
@@ -21,6 +21,9 @@ export async function GET(
   const request = await prisma.signatureRequest.findUnique({ where: { id } });
   if (!request) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (!userCanAccessOrganization(user, request.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const safeName = request.title.replace(/[^a-zA-Z0-9_-]/g, "_");

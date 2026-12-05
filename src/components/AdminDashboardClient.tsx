@@ -59,7 +59,7 @@ interface AdminDashboardProps {
     completedRequests: number;
     totalStorageBytes: string;
     estimatedMRR: number;
-    tierCount: { FREE: number; PRO: number; ENTERPRISE: number };
+    tierCount: { FREE: number; PRO: number; ENTERPRISE: number; PRIVATE_VAULT?: number };
   };
   initialOrganizations: AdminOrg[];
 }
@@ -350,7 +350,7 @@ export default function AdminDashboardClient({
               Monthly Recurring Revenue (MRR)
             </div>
             <div className="text-[11px] text-indigo-600 font-semibold mt-0.5">
-              {metrics.tierCount.PRO} Pro • {metrics.tierCount.ENTERPRISE} Enterprise
+              {metrics.tierCount.PRO} Pro • {metrics.tierCount.ENTERPRISE} Ent • {metrics.tierCount.PRIVATE_VAULT || 0} Vault
             </div>
           </div>
         </div>
@@ -425,9 +425,10 @@ export default function AdminDashboardClient({
               className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none"
             >
               <option value="ALL">All Plans</option>
-              <option value="FREE">Starter Free</option>
-              <option value="PRO">Business Pro (₹1,499)</option>
-              <option value="ENTERPRISE">Enterprise (₹4,999)</option>
+              <option value="FREE">Starter Free (₹0)</option>
+              <option value="PRO">Business Pro (₹499)</option>
+              <option value="ENTERPRISE">Enterprise 1TB (₹1,499)</option>
+              <option value="PRIVATE_VAULT">Private Vault (₹4,999)</option>
             </select>
 
             {/* Status Filter */}
@@ -479,7 +480,12 @@ export default function AdminDashboardClient({
 
                     {/* Plan Tier Badge */}
                     <td className="py-3.5 px-4">
-                      {org.planTier === "ENTERPRISE" ? (
+                      {org.planTier === "PRIVATE_VAULT" ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300 font-bold text-[10px] uppercase">
+                          <Lock className="w-3 h-3" />
+                          Private Vault
+                        </span>
+                      ) : org.planTier === "ENTERPRISE" ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-bold text-[10px] uppercase">
                           <Sparkles className="w-3 h-3" />
                           Enterprise 1TB
@@ -669,8 +675,8 @@ export default function AdminDashboardClient({
                     <label className="font-bold text-slate-700 block mb-1">
                       Subscription Plan Tier
                     </label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(["FREE", "PRO", "ENTERPRISE"] as const).map((t) => (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {(["FREE", "PRO", "ENTERPRISE", "PRIVATE_VAULT"] as const).map((t) => (
                         <button
                           key={t}
                           type="button"
@@ -685,6 +691,9 @@ export default function AdminDashboardClient({
                             } else if (t === "ENTERPRISE") {
                               setEditDocLimit(-1);
                               setEditStorageLimitGb(1024);
+                            } else if (t === "PRIVATE_VAULT") {
+                              setEditDocLimit(-1);
+                              setEditStorageLimitGb(5120);
                             }
                           }}
                           className={`p-3 rounded-xl border text-center font-bold transition cursor-pointer ${
@@ -693,9 +702,10 @@ export default function AdminDashboardClient({
                               : "border-slate-200 hover:bg-slate-50 text-slate-700"
                           }`}
                         >
-                          {t === "FREE" && "Starter Free"}
-                          {t === "PRO" && "Business Pro"}
-                          {t === "ENTERPRISE" && "Enterprise 1TB"}
+                          {t === "FREE" && "Free (₹0)"}
+                          {t === "PRO" && "Pro (₹499)"}
+                          {t === "ENTERPRISE" && "Enterprise (₹1,499)"}
+                          {t === "PRIVATE_VAULT" && "Vault (₹4,999)"}
                         </button>
                       ))}
                     </div>
@@ -728,7 +738,7 @@ export default function AdminDashboardClient({
                         className="w-full p-2.5 rounded-xl border border-slate-200"
                       />
                       <span className="text-[10px] text-slate-400">
-                        1 GB (Free) • 100 GB (Pro) • 1024 GB (Enterprise)
+                        1 GB (Free) • 100 GB (Pro) • 1024 GB (Enterprise) • 5120 GB (Vault)
                       </span>
                     </div>
                   </div>

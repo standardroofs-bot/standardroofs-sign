@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
 
 export async function GET(
   _req: Request,
@@ -25,6 +25,9 @@ export async function GET(
   if (!request) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
+  if (!userCanAccessOrganization(user, request.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   return NextResponse.json({ request });
 }
@@ -39,6 +42,17 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  const existing = await prisma.signatureRequest.findUnique({
+    where: { id },
+    select: { id: true, organizationId: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Request not found" }, { status: 404 });
+  }
+  if (!userCanAccessOrganization(user, existing.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const body = await req.json();
 
   if (body.action === "void") {
@@ -72,6 +86,9 @@ export async function DELETE(
   const existing = await prisma.signatureRequest.findUnique({ where: { id } });
   if (!existing) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
+  }
+  if (!userCanAccessOrganization(user, existing.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   await prisma.signatureRequest.delete({ where: { id } });

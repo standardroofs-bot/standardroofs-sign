@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
 
 export async function GET(
   _req: Request,
@@ -20,6 +20,9 @@ export async function GET(
   if (!template) {
     return NextResponse.json({ error: "Template not found" }, { status: 404 });
   }
+  if (!userCanAccessOrganization(user, template.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   return NextResponse.json({ template });
 }
@@ -34,6 +37,17 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
+  const existing = await prisma.template.findUnique({
+    where: { id },
+    select: { id: true, organizationId: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Template not found" }, { status: 404 });
+  }
+  if (!userCanAccessOrganization(user, existing.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   const body = await req.json();
 
   const updated = await prisma.template.update({
@@ -67,6 +81,17 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
+  const existing = await prisma.template.findUnique({
+    where: { id },
+    select: { id: true, organizationId: true },
+  });
+  if (!existing) {
+    return NextResponse.json({ error: "Template not found" }, { status: 404 });
+  }
+  if (!userCanAccessOrganization(user, existing.organizationId)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
   await prisma.signatureRequest.updateMany({
     where: { templateId: id },
     data: { templateId: null },

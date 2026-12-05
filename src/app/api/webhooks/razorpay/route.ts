@@ -58,7 +58,14 @@ export async function POST(req: Request) {
             storageLimitBytes: plan.storageLimitBytes,
             monthlyDocLimit: plan.monthlyDocLimit,
             billingCycleResetAt: resetDate,
-            plan: plan.id === "ENTERPRISE" ? "ENTERPRISE_1TB" : "PRO_100GB",
+            plan:
+              plan.id === "PRIVATE_VAULT"
+                ? "VAULT_5TB"
+                : plan.id === "ENTERPRISE"
+                ? "ENTERPRISE_1TB"
+                : plan.id === "PRO"
+                ? "PRO_100GB"
+                : "STARTER_10GB",
             storageQuotaBytes: plan.storageLimitBytes,
             razorpayCustomerId: entity.customer_id || undefined,
             razorpaySubscriptionId: entity.subscription_id || undefined,

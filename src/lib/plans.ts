@@ -1,4 +1,4 @@
-export type PlanTier = "FREE" | "PRO" | "ENTERPRISE";
+export type PlanTier = "FREE" | "PRO" | "ENTERPRISE" | "PRIVATE_VAULT";
 
 export interface PlanConfig {
   id: PlanTier;
@@ -37,8 +37,8 @@ export const PLANS: Record<PlanTier, PlanConfig> = {
     monthlyDocLimit: -1, // Unlimited
     storageLimitBytes: BigInt(100) * BigInt(1024 * 1024 * 1024), // 100 GB
     storageLabel: "100 GB",
-    priceInr: 1499,
-    priceLabel: "₹1,499 / month",
+    priceInr: 499,
+    priceLabel: "₹499 / month",
     features: [
       "Unlimited Documents & Signatures",
       "100 GB Cloud Drive Storage",
@@ -51,19 +51,37 @@ export const PLANS: Record<PlanTier, PlanConfig> = {
   ENTERPRISE: {
     id: "ENTERPRISE",
     name: "Enterprise 1 TB",
-    badge: "Scale & Volume",
+    badge: "Scale & API",
     monthlyDocLimit: -1, // Unlimited
-    storageLimitBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024), // 1099511627776 bytes (1 TB)
+    storageLimitBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024), // 1 TB
     storageLabel: "1 TB",
-    priceInr: 4999,
-    priceLabel: "₹4,999 / month",
+    priceInr: 1499,
+    priceLabel: "₹1,499 / month",
     features: [
       "Unlimited Documents & Signatures",
       "1 TB (1,024 GB) Enterprise Drive",
       "Custom SMTP & Custom Email Branding",
+      "Bulk CSV Broadcast (100+ Signers)",
       "Dedicated REST API & Webhooks",
-      "Audit Trail Retention Guarantee",
-      "24/7 Priority SLA Support",
+      "Priority SLA Support",
+    ],
+  },
+  PRIVATE_VAULT: {
+    id: "PRIVATE_VAULT",
+    name: "Private Vault",
+    badge: "Dedicated Silo",
+    monthlyDocLimit: -1, // Unlimited
+    storageLimitBytes: BigInt(5120) * BigInt(1024 * 1024 * 1024), // 5 TB
+    storageLabel: "5 TB Dedicated",
+    priceInr: 4999,
+    priceLabel: "₹4,999 / month",
+    features: [
+      "Dedicated Private PostgreSQL DB Silo",
+      "Dedicated Private Cloudflare R2 / S3 Bucket",
+      "5 TB Storage + Unlimited Documents",
+      "Section 65B & Custom KYC Annexures",
+      "White-Label Subdomain & API Concierge",
+      "99.9% Uptime & Compliance Guarantee",
     ],
   },
 };
@@ -72,12 +90,13 @@ export function getPlanConfig(tier: string | null | undefined): PlanConfig {
   const normalized = (tier || "FREE").toUpperCase();
   if (normalized === "PRO" || normalized === "PRO_100GB") return PLANS.PRO;
   if (normalized === "ENTERPRISE" || normalized === "ENTERPRISE_1TB") return PLANS.ENTERPRISE;
+  if (normalized === "PRIVATE_VAULT" || normalized === "VAULT_5TB") return PLANS.PRIVATE_VAULT;
   return PLANS.FREE;
 }
 
 export function isPlanEligibleForEditor(tier: string | null | undefined): boolean {
   const plan = getPlanConfig(tier);
-  return plan.id === "PRO" || plan.id === "ENTERPRISE";
+  return plan.id === "PRO" || plan.id === "ENTERPRISE" || plan.id === "PRIVATE_VAULT";
 }
 
 export function hasExceededMonthlyDocLimit(
@@ -99,4 +118,3 @@ export function hasExceededStorageLimit(
   const limit = BigInt(storageLimitBytes);
   return used + add > limit;
 }
-

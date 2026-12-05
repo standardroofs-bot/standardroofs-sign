@@ -52,20 +52,26 @@ export const ROLE_COLORS = [
 export const DRIVE_PLANS = {
   STARTER_10GB: {
     id: "STARTER_10GB",
-    label: "Starter — 10 GB Drive",
-    quotaBytes: BigInt(10) * BigInt(1024 * 1024 * 1024),
+    label: "Starter — 1 GB Drive",
+    quotaBytes: BigInt(1024 * 1024 * 1024),
     priceLabel: "Free",
   },
   PRO_100GB: {
     id: "PRO_100GB",
-    label: "Business — 100 GB Drive",
+    label: "Business Pro — 100 GB Drive",
     quotaBytes: BigInt(100) * BigInt(1024 * 1024 * 1024),
-    priceLabel: "₹1,499 / mo",
+    priceLabel: "₹499 / mo",
   },
   ENTERPRISE_1TB: {
     id: "ENTERPRISE_1TB",
     label: "Enterprise — 1 TB Drive",
     quotaBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024),
+    priceLabel: "₹1,499 / mo",
+  },
+  VAULT_5TB: {
+    id: "VAULT_5TB",
+    label: "Private Vault — 5 TB Dedicated",
+    quotaBytes: BigInt(5120) * BigInt(1024 * 1024 * 1024),
     priceLabel: "₹4,999 / mo",
   },
 } as const;

@@ -10,7 +10,9 @@
     "start": "next start -p 3030",
     "lint": "next lint",
     "db:push": "prisma db push",
-    "db:seed": "node prisma/seed.mjs"
+    "db:seed": "node prisma/seed.mjs",
+    "db:postgres": "node scripts/switch-db-provider.mjs postgres && npx prisma generate",
+    "db:sqlite": "node scripts/switch-db-provider.mjs sqlite && npx prisma generate"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1168.0",
