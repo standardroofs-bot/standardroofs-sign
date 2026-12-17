@@ -91,21 +91,31 @@ export async function convertSpreadsheetToPdf(
   buffer: Buffer,
   title: string
 ): Promise<Buffer> {
-  const workbook = XLSX.read(buffer, { type: "buffer" });
+  const maxRowsPerDocument = 1_000;
+  const maxColumnsPerSheet = 20;
+  const maxSheetsPerDocument = 10;
+  const workbook = XLSX.read(buffer, {
+    type: "buffer",
+    // Avoid building an unbounded row matrix from a spreadsheet upload.
+    sheetRows: maxRowsPerDocument + 1,
+  });
   const pdfDoc = await PDFDocument.create();
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const bold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  let totalRows = 0;
 
-  for (const sheetName of workbook.SheetNames) {
+  for (const sheetName of workbook.SheetNames.slice(0, maxSheetsPerDocument)) {
+    if (totalRows >= maxRowsPerDocument) break;
     const sheet = workbook.Sheets[sheetName];
     const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
       header: 1,
       defval: "",
-    });
+    }).slice(0, maxRowsPerDocument - totalRows);
+    totalRows += rows.length;
 
     const maxCols = Math.max(
       1,
-      ...rows.map((r) => (Array.isArray(r) ? r.length : 1))
+      ...rows.map((r) => Math.min(maxColumnsPerSheet, Array.isArray(r) ? r.length : 1))
     );
     const landscape = maxCols > 5;
     const pageWidth = landscape ? 841.89 : 595.28;
@@ -150,7 +160,7 @@ export async function convertSpreadsheetToPdf(
         });
       }
 
-      const colsToShow = Math.min(maxCols, 10);
+      const colsToShow = Math.min(maxCols, maxColumnsPerSheet);
       const maxChars = Math.max(6, Math.floor(colW / 5.2));
       for (let c = 0; c < colsToShow; c++) {
         const cellText = sanitizePdfText(String(row[c] ?? "").trim()).slice(

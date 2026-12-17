@@ -1,0 +1,127 @@
+import type { HubSection } from "./content-hub";
+
+export const extendedPages: Record<string, {
+  eyebrow: string;
+  title: string;
+  introduction: string;
+  sections: HubSection[];
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  note?: string;
+}> = {
+  enterprise: {
+    eyebrow: "For growing teams",
+    title: "Make each team’s signing work easier to follow.",
+    introduction: "Standard eSignature supports multi-user organization workspaces, reusable templates, document credits and mobile signing. Start with the workflows your teams handle every week.",
+    primaryHref: "/request-demo", primaryLabel: "Request a workflow review", secondaryHref: "/pricing", secondaryLabel: "Compare plans",
+    sections: [
+      { title: "Set up a shared workspace", description: "Invite colleagues into an organization and keep templates and signature requests associated with that workspace.", points: ["Organization membership and roles", "Workspace-specific requests and templates", "Credit balance visibility"], status: "Available now" },
+      { title: "Route documents to the people who need to sign", description: "Prepare a document once, add multiple recipients and set a sequential or parallel signing order.", points: ["Reusable PDF templates", "Signer order and status tracking", "WhatsApp link and configured email delivery"], status: "Available now" },
+      { title: "Discuss scale and rollout", description: "Share your expected volume and document types with our team so we can assess fit and rollout needs.", points: ["Business and Enterprise plan inquiries", "Workflow onboarding discussion", "Custom requirements review"], status: "Contact our team" },
+    ],
+    note: "Public REST API, SSO, SCIM, CRM connectors, regional data residency options and dedicated enterprise support have not been verified as available. Ask about them; they are not included as live features on this page.",
+  },
+  integrations: {
+    eyebrow: "Connect the signing flow",
+    title: "Start with the channels your customers already use.",
+    introduction: "The current workspace supports WhatsApp sharing and email delivery, plus document uploads and signed PDF downloads. We are documenting CRM and cloud-drive connections separately from those available channels.",
+    sections: [
+      { title: "WhatsApp delivery", description: "Send the signer a private link using the organization’s configured WhatsApp Business settings or the platform fallback.", points: ["Mobile browser signing link", "Per-organization configuration", "Fallback delivery behavior"], status: "Available now" },
+      { title: "Email delivery", description: "Use organization or platform SMTP settings when they are configured for the workspace.", points: ["Request and reminder messages", "SMTP settings in workspace configuration", "Review delivery status in the request"], status: "Available now" },
+      { title: "CRM and cloud-drive connectors", description: "The app does not currently provide customer-configured Google Drive, Zoho CRM, Salesforce or Microsoft integrations.", points: ["Google Drive connection is planned", "Zoho CRM connection is planned", "No connected-app marketplace is available yet"], status: "Planned" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Request an integration", secondaryHref: "/how-it-works", secondaryLabel: "See the workflow",
+  },
+  developers: {
+    eyebrow: "For product and engineering teams",
+    title: "Build with Standard eSignature when the public API is ready.",
+    introduction: "The current application has authenticated web routes for its own workspace. It does not yet publish a supported third-party REST API, OAuth client flow, SDK or developer sandbox.",
+    sections: [
+      { title: "What works today", description: "Teams can prepare, send and track requests inside the Standard eSignature application.", points: ["Authenticated workspace routes", "PDF templates and signing requests", "Signed PDF and audit-certificate downloads"], status: "Available in the app" },
+      { title: "What is not a public integration surface", description: "The existing `/api/*` routes use application sessions and are not a versioned, supported external API contract.", points: ["No public API credentials", "No SDK package or OpenAPI contract", "No outgoing signing-event webhooks"], status: "Not available" },
+      { title: "Discuss an integration pilot", description: "Tell us which system should start a request, which events it needs and where completed records should go.", points: ["Describe the system and data flow", "Share expected request volume", "Ask about API roadmap timing"], status: "Contact our team" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Discuss an integration", secondaryHref: "/features", secondaryLabel: "Review app capabilities",
+  },
+  "api-docs": {
+    eyebrow: "API availability",
+    title: "Public API documentation is not available yet.",
+    introduction: "We will publish a versioned API reference, authentication model, sample requests and sandbox details when they are supported. The current application endpoints are for the Standard eSignature web app only.",
+    sections: [
+      { title: "No public credentials or endpoints", description: "Do not build an external integration against internal app routes. They may change and are not a supported customer interface.", points: ["No developer API keys", "No OAuth client credentials", "No published rate limits or service-level commitment"], status: "Not available" },
+      { title: "Planned developer foundation", description: "The roadmap calls for a versioned API and event delivery after tenant isolation and abuse controls are verified.", points: ["OpenAPI schema and examples", "Sandbox and scoped credentials", "Signed event webhooks with retry controls"], status: "Planned" },
+      { title: "Share your use case", description: "We can record your needs while the public interface is being designed.", points: ["Document and recipient creation", "Completion event and signed PDF access", "CRM, HRIS or document repository target"], status: "Contact our team" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Talk to the team", secondaryHref: "/developers", secondaryLabel: "Developer overview",
+  },
+  help: {
+    eyebrow: "Help center",
+    title: "Find the next step for your signing request.",
+    introduction: "Start with these practical guides. If a request is stuck or a signer cannot complete it, contact the team with the document title and request status—never send a signer’s private link in a public message.",
+    sections: [
+      { title: "Prepare and send", description: "Create a request from a PDF template, add recipients and place fields before sending.", points: ["Choose a template in the workspace", "Check each signer’s email or mobile number", "Confirm signing order and verification settings"], status: "Guide" },
+      { title: "Help a signer on mobile", description: "The signer can open the link in their phone browser. Camera and location permission prompts appear only when those checks are required.", points: ["Use the original message link", "Allow camera/location only when requested and comfortable", "Ask the sender to issue a new link if the old one expired"], status: "Guide" },
+      { title: "Credits, billing and account help", description: "Review the dashboard credit balance and pricing page before sending. Contact the team for payment or balance questions.", points: ["Personal Free includes 10 documents", "Standard includes 100 documents per month", "Enterprise inquiries go through the contact form"], status: "Guide" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Contact support", secondaryHref: "/how-it-works", secondaryLabel: "Read how it works",
+  },
+  resources: {
+    eyebrow: "Resources",
+    title: "Useful context before you send a document.",
+    introduction: "Short, product-specific guides for choosing a workflow, preparing a PDF and understanding the record a signer receives.",
+    sections: [
+      { title: "Sender and signer walkthrough", description: "Follow the flow from document setup through mobile signing and completion.", points: ["Business sender steps", "Mobile WhatsApp signer steps", "Signed PDF and certificate"], status: "Read the guide" },
+      { title: "Feature reference", description: "Understand the current field types, delivery options, verification settings and request history.", points: ["PDF field placement", "Multi-party signing order", "Selfie and GPS consent options"], status: "Read the guide" },
+      { title: "Pricing and legal scope", description: "Check the document-credit tiers and distinguish standard electronic signatures from Aadhaar eSign services.", points: ["Monthly and yearly plans", "Credits and top-ups", "Security and legal disclosure"], status: "Read the guide" },
+    ],
+    primaryHref: "/features", primaryLabel: "Browse features", secondaryHref: "/security", secondaryLabel: "Read security details",
+  },
+  trust: {
+    eyebrow: "Trust center",
+    title: "See what the signing record proves—and what it does not.",
+    introduction: "Review the controls used by the current product and the limits of its standard electronic-signature workflow. We do not claim third-party certifications that are not in place.",
+    sections: [
+      { title: "Protect the request in transit", description: "The production site should use HTTPS and signing links can be configured to expire. Production deployment and storage settings still require environment-level verification.", points: ["HTTPS during transport", "High-entropy signer tokens", "Configurable link expiry"], status: "Product controls" },
+      { title: "Keep a record of the document", description: "The app computes SHA-256 document hashes and records events for the completion certificate and QR verification flow.", points: ["Document hash", "Request and signer audit events", "Certificate and verification route"], status: "Product controls" },
+      { title: "Understand the assurance boundary", description: "Selfie and GPS are consent-based supporting evidence, not a certified identity check. Standard eSignature is not UIDAI Aadhaar eSign.", points: ["No Aadhaar authentication", "No ISO or SOC certification claim", "No qualified signature claim"], status: "Important" },
+    ],
+    primaryHref: "/security", primaryLabel: "Read security details", secondaryHref: "/contact", secondaryLabel: "Ask a trust question",
+  },
+  demo: {
+    eyebrow: "Request a demo",
+    title: "Bring one real document workflow to the conversation.",
+    introduction: "Tell us who sends the document, how many people sign and what proof your team needs afterward. We’ll use that context to discuss whether the current product fits.",
+    sections: [
+      { title: "Describe the agreement", description: "A useful walkthrough begins with a representative document and the points where people need to act.", points: ["Document type and signer roles", "Sequential or parallel approvals", "Mobile signing and optional verification needs"], status: "Before the conversation" },
+      { title: "Set your volume and delivery context", description: "The right plan depends on document volume, workspace structure and delivery setup.", points: ["Approximate monthly documents", "Personal or business workspace", "WhatsApp and email configuration"], status: "Before the conversation" },
+      { title: "Send an inquiry", description: "The contact form saves your request so the Super Admin team can review it.", points: ["No payment is taken by this form", "You can ask for a product demo or enterprise review", "Sensitive documents should not be attached"], status: "Next step" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Request the demo", secondaryHref: "/pricing", secondaryLabel: "Review pricing",
+  },
+  privacy: {
+    eyebrow: "Privacy overview · draft",
+    title: "Privacy should be clear at every signing step.",
+    introduction: "This draft describes the product data flows visible in the current application. It is not a final Privacy Policy and must be reviewed by qualified counsel and the service operator before public release.",
+    sections: [
+      { title: "Information in a signing request", description: "Senders may store document files, signer names and contact details, request fields, event history and selected verification evidence.", points: ["Uploaded and signed documents", "Signer-provided name and contact details", "Selfie or location evidence when required and permitted"] },
+      { title: "Why the product uses it", description: "The application processes this information to route signature requests, display status and prepare a signed PDF and audit record.", points: ["Deliver the signing link", "Record request and signer actions", "Provide the completed document to the workspace"] },
+      { title: "Review before publication", description: "A final notice must identify the legal operator, retention schedule, processors, user rights, cross-border transfers, deletion process and contact details.", points: ["Confirm actual production data locations", "Name service providers and retention periods", "Provide a verified privacy contact and rights process"], status: "Legal review required" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Ask about privacy", secondaryHref: "/security", secondaryLabel: "Review security details",
+    note: "This is an implementation draft, not legal advice or a complete notice. Do not publish as a final policy until the responsible company confirms and counsel reviews it.",
+  },
+  terms: {
+    eyebrow: "Terms overview · draft",
+    title: "Use signing workflows with clear responsibilities.",
+    introduction: "This draft outlines topics that the service terms must cover. It is not a binding agreement and is not ready for acceptance or production publication.",
+    sections: [
+      { title: "Account and workspace responsibilities", description: "Final terms need to explain account access, authorized users, organization administration and how customers protect signer links and credentials.", points: ["Account eligibility and accurate details", "Workspace administrator responsibilities", "Reporting suspected account misuse"] },
+      { title: "Documents, signatures and records", description: "The product is a standard electronic-signature workflow and must not be described as UIDAI Aadhaar eSign or a qualified signature service.", points: ["Customer responsibility for documents and recipients", "Limits of identity and consent evidence", "Record export, retention and deletion"] },
+      { title: "Commercial, privacy and service terms", description: "The operating company must supply approved payment, renewal, refund, availability, support, liability, termination and dispute-resolution clauses.", points: ["Accurate company identity and address", "Plan, renewal and cancellation rules", "Governing law and dispute process"], status: "Legal review required" },
+    ],
+    primaryHref: "/contact", primaryLabel: "Contact the team", secondaryHref: "/pricing", secondaryLabel: "Review plan details",
+    note: "These are drafting notes only, not contract terms. Do not accept or rely on them until qualified counsel approves the final agreement.",
+  },
+};

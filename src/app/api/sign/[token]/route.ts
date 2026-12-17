@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { readPdfBuffer, savePdfBuffer, generateSecureToken } from "@/lib/storage";
 import { applySignaturesAndFinalizePdf } from "@/lib/pdf";
 import { dispatchInvite, sendCompletedCopiesEmail } from "@/lib/dispatch";
+import { ACTIVE_SIGNING_STATUSES, CLAIMABLE_SIGNER_STATUSES, canSignerSubmit } from "@/lib/signing-state";
 import { reverseGeocode } from "@/lib/geocode";
 import { CATEGORY_LABELS, type DocumentCategory, type DocumentField } from "@/lib/types";
 
@@ -44,18 +45,27 @@ export async function GET(
     );
   }
 
+  const requestExpired = Boolean(signer.request.expiresAt && new Date() > signer.request.expiresAt && ACTIVE_SIGNING_STATUSES.includes(signer.request.status as (typeof ACTIVE_SIGNING_STATUSES)[number]));
+  if (requestExpired) {
+    const expired = await prisma.signatureRequest.updateMany({
+      where: { id: signer.requestId, status: { in: [...ACTIVE_SIGNING_STATUSES] }, expiresAt: { lte: new Date() } },
+      data: { status: "EXPIRED" },
+    });
+    if (expired.count === 1) signer.request.status = "EXPIRED";
+  }
+
   const settings = await prisma.companySettings.findUnique({
     where: { id: "default" },
   });
 
-  if (signer.status === "PENDING" && signer.request.status !== "VOIDED") {
+  if (signer.status === "PENDING" && ACTIVE_SIGNING_STATUSES.includes(signer.request.status as (typeof ACTIVE_SIGNING_STATUSES)[number])) {
     const ip = getClientIp(req);
     const ua = req.headers.get("user-agent") || "";
-    await prisma.signer.update({
-      where: { id: signer.id },
+    const markedViewed = await prisma.signer.updateMany({
+      where: { id: signer.id, status: "PENDING", request: { is: { status: { in: [...ACTIVE_SIGNING_STATUSES] } } } },
       data: { status: "VIEWED", viewedAt: new Date(), ipAddress: ip, userAgent: ua },
     });
-    await prisma.auditEvent.create({
+    if (markedViewed.count === 1) await prisma.auditEvent.create({
       data: {
         requestId: signer.requestId,
         signerId: signer.id,
@@ -66,6 +76,10 @@ export async function GET(
       },
     });
     signer.status = "VIEWED";
+    if (!requestExpired && ["SENT", "DELIVERED"].includes(signer.request.status)) {
+      await prisma.signatureRequest.update({ where: { id: signer.requestId }, data: { status: "VIEWED" } });
+      signer.request.status = "VIEWED";
+    }
   }
 
   const fields = JSON.parse(signer.request.fieldsJson || "[]") as DocumentField[];
@@ -101,8 +115,10 @@ export async function GET(
       status: signer.request.status,
       declinedReason: signer.request.declinedReason,
       expiresAt: signer.request.expiresAt,
-      isExpired: signer.request.expiresAt ? new Date() > signer.request.expiresAt : false,
+      isExpired: requestExpired,
       requirePhotoLocation: signer.request.requirePhotoLocation,
+      requireSelfie: signer.request.requireSelfie,
+      requireGps: signer.request.requireGps,
       isConfidential: signer.request.isConfidential,
       requiresPasscode,
       isPasscodeVerified,
@@ -142,7 +158,7 @@ export async function POST(
     return NextResponse.json({ error: "This request has been voided." }, { status: 400 });
   }
 
-  if (signer.request.status === "DECLINED") {
+  if (signer.request.status === "DECLINED" || signer.request.status === "REJECTED") {
     return NextResponse.json({ error: "This request has been declined." }, { status: 400 });
   }
 
@@ -154,6 +170,9 @@ export async function POST(
   }
 
   if (signer.request.expiresAt && new Date() > signer.request.expiresAt) {
+    if (signer.request.status !== "EXPIRED") {
+      await prisma.signatureRequest.update({ where: { id: signer.requestId }, data: { status: "EXPIRED" } });
+    }
     return NextResponse.json({ error: "This document has expired and can no longer be signed." }, { status: 400 });
   }
 
@@ -170,6 +189,9 @@ export async function POST(
       { status: 400 }
     );
   }
+  if (!canSignerSubmit(signer.status, signer.request.status)) {
+    return NextResponse.json({ error: "This signer cannot submit against the request’s current state." }, { status: 409 });
+  }
 
   const body = await req.json();
 
@@ -183,7 +205,7 @@ export async function POST(
     await prisma.signer.update({
       where: { id: signer.id },
       data: {
-        status: "DECLINED",
+        status: "REJECTED",
         declinedReason: reason,
         declinedAt: now,
       },
@@ -192,7 +214,7 @@ export async function POST(
     await prisma.signatureRequest.update({
       where: { id: signer.requestId },
       data: {
-        status: "DECLINED",
+        status: "REJECTED",
         declinedReason: `${signer.name} (${signer.role}) declined: ${reason}`,
       },
     });
@@ -208,7 +230,7 @@ export async function POST(
       },
     });
 
-    return NextResponse.json({ success: true, status: "DECLINED" });
+    return NextResponse.json({ success: true, status: "REJECTED" });
   }
 
   // Action: Reassign / Delegate signing responsibility
@@ -345,6 +367,13 @@ export async function POST(
   const locationLabel = typeof body.locationLabel === "string" ? body.locationLabel.trim() : null;
   let locationAddress = typeof body.locationAddress === "string" ? body.locationAddress.trim() : null;
 
+  if (signer.request.requireSelfie && (!photoDataUrl || body.liveSelfieCaptured !== true)) {
+    return NextResponse.json({ error: "This document requires a live selfie captured with the front camera before signing." }, { status: 400 });
+  }
+  if (signer.request.requireGps && (latitude == null || longitude == null)) {
+    return NextResponse.json({ error: "This document requires GPS location permission before signing." }, { status: 400 });
+  }
+
   // If coordinates are present but client didn't supply an address, resolve server-side
   if (!locationAddress && latitude != null && longitude != null) {
     try {
@@ -357,6 +386,12 @@ export async function POST(
 
   const allFields = JSON.parse(signer.request.fieldsJson || "[]") as DocumentField[];
   const myFields = allFields.filter((f) => f.role === signer.role);
+
+  if (photoDataUrl) {
+    for (const field of myFields) {
+      if (field.type === "selfie") fieldValues[field.id] = photoDataUrl;
+    }
+  }
 
   // If signer drew signature on selfie, auto-fill any empty signature field on document
   if (rawSignatureDataUrl) {
@@ -380,14 +415,19 @@ export async function POST(
   const ua = req.headers.get("user-agent") || "";
   const now = new Date();
 
-  await prisma.signer.update({
-    where: { id: signer.id },
+  const claimed = await prisma.signer.updateMany({
+    where: {
+      id: signer.id,
+      status: { in: [...CLAIMABLE_SIGNER_STATUSES] },
+      request: { is: { status: { in: [...ACTIVE_SIGNING_STATUSES] } } },
+    },
     data: {
       status: "SIGNED",
       signedAt: now,
       ipAddress: ip,
       userAgent: ua,
       photoDataUrl,
+      selfieCapturedLive: body.liveSelfieCaptured === true,
       latitude,
       longitude,
       locationLabel,
@@ -397,6 +437,9 @@ export async function POST(
       fieldValuesJson: JSON.stringify(fieldValues),
     },
   });
+  if (claimed.count !== 1) {
+    return NextResponse.json({ error: "This signing link was already used or the request is no longer active." }, { status: 409 });
+  }
 
   await prisma.auditEvent.create({
     data: {
@@ -429,7 +472,7 @@ export async function POST(
     });
     await prisma.signatureRequest.update({
       where: { id: signer.requestId },
-      data: { status: "PARTIAL" },
+        data: { status: "PARTIALLY_SIGNED" },
     });
 
     const rawBaseUrl =
@@ -455,7 +498,7 @@ export async function POST(
   } else if (!allSigned) {
     await prisma.signatureRequest.update({
       where: { id: signer.requestId },
-      data: { status: "PARTIAL" },
+      data: { status: "PARTIALLY_SIGNED" },
     });
   }
 
@@ -530,7 +573,7 @@ export async function POST(
     await prisma.signatureRequest.update({
       where: { id: signer.requestId },
       data: {
-        status: "PARTIAL",
+        status: "PARTIALLY_SIGNED",
         signedPdfPath: savedSigned.relativePath,
         signedHash: savedSigned.hash,
       },

@@ -18,6 +18,9 @@ interface SettingsClientProps {
     smtpPass: string;
     smtpFrom: string;
     whatsappWebhookUrl: string;
+    whatsappPhoneNumberId: string;
+    whatsappBusinessAccountId: string;
+    whatsappApiToken: string;
     smsWebhookUrl: string;
     fast2smsApiKey: string;
     googleMapsApiKey?: string;
@@ -254,6 +257,24 @@ export default function SettingsClient({
           <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
             <Phone className="w-4 h-4 text-emerald-700" />
             3. Automated Dispatch Gateways (WhatsApp Cloud &amp; SMS)
+          </div>
+          <div className="pt-3 border-t border-emerald-100 space-y-3">
+            <p className="text-xs font-bold text-slate-800">WhatsApp Business Cloud API (organization override)</p>
+            <div className="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number ID</label>
+                <input type="text" value={form.whatsappPhoneNumberId} onChange={(e) => setForm({ ...form, whatsappPhoneNumberId: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" autoComplete="off" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Business Account ID</label>
+                <input type="text" value={form.whatsappBusinessAccountId} onChange={(e) => setForm({ ...form, whatsappBusinessAccountId: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" autoComplete="off" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Access Token</label>
+                <input type="password" value={form.whatsappApiToken} placeholder={form.whatsappApiToken ? "Saved token — leave unchanged" : "Organization access token"} onChange={(e) => setForm({ ...form, whatsappApiToken: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" autoComplete="new-password" />
+              </div>
+            </div>
+            <p className="text-[10px] text-slate-500">These credentials apply only to this organization. Leave the token unchanged to keep it; clear the fields to use platform WhatsApp credentials from the server environment.</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>

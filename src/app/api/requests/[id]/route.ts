@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
+import { canTransitionRequestStatus } from "@/lib/signing-state";
 
 export async function GET(
   _req: Request,
@@ -44,7 +45,7 @@ export async function PATCH(
   const { id } = await context.params;
   const existing = await prisma.signatureRequest.findUnique({
     where: { id },
-    select: { id: true, organizationId: true },
+    select: { id: true, organizationId: true, status: true },
   });
   if (!existing) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
@@ -56,10 +57,16 @@ export async function PATCH(
   const body = await req.json();
 
   if (body.action === "void") {
-    const updated = await prisma.signatureRequest.update({
-      where: { id },
-      data: { status: "VOIDED" },
+    if (!canTransitionRequestStatus(existing.status, "REJECTED")) {
+      return NextResponse.json({ error: "This request can no longer be cancelled." }, { status: 409 });
+    }
+    const changed = await prisma.signatureRequest.updateMany({
+      where: { id, status: existing.status },
+      data: { status: "REJECTED" },
     });
+    if (changed.count !== 1) {
+      return NextResponse.json({ error: "The request changed while cancellation was in progress. Refresh and try again." }, { status: 409 });
+    }
     await prisma.auditEvent.create({
       data: {
         requestId: id,
@@ -67,6 +74,7 @@ export async function PATCH(
         details: `Voided by ${user.name}`,
       },
     });
+    const updated = await prisma.signatureRequest.findUnique({ where: { id } });
     return NextResponse.json({ request: updated });
   }
 

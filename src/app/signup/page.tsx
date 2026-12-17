@@ -3,28 +3,19 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  FileSignature,
-  Building2,
-  User,
-  Mail,
-  Phone,
-  Lock,
-  ArrowRight,
-  HardDrive,
-  Briefcase,
-  FileText,
-} from "lucide-react";
+import { ArrowRight, Briefcase, Building2, Eye, EyeOff, FileText, Lock, Mail, Phone, User } from "lucide-react";
+import { AuthFrame } from "@/components/AuthFrame";
 
 export default function SignupPage() {
   const router = useRouter();
-  const [accountType, setAccountType] = useState<"INDIVIDUAL" | "BUSINESS">("BUSINESS");
+  const [accountType, setAccountType] = useState<"PERSONAL" | "BUSINESS">("PERSONAL");
   const [companyName, setCompanyName] = useState("");
   const [gstin, setGstin] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -36,15 +27,7 @@ export default function SignupPage() {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          accountType,
-          companyName,
-          gstin,
-          name,
-          email,
-          phone,
-          password,
-        }),
+        body: JSON.stringify({ accountType, companyName, gstin, name, email, mobileNumber, password }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -61,198 +44,38 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
-        <div className="bg-slate-950 px-6 py-5 border-b-4 border-red-800 text-white">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-red-800 flex items-center justify-center">
-                <FileSignature className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold tracking-tight">
-                  Standard <span className="text-red-400">e-Sign</span>
-                </h1>
-                <p className="text-[11px] text-slate-400">
-                  Instant Self-Serve Onboarding
-                </p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded-full">
-              <HardDrive className="w-3 h-3" />
-              Free Tier Included
-            </span>
-          </div>
-        </div>
-
-        {/* Account Type Selector Toggle */}
-        <div className="p-6 pb-2">
-          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200 text-xs font-bold">
-            <button
-              type="button"
-              onClick={() => setAccountType("BUSINESS")}
-              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                accountType === "BUSINESS"
-                  ? "bg-white text-slate-900 shadow-xs border border-slate-200"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              <Building2 className="w-4 h-4 text-red-700" />
-              <span>Business / Org</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAccountType("INDIVIDUAL")}
-              className={`py-2 px-3 rounded-lg flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                accountType === "INDIVIDUAL"
-                  ? "bg-white text-slate-900 shadow-xs border border-slate-200"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              <User className="w-4 h-4 text-blue-700" />
-              <span>Individual / Freelance</span>
-            </button>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 pt-2 space-y-3.5">
-          {error && (
-            <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-              {error}
-            </div>
-          )}
-
-          {accountType === "BUSINESS" ? (
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Company / Organization Name *
-                </label>
-                <div className="relative">
-                  <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Apex Engineering Pvt Ltd"
-                    value={companyName}
-                    onChange={(e) => setCompanyName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  GSTIN (Optional)
-                </label>
-                <div className="relative">
-                  <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                  <input
-                    type="text"
-                    placeholder="33AAAAA0000A1Z5"
-                    value={gstin}
-                    onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                    className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm uppercase"
-                  />
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-blue-700 shrink-0" />
-              <span>
-                Personal workspace will be auto-named <strong>{name ? `${name} (Workspace)` : "Your Workspace"}</strong>.
-              </span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Your Full Name *
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="text"
-                  required
-                  placeholder="Full Name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm"
-                />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                WhatsApp Phone
-              </label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="tel"
-                  placeholder="+91..."
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Work / Sign-in Email *
-            </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-              <input
-                type="email"
-                required
-                placeholder="you@domain.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Password (min 6 chars) *
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-800 hover:bg-red-900 disabled:opacity-60 text-white font-semibold text-sm cursor-pointer shadow-xs transition"
-          >
-            <span>{loading ? "Setting up workspace..." : "Get Started Free (10 Docs / Mo)"}</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <a href="http://localhost:3040" className="hover:text-slate-900">
-              ← Back to Website
-            </a>
-            <Link href="/login" className="text-red-800 font-semibold hover:underline">
-              Already have an account? Sign In
-            </Link>
-          </div>
-        </form>
+    <AuthFrame mode="signup">
+      <div className="auth-heading">
+        <span className="auth-kicker">START YOUR WORKSPACE</span>
+        <h2>Create your account</h2>
+        <p>Set up a place for your business agreements and signature requests.</p>
       </div>
-    </div>
+      <a className="auth-google" href="/api/auth/google/start"><GoogleMark />Continue with Google</a>
+      <div className="auth-divider"><span>or create an account with email</span></div>
+      <form onSubmit={handleSubmit} className="auth-form signup-form">
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        <div className="auth-account-type" role="group" aria-label="Account type">
+          <button type="button" aria-pressed={accountType === "PERSONAL"} className={accountType === "PERSONAL" ? "is-active" : ""} onClick={() => setAccountType("PERSONAL")}><User size={16}/>Personal</button>
+          <button type="button" aria-pressed={accountType === "BUSINESS"} className={accountType === "BUSINESS" ? "is-active" : ""} onClick={() => setAccountType("BUSINESS")}><Building2 size={16}/>Business</button>
+        </div>
+        {accountType === "BUSINESS" && <>
+          <div><label className="auth-label" htmlFor="signup-company">Company or organization name</label><div className="auth-field"><Building2 size={16}/><input id="signup-company" name="organization" autoComplete="organization" type="text" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Company name" /></div></div>
+          <div><label className="auth-label" htmlFor="signup-gstin">GSTIN <span>Optional</span></label><div className="auth-field"><Briefcase size={16}/><input id="signup-gstin" name="gstin" type="text" value={gstin} onChange={(e) => setGstin(e.target.value.toUpperCase())} placeholder="GSTIN" /></div></div>
+        </>}
+        <div className="auth-signup-name-row">
+          <div><label className="auth-label" htmlFor="signup-name">Full name</label><div className="auth-field"><User size={16}/><input id="signup-name" name="name" autoComplete="name" type="text" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" /></div></div>
+          <div><label className="auth-label" htmlFor="signup-mobile">Mobile <span>{accountType === "PERSONAL" ? "Required" : "Optional"}</span></label><div className="auth-field"><Phone size={16}/><input id="signup-mobile" name="tel" autoComplete="tel" type="tel" required={accountType === "PERSONAL"} value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} placeholder="+91" /></div></div>
+        </div>
+        <div><label className="auth-label" htmlFor="signup-email">Email address</label><div className="auth-field"><Mail size={16}/><input id="signup-email" name="email" autoComplete="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" /></div></div>
+        <div><label className="auth-label" htmlFor="signup-password">Password <span>At least 6 characters</span></label><div className="auth-field"><Lock size={16}/><input id="signup-password" name="new-password" autoComplete="new-password" type={showPassword ? "text" : "password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Create a password" /><button className="auth-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div></div>
+        {accountType === "PERSONAL" && <p className="auth-credit-note"><FileText size={15}/> Personal workspaces include 10 free document credits.</p>}
+        <button type="submit" disabled={loading} className="auth-submit"><span>{loading ? "Creating your workspace…" : accountType === "PERSONAL" ? "Create account" : "Create business account"}</span><ArrowRight size={17}/></button>
+        <p className="auth-signin-prompt">Already have an account? <Link href="/login">Sign in</Link></p>
+      </form>
+    </AuthFrame>
   );
+}
+
+function GoogleMark() {
+  return <svg aria-hidden="true" viewBox="0 0 48 48" width="19" height="19"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.9-5.2Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15.1l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg>;
 }

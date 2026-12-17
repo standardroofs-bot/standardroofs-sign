@@ -929,7 +929,7 @@ export default function PdfEditorClient() {
     return (
       <div className="max-w-4xl mx-auto space-y-8 py-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100/70 text-red-800 text-xs font-semibold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-100/70 text-brand-800 text-xs font-semibold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" /> Word-Style Real PDF Editor
           </div>
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">
@@ -969,7 +969,7 @@ export default function PdfEditorClient() {
 
           <button
             type="button"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-semibold text-sm shadow-sm transition"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-sm transition"
           >
             <Upload className="w-4 h-4" /> Browse PDF File
           </button>
@@ -1024,7 +1024,7 @@ export default function PdfEditorClient() {
       <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-xs flex flex-wrap items-center justify-between gap-3">
         {/* Left: Document Name & Edit Counters */}
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-red-50 text-red-800 border border-red-200 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-800 border border-brand-100 flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" />
           </div>
           <div>
@@ -1218,7 +1218,7 @@ export default function PdfEditorClient() {
             type="button"
             disabled={exporting}
             onClick={() => handleExport(true)}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
           >
             <FilePlus2 className="w-4 h-4" />
             <span>Send for e-Sign</span>
@@ -1414,7 +1414,7 @@ export default function PdfEditorClient() {
             <button
               type="button"
               onClick={() => deleteTextLine(activeLine.id)}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-900/70 hover:bg-red-800 text-red-200 text-xs font-semibold cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
               title="Delete this entire line from the PDF (Word-style erase)"
             >
               <Trash2 className="w-3.5 h-3.5" />

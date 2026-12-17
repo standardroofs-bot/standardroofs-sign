@@ -41,7 +41,7 @@ export default async function DashboardPage() {
     title: r.title,
     projectName: r.projectName,
     category: r.category,
-    status: r.status,
+    status: r.status === "PENDING" ? "PENDING_SIGNATURE" : r.status === "PARTIAL" ? "PARTIALLY_SIGNED" : r.status === "DECLINED" || r.status === "VOIDED" ? "REJECTED" : r.status,
     hasSignedPdf: Boolean(r.signedPdfPath),
     createdAt: r.createdAt.toISOString(),
     completedAt: r.completedAt ? r.completedAt.toISOString() : null,
@@ -50,7 +50,11 @@ export default async function DashboardPage() {
 
   return (
     <AppShell user={user}>
-      <DashboardClient requests={serialized} templateCount={templateCount} />
+      <DashboardClient
+        requests={serialized}
+        templateCount={templateCount}
+        creditBalance={user.activeOrg.creditBalance}
+      />
     </AppShell>
   );
 }

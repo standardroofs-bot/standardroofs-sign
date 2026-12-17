@@ -69,7 +69,7 @@ export default function RequestDetailClient({
 
   // Real-time live status synchronization: polls every 2.5s while pending/partial
   useEffect(() => {
-    if (request.status === "COMPLETED" || request.status === "VOIDED") {
+    if (["COMPLETED", "REJECTED", "EXPIRED", "VOIDED"].includes(request.status)) {
       return;
     }
 
@@ -237,15 +237,15 @@ export default function RequestDetailClient({
               <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                 request.status === "COMPLETED"
                   ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                  : request.status === "PARTIAL"
+                  : request.status === "PARTIALLY_SIGNED" || request.status === "PARTIAL"
                   ? "bg-blue-50 text-blue-800 border-blue-200"
-                  : request.status === "VOIDED"
+                  : ["REJECTED", "EXPIRED", "VOIDED"].includes(request.status)
                   ? "bg-slate-100 text-slate-600 border-slate-200"
                   : "bg-amber-50 text-amber-800 border-amber-200"
               }`}>
                 {request.status}
               </span>
-              {(request.status === "PENDING" || request.status === "PARTIAL") && (
+              {["SENT", "DELIVERED", "VIEWED", "PENDING_SIGNATURE", "PARTIALLY_SIGNED", "PENDING", "PARTIAL"].includes(request.status) && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                   Live Real-time Sync
@@ -422,7 +422,7 @@ export default function RequestDetailClient({
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3 shadow-xs">
           <div className="flex items-center gap-2 font-semibold text-slate-900">
-            <ShieldCheck className="w-5 h-5 text-orange-700" />
+            <ShieldCheck className="w-5 h-5 text-brand-700" />
             <span>Tamper-Evidence Checksums</span>
           </div>
           <div className="text-xs space-y-2">
@@ -453,7 +453,7 @@ export default function RequestDetailClient({
             {request.auditEvents.map((ev) => (
               <div
                 key={ev.id}
-                className="text-xs border-l-2 border-orange-600 pl-3 py-0.5"
+                className="text-xs border-l-2 border-brand-600 pl-3 py-0.5"
               >
                 <div className="font-semibold text-slate-800">
                   {ev.action} —{" "}

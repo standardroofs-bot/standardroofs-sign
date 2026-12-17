@@ -134,10 +134,7 @@ npm install
 ```
 
 ### 3. Setup Environment Variables
-Copy `.env.example` to create your local `.env`:
-```bash
-cp .env.example .env
-```
+Use `.env.local.example` as a reference for local-only settings. If `.env` or `.env.local` already exists, preserve it and add only missing values; do not replace an existing `APP_SECRET`, database URL, or OAuth credentials. Keep local OAuth credentials in ignored `.env.local`.
 
 ### 4. Push Database Schema & Seed Admin
 ```bash
@@ -149,10 +146,10 @@ node prisma/seed.mjs
 ```bash
 npm run dev
 ```
-Open **[http://localhost:3030](http://localhost:3030)** in your browser.
+Open **[http://localhost:3032](http://localhost:3032)** in your browser.
 
 * **Super Admin Login:** `admin@standardesign.in` / `Welcome@2026` (or create your own on `/signup`).
-* **Super Admin Command Center:** [http://localhost:3030/admin](http://localhost:3030/admin).
+* **Super Admin Command Center:** [http://localhost:3032/admin](http://localhost:3032/admin).
 
 ---
 

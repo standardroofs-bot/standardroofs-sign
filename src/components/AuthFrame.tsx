@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { FileSignature, ShieldCheck, LockKeyhole, Check } from "lucide-react";
+
+export function AuthFrame({ children, mode }: { children: React.ReactNode; mode: "login" | "signup" | "recovery" }) {
+  const captions = {
+    login: ["Welcome back", "Your agreements, signature requests and verified records are ready when you are."],
+    signup: ["A clear path to signature", "Bring your team, customers and business agreements into one secure workspace."],
+    recovery: ["Account recovery", "We’ll help you regain access with a one time code sent to your registered email."],
+  } as const;
+  const [title, description] = captions[mode];
+  return <main className="auth-page">
+    <div className="auth-top"><Link className="auth-brand" href="/"><span><FileSignature size={19}/></span>Standard <b>eSignature</b></Link><nav className="auth-top-nav" aria-label="Account navigation"><Link aria-current={mode === "login" ? "page" : undefined} href="/login">Sign In</Link><Link aria-current={mode === "signup" ? "page" : undefined} href="/signup">Create Account</Link><Link className="auth-back" href="/">Website</Link></nav></div>
+    <div className="auth-layout">
+      <section className="auth-aside"><div className="auth-orb auth-orb-one"/><div className="auth-orb auth-orb-two"/><div className="auth-aside-content"><span className="auth-kicker"><ShieldCheck size={15}/> BUSINESS SIGNING WORKSPACE</span><h1>{title}</h1><p>{description}</p><div className="auth-assurances"><span><Check size={15}/> Every action recorded</span><span><Check size={15}/> Built for business agreements</span><span><Check size={15}/> Protected document access</span></div></div><div className="auth-aside-foot"><LockKeyhole size={15}/> Secure access for your workspace</div></section>
+      <section className="auth-panel-wrap"><div className="auth-panel">{children}<p className="auth-legal">By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p></div></section>
+    </div>
+    <footer className="auth-footer"><span>© {new Date().getFullYear()} Standard eSignature</span><span>Commercial electronic signatures for business</span></footer>
+  </main>;
+}

@@ -13,6 +13,9 @@ import {
 } from "@/lib/convertToPdf";
 import { ROLE_COLORS } from "@/lib/types";
 
+const MAX_TEMPLATE_UPLOAD_BYTES = 25 * 1024 * 1024;
+const MAX_SPREADSHEET_UPLOAD_BYTES = 10 * 1024 * 1024;
+
 export async function GET() {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
@@ -53,9 +56,16 @@ export async function POST(req: Request) {
     let defaultName = name;
 
     if (file && file.size > 0) {
+      const lowerName = file.name.toLowerCase();
+      if (file.size > MAX_TEMPLATE_UPLOAD_BYTES) {
+        return NextResponse.json({ error: "Files must be 25 MB or smaller." }, { status: 413 });
+      }
+      const isSpreadsheet = [".xlsx", ".xls", ".csv"].some((extension) => lowerName.endsWith(extension));
+      if (isSpreadsheet && file.size > MAX_SPREADSHEET_UPLOAD_BYTES) {
+        return NextResponse.json({ error: "Spreadsheet files must be 10 MB or smaller." }, { status: 413 });
+      }
       const arrayBuf = await file.arrayBuffer();
       const rawBuffer = Buffer.from(arrayBuf);
-      const lowerName = file.name.toLowerCase();
       if (!defaultName) {
         defaultName = file.name.replace(/\.(pdf|docx|doc|xlsx|xls|csv)$/i, "");
       }

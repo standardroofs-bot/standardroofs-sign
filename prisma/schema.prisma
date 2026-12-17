@@ -5,6 +5,7 @@ generator client {
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+  // Local SQLite and production PostgreSQL changes are maintained as additive SQL migrations.
 }
 
 model Organization {
@@ -15,10 +16,11 @@ model Organization {
   website                String             @default("")
   email                  String             @default("")
   phone                  String             @default("")
+  mobileNumber           String             @default("")
   address                String             @default("")
   accentColor            String             @default("#991B1B")
   publicBaseUrl          String             @default("")
-  accountType            String             @default("BUSINESS") // INDIVIDUAL | BUSINESS
+  accountType            String             @default("BUSINESS") // PERSONAL | BUSINESS
   gstin                  String             @default("")
   
   // Plan & Quota Tracking
@@ -26,6 +28,7 @@ model Organization {
   storageLimitBytes      BigInt             @default(1073741824) // 1 GB (FREE), 100 GB (PRO), 1 TB (ENTERPRISE)
   storageUsedBytes       BigInt             @default(0)
   monthlyDocLimit        Int                @default(10) // 10 (FREE), -1 (Unlimited)
+  creditBalance          Int                @default(10)
   docsSentThisMonth      Int                @default(0)
   billingCycleResetAt    DateTime?
   
@@ -55,6 +58,7 @@ model Organization {
   fast2smsApiKey         String             @default("")
   whatsappApiToken       String             @default("")
   whatsappPhoneNumberId String             @default("")
+  whatsappBusinessAccountId String          @default("")
   msg91AuthKey           String             @default("")
   msg91TemplateId        String             @default("")
   createdAt              DateTime           @default(now())
@@ -63,20 +67,37 @@ model Organization {
   memberships            Membership[]
   templates              Template[]
   requests               SignatureRequest[]
+  creditTransactions     CreditTransaction[]
 }
 
 model User {
   id           String             @id @default(cuid())
   name         String
   email        String             @unique
+  mobileNumber String             @default("")
+  accountType  String             @default("BUSINESS") // PERSONAL | BUSINESS
   passwordHash String
   role         String             @default("STAFF") // SUPER_ADMIN | ADMIN | STAFF
   title        String             @default("Member")
   activeOrgId  String?
+  sessionVersion Int @default(0)
+  googleSubject String? @unique
   createdAt    DateTime           @default(now())
   memberships  Membership[]
   templates    Template[]
   requests     SignatureRequest[]
+}
+
+model PasswordResetChallenge {
+  id String @id @default(cuid())
+  email String
+  codeHash String
+  expiresAt DateTime
+  attempts Int @default(0)
+  consumedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([email, createdAt])
+  @@index([expiresAt])
 }
 
 model Membership {
@@ -111,6 +132,7 @@ model CompanySettings {
   fast2smsApiKey     String   @default("")
   whatsappApiToken   String   @default("")
   whatsappPhoneNumberId String @default("")
+  whatsappBusinessAccountId String @default("")
   msg91AuthKey       String   @default("")
   msg91TemplateId    String   @default("")
   googleMapsApiKey   String   @default("")
@@ -146,10 +168,12 @@ model SignatureRequest {
   projectName          String       @default("")
   category             String       @default("QUOTATION_BOQ")
   message              String       @default("")
-  status               String       @default("PENDING") // PENDING | PARTIAL | COMPLETED | VOIDED | DECLINED | EXPIRED
+  status               String       @default("DRAFT") // DRAFT | SENT | DELIVERED | VIEWED | PENDING_SIGNATURE | PARTIALLY_SIGNED | COMPLETED | REJECTED | EXPIRED
   declinedReason       String?
   signingOrder         String       @default("SEQUENTIAL") // SEQUENTIAL | PARALLEL
   requirePhotoLocation Boolean      @default(false)
+  requireSelfie        Boolean      @default(true)
+  requireGps           Boolean      @default(false)
   isConfidential       Boolean      @default(false)
   accessPasscode       String?
   requiredAttachmentsJson String   @default("[]")
@@ -188,6 +212,7 @@ model Signer {
   ipAddress          String?
   userAgent          String?
   photoDataUrl       String?
+  selfieCapturedLive Boolean          @default(false)
   latitude           Float?
   longitude          Float?
   locationLabel      String?
@@ -215,4 +240,32 @@ model AuditEvent {
   userAgent   String?
   seenByAdmin Boolean          @default(false)
   createdAt   DateTime         @default(now())
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  company   String   @default("")
+  phone     String   @default("")
+  topic     String   @default("Enterprise inquiry")
+  message   String
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+model CreditTransaction {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  type           String       // INITIAL_GRANT | DOCUMENT_SEND | SUBSCRIPTION_RENEWAL | TOP_UP_PURCHASE | CREDIT_REFUND | ADJUSTMENT
+  amount         Int          // Positive grants, negative deductions
+  balanceAfter   Int
+  referenceId    String?
+  description    String       @default("")
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([referenceId])
+  @@unique([type, referenceId])
 }

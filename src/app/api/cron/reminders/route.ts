@@ -1,55 +1,55 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { dispatchInvite } from "@/lib/dispatch";
 
-export async function POST(req: Request) {
+function hasValidCronBearer(request: Request, secret: string): boolean {
+  const provided = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") || "";
+  const expectedBytes = Buffer.from(secret);
+  const providedBytes = Buffer.from(provided);
+  return providedBytes.length === expectedBytes.length && timingSafeEqual(providedBytes, expectedBytes);
+}
+
+export async function POST(request: Request) {
+  const cronSecret = process.env.CRON_SECRET;
+  if (!cronSecret) {
+    return NextResponse.json({ error: "Cron authorization is not configured." }, { status: 503 });
+  }
+  if (!hasValidCronBearer(request, cronSecret)) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+
   try {
-    const authHeader = req.headers.get("authorization");
-    const { searchParams } = new URL(req.url);
-    const cronSecret = process.env.CRON_SECRET || "standard-esign-cron-secret-2026";
-
-    // Verify Bearer token or ?secret= query param
-    const token = authHeader?.replace(/^Bearer\s+/i, "") || searchParams.get("secret");
-    if (token !== cronSecret) {
-      return NextResponse.json({ error: "Unauthorized: Invalid CRON_SECRET" }, { status: 401 });
-    }
-
     const now = new Date();
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const reminderStatuses = ["PENDING_SIGNATURE", "SENT", "DELIVERED", "VIEWED", "PARTIALLY_SIGNED", "PENDING", "PARTIAL"];
 
-    // 1. Mark Expired Requests
     const expiredRequests = await prisma.signatureRequest.findMany({
       where: {
-        status: { in: ["PENDING", "PARTIAL"] },
+        status: { in: reminderStatuses },
         expiresAt: { lt: now },
       },
-      select: { id: true, title: true },
+      select: { id: true },
     });
 
-    for (const exp of expiredRequests) {
-      await prisma.signatureRequest.update({
-        where: { id: exp.id },
-        data: { status: "EXPIRED" },
-      });
+    for (const expired of expiredRequests) {
+      await prisma.signatureRequest.update({ where: { id: expired.id }, data: { status: "EXPIRED" } });
       await prisma.auditEvent.create({
         data: {
-          requestId: exp.id,
-          action: "VOIDED",
-          details: `Document automatically expired after signing deadline.`,
+          requestId: expired.id,
+          action: "EXPIRED",
+          details: "Document automatically expired after its signing deadline.",
           seenByAdmin: false,
         },
       });
     }
 
-    // 2. Identify Pending Requests Needing 24-Hour Reminders
     const requestsNeedingReminder = await prisma.signatureRequest.findMany({
       where: {
-        status: { in: ["PENDING", "PARTIAL"] },
+        status: { in: reminderStatuses },
         createdAt: { lt: oneDayAgo },
-        OR: [
-          { lastReminderAt: null },
-          { lastReminderAt: { lt: oneDayAgo } },
-        ],
+        AND: [{ OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] }],
+        OR: [{ lastReminderAt: null }, { lastReminderAt: { lt: oneDayAgo } }],
       },
       include: {
         organization: true,
@@ -61,66 +61,62 @@ export async function POST(req: Request) {
     });
 
     let remindersSentCount = 0;
-    const settings = await prisma.companySettings.findUnique({ where: { id: "default" } });
-
-    for (const reqItem of requestsNeedingReminder) {
-      const rawBase =
-        reqItem.organization?.publicBaseUrl ||
-        settings?.publicBaseUrl ||
-        process.env.NEXT_PUBLIC_APP_URL ||
-        "http://localhost:3030";
+    for (const requestItem of requestsNeedingReminder) {
+      const rawBase = requestItem.organization?.publicBaseUrl || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3030";
       const baseUrl = rawBase.replace(/\/+$/, "");
 
-      for (const signer of reqItem.signers) {
-        const signUrl = `${baseUrl}/s/${signer.token}`;
-        const channels = signer.channels.split(",");
+      for (const signer of requestItem.signers) {
+        const channels = [
+          ...(signer.phone ? ["WHATSAPP"] : []),
+          ...(signer.email ? ["EMAIL"] : []),
+        ];
+        if (channels.length === 0) continue;
 
-        await dispatchInvite({
+        const result = await dispatchInvite({
           signerId: signer.id,
-          requestId: reqItem.id,
+          requestId: requestItem.id,
           name: signer.name,
           email: signer.email,
           phone: signer.phone,
           channels,
-          documentTitle: reqItem.title,
-          projectName: reqItem.projectName,
-          message: "Reminder: You have a pending document waiting for your electronic signature.",
-          signUrl,
+          documentTitle: requestItem.title,
+          projectName: requestItem.projectName,
+          message: "Reminder: Your signature is still needed to complete this document.",
+          signUrl: `${baseUrl}/s/${signer.token}`,
+          organization: requestItem.organization,
+          isReminder: true,
         });
 
+        const deliveredVia = [
+          result.whatsapp.autoSent ? "WhatsApp" : null,
+          result.email.sent ? "Email" : null,
+        ].filter(Boolean);
+        const failedReasons = [result.whatsapp.reason, result.email.reason].filter(Boolean);
         await prisma.auditEvent.create({
           data: {
-            requestId: reqItem.id,
+            requestId: requestItem.id,
             signerId: signer.id,
-            action: "SENT",
-            details: `Automated 24h reminder dispatched to ${signer.name}`,
+            action: "REMINDER",
+            details: deliveredVia.length
+              ? `Automated 24-hour reminder delivered to ${signer.name} via ${deliveredVia.join(" and ")}.`
+              : `Automated 24-hour reminder could not be delivered to ${signer.name}${failedReasons.length ? `: ${failedReasons.join("; ")}` : "."}`,
             seenByAdmin: false,
           },
         });
-
-        remindersSentCount++;
+        if (deliveredVia.length > 0) remindersSentCount++;
       }
 
-      await prisma.signatureRequest.update({
-        where: { id: reqItem.id },
-        data: { lastReminderAt: now },
-      });
+      // Apply the 24-hour cooldown after an attempt, including provider failures.
+      await prisma.signatureRequest.update({ where: { id: requestItem.id }, data: { lastReminderAt: now } });
     }
 
-    return NextResponse.json({
-      success: true,
-      timestamp: now.toISOString(),
-      expiredCount: expiredRequests.length,
-      remindersSentCount,
-    });
+    return NextResponse.json({ success: true, timestamp: now.toISOString(), expiredCount: expiredRequests.length, remindersSentCount });
   } catch (err) {
     console.error("Cron reminders error:", err);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
-// Allow GET for easy cron job testing via monitoring tools
-export async function GET(req: Request) {
-  return POST(req);
+export async function GET(request: Request) {
+  return POST(request);
 }
-

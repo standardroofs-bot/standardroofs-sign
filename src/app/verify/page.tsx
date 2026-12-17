@@ -78,14 +78,14 @@ function VerifyContent() {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      <header className="bg-slate-900 text-white border-b-4 border-orange-700">
+      <header className="bg-navy-950 text-white border-b-4 border-brand-600">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-orange-700 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center">
               <FileSignature className="w-5 h-5 text-white" />
             </div>
             <span className="font-bold">
-              StandardRoofs <span className="text-orange-400">Sign</span>
+              Standard <span className="text-brand-100">eSignature</span>
             </span>
           </Link>
           <Link
@@ -99,12 +99,12 @@ function VerifyContent() {
 
       <main className="max-w-2xl w-full mx-auto px-4 py-10 space-y-6">
         <div className="text-center space-y-2">
-          <ShieldCheck className="w-11 h-11 text-orange-700 mx-auto" />
+          <ShieldCheck className="w-11 h-11 text-brand-700 mx-auto" />
           <h1 className="text-2xl font-bold text-slate-900">
             Verify Signed PDF Authenticity
           </h1>
           <p className="text-sm text-slate-500">
-            Upload a signed Standard Roofs PDF or enter a Request ID to verify its SHA-256 cryptographic checksum and signer records.
+            Upload a signed Standard eSignature PDF or enter a Request ID to verify its SHA-256 document hash and signer records.
           </p>
         </div>
 
@@ -112,7 +112,7 @@ function VerifyContent() {
           onSubmit={handleVerify}
           className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4 shadow-xs"
         >
-          <label className="block border-2 border-dashed border-slate-300 hover:border-orange-600 rounded-xl p-6 text-center cursor-pointer bg-slate-50">
+          <label className="block border-2 border-dashed border-slate-300 hover:border-brand-600 rounded-xl p-6 text-center cursor-pointer bg-slate-50">
             <input
               type="file"
               accept="application/pdf"
@@ -213,7 +213,7 @@ export default function VerifyPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-slate-50">
-          <Loader2 className="w-6 h-6 animate-spin text-orange-700" />
+          <Loader2 className="w-6 h-6 animate-spin text-brand-700" />
         </div>
       }
     >

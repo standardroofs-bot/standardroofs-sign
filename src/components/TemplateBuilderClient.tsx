@@ -18,6 +18,7 @@ import {
   UserCheck,
   CheckSquare,
   FileSignature,
+  Camera,
   MousePointer,
 } from "lucide-react";
 import {
@@ -49,6 +50,7 @@ const FIELD_ICONS: Record<FieldType, React.ComponentType<{ className?: string }>
   date: Calendar,
   text: Type,
   checkbox: CheckSquare,
+  selfie: Camera,
 };
 
 export default function TemplateBuilderClient({
@@ -319,7 +321,7 @@ export default function TemplateBuilderClient({
               type="checkbox"
               checked={requirePhotoLocation}
               onChange={(e) => setRequirePhotoLocation(e.target.checked)}
-              className="accent-red-800"
+              className="accent-brand-700"
             />
             <span>Require Photo + GPS</span>
           </label>
@@ -345,7 +347,7 @@ export default function TemplateBuilderClient({
             type="button"
             onClick={() => saveTemplate(true)}
             disabled={saving}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-800 hover:bg-red-900 text-white text-xs sm:text-sm font-semibold cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold cursor-pointer"
           >
             <Send className="w-4 h-4" />
             <span>Save &amp; Send</span>
@@ -433,7 +435,7 @@ export default function TemplateBuilderClient({
                     onClick={() => setPlaceTool(isPlacing ? null : ft)}
                     className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold border cursor-grab active:cursor-grabbing transition ${
                       isPlacing
-                        ? "bg-red-50 border-red-700 text-red-900 ring-1 ring-red-700"
+                        ? "bg-red-50 border-brand-700 text-brand-800 ring-1 ring-brand-700"
                         : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >

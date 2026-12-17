@@ -5,7 +5,8 @@ export type FieldType =
   | "name"
   | "date"
   | "text"
-  | "checkbox";
+  | "checkbox"
+  | "selfie";
 
 export type DocumentCategory =
   | "QUOTATION_BOQ"
@@ -95,5 +96,6 @@ export const FIELD_TYPE_META: Record<
   date: { label: "Date", defaultWidth: 0.14, defaultHeight: 0.03 },
   text: { label: "Text", defaultWidth: 0.22, defaultHeight: 0.03 },
   checkbox: { label: "Checkbox", defaultWidth: 0.03, defaultHeight: 0.025 },
+  selfie: { label: "Selfie Photo Box", defaultWidth: 0.18, defaultHeight: 0.18 },
 };
 

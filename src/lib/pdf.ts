@@ -121,7 +121,8 @@ export async function applySignaturesAndFinalizePdf(
     if (
       field.type === "signature" ||
       field.type === "initials" ||
-      field.type === "stamp"
+      field.type === "stamp" ||
+      field.type === "selfie"
     ) {
       const parsedImg = parseDataUrlImage(rawValue);
       if (parsedImg) {

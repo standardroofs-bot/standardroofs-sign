@@ -5,17 +5,17 @@ import { getSessionUser } from "@/lib/auth";
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user || !user.activeOrg || !["OWNER", "ADMIN"].includes(user.activeOrgRole)) {
+    return NextResponse.json({ error: "Workspace administrator access required" }, { status: 403 });
   }
 
   // Active Organization or default settings
   const org = user.activeOrg
     ? await prisma.organization.findUnique({ where: { id: user.activeOrg.id } })
     : null;
-  const settings = await prisma.companySettings.findUnique({
+  const settings = user.role === "SUPER_ADMIN" ? await prisma.companySettings.findUnique({
     where: { id: "default" },
-  });
+  }) : null;
 
   // Get users belonging to active organization
   let users: Array<{
@@ -61,9 +61,12 @@ export async function GET() {
     smtpPass: (org?.smtpPass || settings?.smtpPass) ? "••••••••" : "",
     smtpFrom: org?.smtpFrom || settings?.smtpFrom || "",
     whatsappWebhookUrl: org?.whatsappWebhookUrl || settings?.whatsappWebhookUrl || "",
+    whatsappPhoneNumberId: org?.whatsappPhoneNumberId || process.env.WHATSAPP_PHONE_NUMBER_ID || "",
+    whatsappBusinessAccountId: org?.whatsappBusinessAccountId || process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || "",
+    whatsappApiToken: (org?.whatsappApiToken || process.env.WHATSAPP_API_TOKEN || process.env.WHATSAPP_CLOUD_API_TOKEN) ? "••••••••" : "",
     smsWebhookUrl: org?.smsWebhookUrl || settings?.smsWebhookUrl || "",
-    fast2smsApiKey: org?.fast2smsApiKey || settings?.fast2smsApiKey || "",
-    googleMapsApiKey: settings?.googleMapsApiKey || "",
+    fast2smsApiKey: (org?.fast2smsApiKey || settings?.fast2smsApiKey) ? "••••••••" : "",
+    googleMapsApiKey: "",
   };
 
   return NextResponse.json({
@@ -74,8 +77,8 @@ export async function GET() {
 
 export async function PATCH(req: Request) {
   const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!user || !user.activeOrg || !["OWNER", "ADMIN"].includes(user.activeOrgRole)) {
+    return NextResponse.json({ error: "Workspace administrator access required" }, { status: 403 });
   }
 
   const body = await req.json();
@@ -183,9 +186,11 @@ export async function PATCH(req: Request) {
   const smtpUser = String(body.smtpUser || "").trim();
   const smtpFrom = String(body.smtpFrom || "").trim();
   const whatsappWebhookUrl = String(body.whatsappWebhookUrl || "").trim();
+  const whatsappPhoneNumberId = String(body.whatsappPhoneNumberId ?? "").trim();
+  const whatsappBusinessAccountId = String(body.whatsappBusinessAccountId ?? "").trim();
+  const whatsappApiToken = String(body.whatsappApiToken ?? "").trim();
   const smsWebhookUrl = String(body.smsWebhookUrl || "").trim();
   const fast2smsApiKey = String(body.fast2smsApiKey || "").trim();
-  const googleMapsApiKey = String(body.googleMapsApiKey || "").trim();
 
   const orgUpdate: Record<string, any> = {};
   if (companyName) orgUpdate.name = companyName;
@@ -200,8 +205,11 @@ export async function PATCH(req: Request) {
   if (smtpUser !== undefined) orgUpdate.smtpUser = smtpUser;
   if (smtpFrom !== undefined) orgUpdate.smtpFrom = smtpFrom;
   if (whatsappWebhookUrl !== undefined) orgUpdate.whatsappWebhookUrl = whatsappWebhookUrl;
+  orgUpdate.whatsappPhoneNumberId = whatsappPhoneNumberId;
+  orgUpdate.whatsappBusinessAccountId = whatsappBusinessAccountId;
+  if (whatsappApiToken !== "••••••••") orgUpdate.whatsappApiToken = whatsappApiToken;
   if (smsWebhookUrl !== undefined) orgUpdate.smsWebhookUrl = smsWebhookUrl;
-  if (fast2smsApiKey !== undefined) orgUpdate.fast2smsApiKey = fast2smsApiKey;
+  if (fast2smsApiKey && fast2smsApiKey !== "••••••••") orgUpdate.fast2smsApiKey = fast2smsApiKey;
 
   if (body.smtpPass && body.smtpPass !== "••••••••") {
     orgUpdate.smtpPass = String(body.smtpPass);
@@ -214,29 +222,5 @@ export async function PATCH(req: Request) {
     });
   }
 
-  // Also sync global settings for fallback or single-tenant default
-  const settingsUpdate: Record<string, any> = {
-    ...orgUpdate,
-    ...(companyName ? { companyName } : {}),
-    ...(googleMapsApiKey !== undefined ? { googleMapsApiKey } : {}),
-  };
-  delete settingsUpdate.name;
-
-  await prisma.companySettings.upsert({
-    where: { id: "default" },
-    update: settingsUpdate,
-    create: {
-      id: "default",
-      companyName: companyName || "Standard e-Sign",
-      ...settingsUpdate,
-    },
-  });
-
-  return NextResponse.json({
-    settings: {
-      ...orgUpdate,
-      companyName: companyName || user.activeOrg?.name || "Standard e-Sign",
-      smtpPass: orgUpdate.smtpPass ? "••••••••" : "",
-    },
-  });
+  return NextResponse.json({ ok: true });
 }

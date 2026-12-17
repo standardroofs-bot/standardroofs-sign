@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { MarketingShell } from "./marketing-shell";
+import "./premium-v2.css";
+
+export const metadata: Metadata = {
+  title: { default: "Standard eSignature | Agreements that move business forward.", template: "%s | Standard eSignature" },
+  description: "Create, send, sign and manage your business documents from one secure, connected workspace.",
+  metadataBase: new URL("https://standardesignature.com"),
+};
+
+export default function MarketingLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <MarketingShell>{children}</MarketingShell>;
+}

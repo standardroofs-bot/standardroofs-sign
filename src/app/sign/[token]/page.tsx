@@ -55,6 +55,8 @@ interface SigningSessionData {
     expiresAt?: string | null;
     isExpired?: boolean;
     requirePhotoLocation?: boolean;
+    requireSelfie?: boolean;
+    requireGps?: boolean;
     isConfidential?: boolean;
     requiresPasscode?: boolean;
     isPasscodeVerified?: boolean;
@@ -105,12 +107,14 @@ export default function SignDocumentPage({
   >([]);
   const [photoLoc, setPhotoLoc] = useState<{
     photoDataUrl: string;
+    liveSelfieCaptured: boolean;
     latitude: number | null;
     longitude: number | null;
     locationLabel: string;
     locationAddress?: string;
   }>({
     photoDataUrl: "",
+    liveSelfieCaptured: false,
     latitude: null,
     longitude: null,
     locationLabel: "",
@@ -252,6 +256,7 @@ export default function SignDocumentPage({
           fieldValues,
           attachments,
           photoDataUrl: photoLoc.photoDataUrl || null,
+          liveSelfieCaptured: photoLoc.liveSelfieCaptured,
           latitude: photoLoc.latitude,
           longitude: photoLoc.longitude,
           locationLabel: photoLoc.locationLabel || null,
@@ -276,7 +281,7 @@ export default function SignDocumentPage({
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="flex items-center gap-2 text-slate-600 text-sm font-medium">
-          <Loader2 className="w-5 h-5 animate-spin text-orange-700" />
+          <Loader2 className="w-5 h-5 animate-spin text-brand-700" />
           Loading document...
         </div>
       </div>
@@ -396,8 +401,8 @@ export default function SignDocumentPage({
   ).length;
 
   const isCompleted = data.request.status === "COMPLETED";
-  const isVoided = data.request.status === "VOIDED";
-  const isDeclined = data.request.status === "DECLINED" || data.signer.status === "DECLINED";
+  const isVoided = ["VOIDED", "REJECTED", "EXPIRED"].includes(data.request.status);
+  const isDeclined = data.request.status === "DECLINED" || data.request.status === "REJECTED" || data.signer.status === "DECLINED";
   const isExpired = Boolean(data.request.isExpired);
   const isWaiting = data.signer.status === "WAITING";
   const alreadySigned = data.signer.status === "SIGNED";
@@ -406,10 +411,10 @@ export default function SignDocumentPage({
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col">
       {/* Branded Header */}
-      <header className="bg-slate-900 text-white border-b-4 border-red-800 sticky top-0 z-30">
+      <header className="bg-navy-950 text-white border-b-4 border-brand-600 sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-red-800 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center">
               <FileSignature className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -454,7 +459,7 @@ export default function SignDocumentPage({
                   type="button"
                   onClick={handleSubmit}
                   disabled={submitting}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-700 hover:bg-orange-800 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold cursor-pointer shadow-sm transition"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold cursor-pointer shadow-sm transition"
                 >
                   {submitting ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -483,7 +488,7 @@ export default function SignDocumentPage({
                 </div>
               )}
             </div>
-            <div className="text-xs font-semibold px-3 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-200">
+            <div className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100">
               Signing as: {data.signer.name} ({data.signer.role})
             </div>
           </div>
@@ -499,7 +504,7 @@ export default function SignDocumentPage({
               <span>
                 Click each highlighted field on the document below to complete it.
               </span>
-              <span className="font-semibold text-orange-800">
+              <span className="font-semibold text-brand-800">
                 {completedRequired} / {requiredFields.length} required fields ready
               </span>
             </div>
@@ -721,7 +726,8 @@ export default function SignDocumentPage({
 
         {!alreadySigned && !isVoided && !isWaiting && (
           <PhotoLocationCapture
-            required={Boolean(data.request.requirePhotoLocation)}
+            requireSelfie={Boolean(data.request.requireSelfie ?? data.request.requirePhotoLocation)}
+            requireGps={Boolean(data.request.requireGps ?? data.request.requirePhotoLocation)}
             signerName={data.signer.name}
             token={data.signer.role}
             photoDataUrl={photoLoc.photoDataUrl}
@@ -730,7 +736,16 @@ export default function SignDocumentPage({
             locationLabel={photoLoc.locationLabel}
             locationAddress={photoLoc.locationAddress}
             onChange={(newData) => {
-              setPhotoLoc(newData);
+              setPhotoLoc((previous) => ({ ...previous, ...newData, liveSelfieCaptured: newData.liveSelfieCaptured ?? previous.liveSelfieCaptured }));
+              if (newData.photoDataUrl) {
+                setFieldValues((previous) => {
+                  const next = { ...previous };
+                  for (const field of myFields) {
+                    if (field.type === "selfie") next[field.id] = newData.photoDataUrl;
+                  }
+                  return next;
+                });
+              }
               if (newData.rawSignatureDataUrl) {
                 // If signer drew on selfie, auto-populate any empty signature fields on document
                 setFieldValues((prev) => {
@@ -760,6 +775,7 @@ export default function SignDocumentPage({
                   f.type === "signature" ||
                   f.type === "initials" ||
                   f.type === "stamp";
+                const isSelfieBox = f.type === "selfie";
 
                 return (
                   <div
@@ -773,10 +789,20 @@ export default function SignDocumentPage({
                     className={`absolute rounded-md border-2 transition ${
                       val
                         ? "border-emerald-600 bg-emerald-50/40"
-                        : "border-orange-600 bg-orange-50/75 animate-pulse"
+                        : "border-brand-600 bg-brand-50/75 animate-pulse"
                     }`}
                   >
-                    {isSigType ? (
+                    {isSelfieBox ? (
+                      val ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={val} alt={f.label} className="w-full h-full object-contain p-1" />
+                      ) : (
+                        <span className="flex h-full items-center justify-center gap-1 text-[11px] font-bold text-brand-800">
+                          <Camera className="w-3.5 h-3.5" />
+                          <span className="truncate">{f.label}</span>
+                        </span>
+                      )
+                    ) : isSigType ? (
                       <button
                         type="button"
                         onClick={() => setActiveSigField(f)}
@@ -790,7 +816,7 @@ export default function SignDocumentPage({
                             className="max-w-full max-h-full object-contain"
                           />
                         ) : (
-                          <span className="flex items-center gap-1 text-[11px] font-bold text-orange-800">
+                          <span className="flex items-center gap-1 text-[11px] font-bold text-brand-800">
                             <PenTool className="w-3.5 h-3.5" />
                             <span className="truncate">{f.label}</span>
                           </span>
@@ -807,7 +833,7 @@ export default function SignDocumentPage({
                               [f.id]: e.target.checked ? "true" : "",
                             }))
                           }
-                          className="w-4 h-4 accent-orange-700"
+                          className="w-4 h-4 accent-brand-700"
                         />
                       </label>
                     ) : (
