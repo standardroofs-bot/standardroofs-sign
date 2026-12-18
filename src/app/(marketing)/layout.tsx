@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { MarketingShell } from "./marketing-shell";
 import "./premium-v2.css";
+import "./premium-v3.css";
+import "./premium-v3-pages.css";
 
 export const metadata: Metadata = {
   title: { default: "Standard eSignature | Agreements that move business forward.", template: "%s | Standard eSignature" },

@@ -1,5 +1,6 @@
 import { InfoPage } from "../marketing-pages";
+import { ProductTour } from "../product-tour";
 export const metadata = { title: "Features" };
-export default function FeaturesPage() { return <InfoPage eyebrow="The signing toolkit" title="Everything around the signature, in one flow." text="Move documents through WhatsApp, verify the signer and keep a trustworthy completion record." items={[
+export default function FeaturesPage() { return <><InfoPage eyebrow="The signing toolkit" title="Everything around the signature, in one flow." text="Move documents through WhatsApp, verify the signer and keep a trustworthy completion record." items={[
   { title: "WhatsApp-based signing", text: "Send a secure signing link through WhatsApp so customers can act in a familiar place." }, { title: "Live selfie and GPS verification", text: "Invite signers to capture a live selfie and share location with clear consent when verification is enabled." }, { title: "Dual signature placement", text: "Place a drawn or typed signature and capture the signer’s mark in the intended document fields." }, { title: "Sequential or parallel signers", text: "Set an order for each signer or let all parties complete the document at the same time." }, { title: "Section 65B audit trail and QR", text: "Create a tamper-evident completion certificate with event history and a QR verification path." }, { title: "Bulk CSV send", text: "Prepare a list of recipients and send repeatable document requests at scale." }, { title: "Universal file conversion", text: "Convert common office files into a signing-ready PDF as part of document preparation." }
-]}/>; }
+]}/><ProductTour/></>; }

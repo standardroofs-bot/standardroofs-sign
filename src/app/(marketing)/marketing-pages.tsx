@@ -3,7 +3,7 @@ import { ArrowRight, BadgeCheck, Camera, Check, FileArchive, FileCheck2, Files, 
 import { PricingChooser } from "./pricing-chooser";
 
 export function PageIntro({ eyebrow, title, text }: { eyebrow: string; title: string; text: string }) {
-  return <section className="page-intro"><div className="site-container"><p className="eyebrow"><span className="eyebrow-dot"/>{eyebrow}</p><h1>{title}</h1><p>{text}</p></div></section>;
+  return <section className="v3-page-hero"><div className="v3-page-hero-inner"><div className="v3-page-hero-label"><span className="v3-page-hero-rule"/>{eyebrow}</div><div className="v3-page-hero-copy"><h1>{title}</h1><p>{text}</p></div><div className="v3-page-hero-mark" aria-hidden="true"><span><FileCheck2 size={26}/></span><i/><i/></div></div></section>;
 }
 
 export function InfoPage({ eyebrow, title, text, items, cta = true }: { eyebrow: string; title: string; text: string; items: { title: string; text: string; icon?: string }[]; cta?: boolean }) {

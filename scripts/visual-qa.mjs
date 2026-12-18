@@ -5,24 +5,72 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
-const baseUrl = (process.env.VISUAL_QA_BASE_URL || "http://127.0.0.1:3030").replace(/\/$/, "");
+const qaPort = Number(process.env.VISUAL_QA_PORT || 3046);
+const baseUrl = (process.env.VISUAL_QA_BASE_URL || `http://127.0.0.1:${process.env.VISUAL_QA_AUTOSTART === "1" ? qaPort : 3030}`).replace(/\/$/, "");
 const outputDir = path.resolve(process.env.VISUAL_QA_OUTPUT_DIR || "artifacts/visual-qa");
 const widths = [360, 390, 768, 1024, 1280, 1440, 1920];
+const responsiveRoutes = new Set([
+  "/", "/features", "/pricing", "/solutions", "/contact", "/integrations",
+  "/integrations/whatsapp-business", "/products/electronic-signatures",
+  "/industries/construction", "/teams/hr", "/resources", "/developers",
+  "/login", "/signup", "/forgot-password",
+]);
 const height = Number(process.env.VISUAL_QA_HEIGHT || 1000);
+const settleMs = Number(process.env.VISUAL_QA_SETTLE_MS || 850);
+const routeStart = Math.max(0, Number(process.env.VISUAL_QA_ROUTE_START || 0));
+const routeLimit = Math.max(1, Number(process.env.VISUAL_QA_ROUTE_LIMIT || 10000));
 const routes = [
   "/", "/features", "/how-it-works", "/pricing", "/solutions", "/security",
   "/integrations", "/enterprise", "/developers", "/api-docs", "/help",
   "/resources", "/trust", "/contact", "/request-demo", "/about", "/privacy",
   "/terms", "/login", "/signup", "/dashboard", "/requests/new", "/templates",
-  "/editor", "/settings", "/s/visual-qa-invalid-token",
+  "/editor", "/settings", "/forgot-password", "/verify",
+  // Dynamic marketing catalog routes are listed explicitly so the sweep covers
+  // each generated page rather than treating one sample as representative.
+  ...[
+    "electronic-signatures", "request-signatures", "document-editor", "document-management",
+    "templates", "bulk-sending", "web-forms", "pdf-tools", "agreement-automation",
+    "agreement-management", "mobile-signing", "whatsapp-signing",
+  ].map((slug) => `/products/${slug}`),
+  ...[
+    "construction", "real-estate", "manufacturing", "healthcare", "education", "finance",
+    "technology", "professional-services",
+  ].map((slug) => `/industries/${slug}`),
+  ...[
+    "small-business", "sales", "hr", "legal", "finance", "procurement", "operations", "enterprise",
+  ].map((slug) => `/teams/${slug}`),
+  ...[
+    "whatsapp-business", "email-smtp", "razorpay", "zoho-crm", "salesforce", "hubspot",
+    "google-drive", "microsoft-365-onedrive", "dropbox", "slack", "microsoft-teams",
+    "zapier-make-n8n", "stripe",
+  ].map((slug) => `/integrations/${slug}`),
 ];
+const selectedRoutes = routes.slice(routeStart, routeStart + routeLimit);
 
-const check = await fetch(`${baseUrl}/`, { signal: AbortSignal.timeout(2500) }).catch(() => null);
+let previewServer;
+if (process.env.VISUAL_QA_AUTOSTART === "1") {
+  console.log(`Starting the production preview on ${baseUrl}...`);
+  previewServer = spawn(process.execPath, [path.resolve("node_modules/next/dist/bin/next"), "start", "--hostname", "127.0.0.1", "--port", String(qaPort)], {
+    stdio: "ignore", windowsHide: true,
+    env: { ...process.env, NEXT_DIST_DIR: process.env.NEXT_DIST_DIR || ".next" },
+  });
+  process.on("exit", () => { if (previewServer && previewServer.exitCode === null) previewServer.kill(); });
+}
+
+let check = null;
+for (let attempt = 0; attempt < (previewServer ? 80 : 1); attempt++) {
+  check = await fetch(`${baseUrl}/`, { signal: AbortSignal.timeout(2500) }).catch(() => null);
+  if (check) break;
+  if (previewServer?.exitCode !== null) break;
+  await delay(250);
+}
 if (!check) {
+  previewServer?.kill();
   console.error(`Cannot reach ${baseUrl}. Start the app in a second terminal with:`);
   console.error("  npm run dev -- --hostname 127.0.0.1 --port 3030");
   process.exit(1);
 }
+console.log(`Production preview is responding at ${baseUrl}.`);
 
 function findBrowser() {
   const candidates = [
@@ -50,6 +98,7 @@ if (!browserPath) {
   console.error("Chrome or Edge was not found. Set CHROME_PATH to its executable and rerun.");
   process.exit(1);
 }
+console.log(`Launching browser: ${browserPath}`);
 
 mkdirSync(outputDir, { recursive: true });
 const profileDir = path.join(tmpdir(), `standard-sign-visual-qa-${process.pid}`);
@@ -71,6 +120,7 @@ for (let attempt = 0; attempt < 80; attempt++) {
   await delay(250);
 }
 if (!devtoolsPort) throw new Error("Chrome remote debugging did not become ready.");
+console.log(`Browser DevTools is ready on port ${devtoolsPort}.`);
 
 let targetResponse = await fetch(`http://127.0.0.1:${devtoolsPort}/json/list`);
 let targets = await targetResponse.json();
@@ -140,15 +190,15 @@ await cdp("Network.enable");
 await cdp("Log.enable");
 const results = [];
 
-for (const route of routes) {
-  for (const width of widths) {
+for (const route of selectedRoutes) {
+  for (const width of (responsiveRoutes.has(route) ? widths : [1280])) {
     await cdp("Emulation.setDeviceMetricsOverride", {
       width, height, deviceScaleFactor: 1, mobile: width < 768,
     });
     const load = waitForLoad();
     await cdp("Page.navigate", { url: `${baseUrl}${route}` });
     await load;
-    await delay(850);
+    await delay(settleMs);
     const inspected = await cdp("Runtime.evaluate", {
       expression: `({title:document.title,url:location.href,heading:document.querySelector('h1')?.innerText||'',textLength:document.body?.innerText?.trim().length||0,scrollWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,bootstrapCredentialCopy:/Initial Admin Login:/i.test(document.body?.innerText||'')})`,
       returnByValue: true,
@@ -170,7 +220,7 @@ for (const route of routes) {
     }
     if (route === "/" && width === 1280) {
       const sections = await cdp("Runtime.evaluate", {
-        expression: `Array.from(document.querySelectorAll('.premium-hero,.demo-section,.platform-section,.workflow-premium,.industry-premium,.ecosystem-section,.trust-premium,.pricing-premium,.faq-premium,.final-cta')).map((node)=>({name:node.className.split(/\\s+/)[0],x:0,y:node.getBoundingClientRect().top+scrollY,width:document.documentElement.clientWidth,height:node.getBoundingClientRect().height}))`,
+        expression: `Array.from(document.querySelectorAll('.v3-hero,.v3-tour,.v3-capabilities,.v3-workflow,.v3-solutions,.v3-integrations,.v3-trust-note,.v3-pricing,.v3-last-call')).map((node)=>({name:node.className.split(/\\s+/)[0],x:0,y:node.getBoundingClientRect().top+scrollY,width:document.documentElement.clientWidth,height:node.getBoundingClientRect().height}))`,
         returnByValue: true,
       });
       for (const section of sections.result?.value || []) {
@@ -186,21 +236,27 @@ for (const route of routes) {
 }
 
 await cdp("Emulation.setDeviceMetricsOverride", { width: 390, height, deviceScaleFactor: 1, mobile: true });
+await cdp("Emulation.setEmulatedMedia", { features: [] });
 await cdp("Page.navigate", { url: `${baseUrl}/` });
-await delay(850);
+await delay(settleMs);
+const mobileToggle = await cdp("Runtime.evaluate", {
+  expression: `(()=>{const button=document.querySelector('button[aria-label="Open navigation"]');if(!button)return false;button.click();return true})()`,
+  returnByValue: true,
+});
+await delay(180);
 const mobileMenu = await cdp("Runtime.evaluate", {
-  expression: `(()=>{const button=document.querySelector('button[aria-label="Open menu"]');if(!button)return {found:false};button.click();const nav=document.querySelector('.mobile-nav');return {found:true,expanded:button.getAttribute('aria-expanded'),visible:!!nav&&getComputedStyle(nav).display!=='none',links:nav?.querySelectorAll('a').length||0}})()`,
+  expression: `(()=>{const button=document.querySelector('button[aria-label="Open navigation"]');const nav=document.querySelector('.v3-mobile-menu');return {found:!!button,expanded:button?.getAttribute('aria-expanded'),visible:!!nav&&getComputedStyle(nav).display!=='none',links:nav?.querySelectorAll('a').length||0}})()`,
   returnByValue: true,
 });
 const menuResult = mobileMenu.result?.value || {};
-if (menuResult.found) {
+if (mobileToggle.result?.value && menuResult.found && menuResult.expanded === "true" && menuResult.visible) {
   await delay(150);
   const menuShot = await cdp("Page.captureScreenshot", { format: "png", fromSurface: true });
   writeFileSync(path.join(outputDir, "home--mobile-menu--390.png"), Buffer.from(menuShot.data, "base64"));
 }
 
 const actionCheck = await cdp("Runtime.evaluate", {
-  expression: `Array.from(new Set(Array.from(document.querySelectorAll('.premium-hero-actions a,.hero-pricing-link,.quick-actions-grid a,.nav-cta')).map((link)=>link.getAttribute('href')).filter(Boolean)))`,
+  expression: `Array.from(new Set(Array.from(document.querySelectorAll('a[href="/signup"],a[href="/login"],a[href="/pricing"],a[href="/request-demo"]')).map((link)=>link.getAttribute('href')).filter(Boolean)))`,
   returnByValue: true,
 });
 const actionDestinations = actionCheck.result?.value || [];
@@ -211,24 +267,58 @@ const report = {
   capturedAt: new Date().toISOString(),
   browser: path.basename(browserPath),
   widths,
+  responsiveRouteTemplates: [...responsiveRoutes],
+  routeCoverage: { start: routeStart, count: selectedRoutes.length, total: routes.length },
   routes: results,
   mobileMenu: menuResult,
+  motionFallbacks: await (async () => {
+    await cdp("Emulation.setDeviceMetricsOverride", { width: 1280, height, deviceScaleFactor: 1, mobile: false });
+    await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await cdp("Page.navigate", { url: `${baseUrl}/` });
+    await delay(settleMs);
+    const reducedResult = await cdp("Runtime.evaluate", {
+      expression: `({reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,fallbackVisible:!!document.querySelector('.v3-fallback-document')&&getComputedStyle(document.querySelector('.v3-fallback-document')).display!=='none',sceneMounted:!!document.querySelector('.v3-scene-wrap canvas')})`,
+      returnByValue: true,
+    });
+    const reduced = reducedResult.result?.value || {};
+    const reducedShot = await cdp("Page.captureScreenshot", { format: "png", fromSurface: true });
+    writeFileSync(path.join(outputDir, "home--reduced-motion-1280.png"), Buffer.from(reducedShot.data, "base64"));
+    await cdp("Emulation.setEmulatedMedia", { features: [] });
+    await cdp("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl'||type==='webgl2'||type==='experimental-webgl')return null;return original.call(this,type,...args)}})()`,
+    });
+    await cdp("Page.navigate", { url: `${baseUrl}/` });
+    await delay(settleMs);
+    const fallbackResult = await cdp("Runtime.evaluate", {
+      expression: `({fallbackVisible:!!document.querySelector('.v3-fallback-document')&&getComputedStyle(document.querySelector('.v3-fallback-document')).display!=='none',sceneMounted:!!document.querySelector('.v3-scene-wrap canvas'),webglBlocked:!document.createElement('canvas').getContext('webgl2')&&!document.createElement('canvas').getContext('webgl')})`,
+      returnByValue: true,
+    });
+    const noWebgl = fallbackResult.result?.value || {};
+    const fallbackShot = await cdp("Page.captureScreenshot", { format: "png", fromSurface: true });
+    writeFileSync(path.join(outputDir, "home--webgl-fallback-1280.png"), Buffer.from(fallbackShot.data, "base64"));
+    return { reducedMotion: reduced, webglFallback: noWebgl };
+  })(),
   homeActions: { destinations: actionDestinations, missingDestinations: requiredActions.filter((href) => !actionDestinations.includes(href)) },
   consoleErrors: [...new Set(errors)],
   summary: {
-    screenshots: results.length + (menuResult.found ? 1 : 0) + 2 + 10,
+    screenshots: results.length + (menuResult.found ? 1 : 0) + 4 + 9,
     emptyPages: results.filter((item) => !item.textLength).map((item) => `${item.route}@${item.width}`),
     horizontalOverflow: results.filter((item) => item.horizontalOverflow).map((item) => `${item.route}@${item.width}`),
     bootstrapCredentialCopy: results.filter((item) => item.bootstrapCredentialCopy).map((item) => `${item.route}@${item.width}`),
     guardedRoutes: results.filter((item) => ["/dashboard", "/requests/new", "/templates", "/editor", "/settings"].includes(item.route) && item.url?.includes("/login")).map((item) => item.route),
   },
 };
-writeFileSync(path.join(outputDir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-console.log(`Saved ${report.summary.screenshots} screenshots and report.json to ${outputDir}`);
+const reportFile = process.env.VISUAL_QA_REPORT_FILE || "report.json";
+writeFileSync(path.join(outputDir, reportFile), `${JSON.stringify(report, null, 2)}\n`);
+console.log(`Saved ${report.summary.screenshots} screenshots and ${reportFile} to ${outputDir}`);
 console.log(`Horizontal overflow findings: ${report.summary.horizontalOverflow.length}`);
 console.log(`Console errors: ${report.consoleErrors.length}`);
 if (!menuResult.found || menuResult.expanded !== "true" || !menuResult.visible) {
   console.error("Mobile navigation interaction failed or its state was not measurable.");
+  process.exitCode = 1;
+}
+if (!report.motionFallbacks.reducedMotion.fallbackVisible || report.motionFallbacks.reducedMotion.sceneMounted || !report.motionFallbacks.webglFallback.webglBlocked || !report.motionFallbacks.webglFallback.fallbackVisible || report.motionFallbacks.webglFallback.sceneMounted) {
+  console.error("Reduced-motion or WebGL fallback did not render as expected.");
   process.exitCode = 1;
 }
 if (requiredActions.some((href) => !actionDestinations.includes(href))) {
@@ -241,3 +331,4 @@ if (report.summary.bootstrapCredentialCopy.length) {
 }
 ws.close();
 chrome.kill();
+previewServer?.kill();
