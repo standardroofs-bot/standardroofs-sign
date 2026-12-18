@@ -1,7 +1,7 @@
 # Standard e-Sign — Complete A-to-Z User Guide & Operating Manual
 
-> **Welcome to Standard e-Sign!**  
-> This guide explains everything you need to know about using the platform—from sending your very first agreement to managing multi-party contracts, biometric selfie signatures, Aadhaar/PAN KYC verifications, and downloading legally binding Section 65B court-admissible audit trails.
+> **Welcome to Standard e-Sign!**
+> This guide describes the current document workflow application. Availability of provider integrations and end-to-end behavior depends on configuration and still requires production acceptance testing.
 
 ---
 
@@ -11,11 +11,11 @@
 3. [Company Branding & Workspace Settings](#3-company-branding--workspace-settings)
 4. [Uploading Documents & Creating Templates](#4-uploading-documents--creating-templates)
 5. [Using the Visual Drag-and-Drop Editor](#5-using-the-visual-drag-and-drop-editor)
-6. [Security, Passcodes & Indian KYC Proofs](#6-security-passcodes--indian-kyc-proofs)
+6. [Security, Passcodes & Supporting Documents](#6-security-passcodes--supporting-documents)
 7. [Sending an Agreement for Signature](#7-sending-an-agreement-for-signature)
 8. [The Signer Experience (What Your Client Sees)](#8-the-signer-experience-what-your-client-sees)
 9. [Tracking Status, Reminders & Audit Trails](#9-tracking-status-reminders--audit-trails)
-10. [Public QR Verification & Section 65B Certificates](#10-public-qr-verification--section-65b-certificates)
+10. [QR Verification & Signing Records](#10-qr-verification--signing-records)
 11. [Cloud Drive & File Storage](#11-cloud-drive--file-storage)
 12. [In-Browser PDF Editor & Document Tools](#12-in-browser-pdf-editor--document-tools)
 13. [Super Admin Command Center (Platform Owners Only)](#13-super-admin-command-center-platform-owners-only)
@@ -25,14 +25,14 @@
 
 ## 1. Overview & What Standard e-Sign Does
 
-**Standard e-Sign** is a bank-grade, multi-tenant digital signature and contract automation software built specifically for modern enterprises, contractors, law firms, real estate developers, HR teams, and corporate organizations.
+**Standard e-Sign** is a multi-tenant document signing and workflow application for businesses and individuals.
 
-### Why It's More Secure Than Traditional e-Signatures:
-* **Indian Evidence Act (Section 65B) Compliant:** Generates court-admissible Certificates of Completion with SHA-256 cryptographic sealing.
-* **Sign-on-Selfie & GPS Proof:** Captures the signer's face via camera alongside doorstep GPS coordinates (accurate to street landmark).
-* **Official KYC Annexures:** Collects and appends UIDAI-masked Aadhaar cards, PAN cards, GST certificates, or cancelled cheques directly to the final legal PDF.
-* **Confidential Access PIN:** Protects sensitive documents behind an access code before any pages can be viewed.
-* **Omnichannel 1-Click Delivery:** Delivers contracts straight to clients' WhatsApp, SMS, and Email.
+### Main capabilities:
+* **Signing records:** Records available request and signer events and document integrity information.
+* **Optional selfie and GPS:** Requests camera and location access according to sender settings and signer permission. This is not certified identity verification or liveness detection.
+* **Supporting documents:** A sender can configure additional documents for a request. These are not identity verification or proof of legal status.
+* **Confidential Access PIN:** Can require an access code before a recipient views the document.
+* **Notifications:** Email, SMS and WhatsApp delivery require working provider configuration and are not verified by this guide.
 
 ---
 
@@ -69,7 +69,7 @@ Every organization has its own isolated, white-labeled environment. To customize
    * Enter their name, work email, and role:
      * **Admin:** Full access to send documents, edit templates, and change company settings.
      * **Member:** Can send documents and view agreement progress.
-   * A temporary password will be assigned for their first login.
+   * Set a unique initial password of at least 16 characters and share it securely. Ask the member to reset it after signing in.
 5. Click **Save Settings**.
 
 ---
@@ -123,36 +123,25 @@ The visual field builder allows you to specify where each signer must sign, init
 
 ---
 
-## 6. Security, Passcodes & Indian KYC Proofs
+## 6. Security, Passcodes & Supporting Documents
 
-Standard e-Sign provides bank-grade safeguards to protect confidential contracts and prevent fraud.
-
-When creating a new signature request, look for the **🔒 Security, Confidentiality & KYC Proofs** section:
+Use access passcodes and organization controls where appropriate. These controls do not replace a security review or guarantee prevention of fraud.
 
 ### 1. Confidential Document PIN / Passcode Protection
-* Toggle **Require Access PIN to View Document**.
-* Enter a 4 to 8 digit PIN (e.g., `482910`).
-* **How it works:** When the recipient opens the link, the document pages are completely hidden behind a bank-grade lock screen. They cannot view or sign the contract until they enter the correct PIN.
+* Toggle **Require Access PIN to View Document** when the recipient should enter a passcode before opening the document.
+* Share any passcode with the recipient through a separate, trusted channel.
 
-### 2. Biometric Sign-on-Selfie & GPS Verification
-* Enabled by default for all high-value agreements.
-* **How it works:** When the client signs, their browser camera prompts for a real-time selfie snapshot and queries doorstep GPS coordinates with reverse-geocoded street landmarks. This prevents signers from claiming "someone else signed on my phone."
+### 2. Optional Selfie and GPS
+* These checks can be configured for a request. Camera and location permissions remain under the signer's control.
+* A selfie is not a liveness check or certified identity verification. Explain the purpose and retention of any collected evidence.
 
-### 3. Mandatory Official KYC Document Annexures
-You can require signers to submit government-issued proofs before submitting:
-* **PAN Card:** For tax and high-value financial contracts.
-* **Aadhaar Card:** Prompts the signer with the official UIDAI advisory: *"Please mask the first 8 digits of your Aadhaar card (e.g., XXXX-XXXX-1234) for privacy."*
-* **GST Certificate:** For B2B vendor onboarding and corporate GST verification.
-* **Cancelled Cheque:** For bank account and payment validation.
+### 3. Optional Supporting Documents
+The sender may configure additional document uploads for a signing request. Request only information needed for the workflow, explain why it is needed, and handle sensitive documents according to applicable law and your retention policy. Standard e-Sign does not authenticate government identity documents or provide Aadhaar eSign.
 
-> **Where do these proofs go?**  
-> All uploaded KYC files are automatically rendered as full-page court-admissible **ANNEXURE** pages at the very end of the finalized signed PDF!
+### 4. Document Expiration
+* Set an expiration window when preparing a request.
+* After the deadline, the link should no longer accept signatures.
 
-### 4. Document Expiration Countdown
-* Set an expiration window: **3 days**, **7 days**, **14 days**, **30 days**, or **60 days**.
-* If the agreement is not signed before the deadline, the link automatically locks, marking the request as `EXPIRED`.
-
----
 
 ## 7. Sending an Agreement for Signature
 
@@ -168,7 +157,7 @@ You can send documents in two flexible ways: **Single Send** or **Bulk Broadcast
 5. **Multi-Party Signing Order:**
    * **Parallel (Simultaneous):** All signers receive the link at the same time and can sign in any order.
    * **Sequential (Step-by-Step):** Signer 2 only receives their invitation after Signer 1 has completed signing.
-6. Configure security settings (PIN, KYC annexures, expiration).
+6. Configure access, optional verification, supporting-document and expiration settings.
 7. Click **Send for Signature**.
 
 ### Option B: Bulk Send (Broadcast to 100+ Clients at Once)
@@ -196,11 +185,11 @@ Your clients do **not** need to install any app or create an account. They can s
 3. **Reviewing Pages:** They can scroll through the contract, zoom in, and review all terms.
 4. **Signing:**
    * Clicking a signature box lets them draw their signature with their finger/mouse, type their name in signature font, or upload an official signature image.
-5. **Biometric Selfie & Location:**
+5. **Optional Selfie & Location:**
    * The client clicks **Capture Selfie & GPS**.
    * The camera captures their live photo with zero lag.
    * GPS captures their latitude, longitude, and nearby street landmark.
-6. **Uploading Required KYC Proofs (If Required):**
+6. **Uploading Supporting Documents (If Required):**
    * If Aadhaar/PAN was requested, they snap a photo of the ID card or choose an image from their phone gallery.
 7. **Final Submit:** Clicking **Finish & Submit Document** locks the signature, computes the cryptographic SHA-256 seal, and allows immediate download of the signed copy.
 
@@ -215,7 +204,7 @@ Your clients do **not** need to install any app or create an account. They can s
 In your **Agreements Dashboard (`/dashboard`)**, you have real-time visibility over every single document.
 
 ### Agreement Status Badges:
-* 🟢 **Completed:** All signers have signed, biometric proofs captured, and final PDF sealed.
+* 🟢 **Completed:** All required signers have signed and the request has reached its completed state.
 * 🟡 **Pending Signature:** Invitation sent; waiting for signer to open and execute.
 * 🔵 **Partially Signed:** Signer 1 has signed; waiting for Signer 2 in sequential workflow.
 * 🔴 **Declined:** A signer rejected the document with a documented reason.
@@ -233,33 +222,12 @@ In your **Agreements Dashboard (`/dashboard`)**, you have real-time visibility o
 
 ---
 
-## 10. Public QR Verification & Section 65B Certificates
+## 10. QR Verification & Signing Records
 
-Every signed agreement automatically includes an official **Certificate of Completion** generated under **Section 65B of the Indian Evidence Act**.
+The signing flow can create a completion record and verification link. Its content depends on request settings and the result of the signing workflow. A hash or QR check does not establish signer identity, legal admissibility or a particular legal outcome.
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│               CERTIFICATE OF COMPLETION (SECTION 65B)                  │
-├────────────────────────────────────────────────────────────────────────┤
-│ • Document Title & Unique Request ID                                   │
-│ • Signer Names, Roles, Verified Email & Phone Numbers                  │
-│ • Exact Signing Timestamps (UTC & IST)                                 │
-│ • Signer IP Addresses & Device User-Agent Strings                      │
-│ • Doorstep GPS Landmark Geocoding (Latitude & Longitude)               │
-│ • Embedded Biometric Selfie Photo Proof                                │
-│ • Cryptographic SHA-256 Digital Checksum                               │
-│ • Live Scannable Verification QR Code                                  │
-└────────────────────────────────────────────────────────────────────────┘
-```
+When a verification code is included in the generated document, open its QR link to review the available record. Avoid sharing documents or verification links publicly when they contain personal information.
 
-### How to Verify Any Printed or Digital Document:
-1. Anyone (a judge, auditor, bank officer, or client) can scan the QR code printed on the Certificate of Completion using any phone camera.
-2. The browser instantly opens the **Public Verification Portal (`/verify`)**.
-3. The system compares the file's SHA-256 cryptographic hash against the immutable database record:
-   * ✅ **VERIFIED & AUTHENTIC:** Displays the official execution certificate confirming zero tampering.
-   * ❌ **ALTERED / INVALID:** Alerts the user if even a single character or page was modified after signing.
-
----
 
 ## 11. Cloud Drive & File Storage
 
@@ -267,16 +235,17 @@ Click **Cloud Drive** in the navigation bar to access your organization's storag
 
 ### What Is Stored:
 * **Original Unsigned PDFs:** The master template files you uploaded.
-* **Signed & Sealed PDFs:** The finalized execution copies with embedded signatures and biometric stamps.
-* **Certificate Only PDFs:** Download lightweight 1-page court evidence certificates for filing without reprinting 100-page contracts.
+* **Completed PDFs:** The finalized execution copies with embedded signatures and any configured selfie or location evidence.
+* **Certificate Only PDFs:** Download the completion record without reprinting the full agreement.
 
 ### Real Physical Storage Metering:
 * Your drive shows **true, byte-by-byte storage** consumed on disk or Cloudflare R2 / AWS S3.
 * **Plan Quotas:**
   * **Starter Free:** 10 documents/month limit • 1 GB Cloud Storage (₹0/mo).
-  * **Business Pro:** Unlimited documents • 100 GB Cloud Storage (₹499/mo).
-  * **Enterprise 1TB:** Unlimited documents • 1,024 GB Cloud Storage • API & Bulk CSV (₹1,499/mo).
-  * **Private Vault:** Unlimited documents • 5 TB Dedicated Private DB & Storage Silo (₹4,999/mo).
+  * **Standard:** 100 documents • ₹1,500/month (yearly option as shown on the pricing page).
+  * **Business:** 500 documents; contact the team for pricing.
+  * **Business Pro:** 1,000 documents; contact the team for pricing.
+  * **Enterprise:** Custom limit and pricing.
 
 ---
 
@@ -298,15 +267,15 @@ If your user account has the `SUPER_ADMIN` role (e.g., `admin@standardesign.in`)
 ### What the Platform Owner Can Do:
 1. **Fleet Overview & Revenue KPIs:**
    * View total registered customer companies.
-   * Real-time **Monthly Recurring Revenue (MRR)** calculation in Indian Rupees (₹).
+   * Indicative monthly plan value based on assigned tiers. This is not collected revenue or a subscription ledger.
    * Total executed documents across all organizations.
    * Total cloud storage consumed across the entire server cluster.
 2. **Customer Governance:**
    * Search and filter customer companies by tier or status.
-   * **Plan Overrides:** Manually upgrade or downgrade any customer between Free, Pro, and Enterprise tiers.
+   * **Plan Overrides:** Assign a document limit and storage tier to an organization.
    * **Instant Suspension:** Suspend non-paying or compromised accounts with 1 click, instantly freezing their document dispatches.
    * **Usage Resets:** Reset monthly document counters back to `0`.
-   * **Private Database & Storage Silos:** For enterprise VIP clients requiring strict data localization (banks, defense, law firms), attach a dedicated PostgreSQL database URL or private S3 bucket specifically for that organization.
+   * Dedicated database and storage routing is not available as a working enterprise feature in the current application.
 
 ---
 
@@ -318,16 +287,16 @@ If your user account has the `SUPER_ADMIN` role (e.g., `admin@standardesign.in`)
 #### Q2: What if the client's camera shows a black screen during selfie capture?
 **A:** Standard e-Sign includes an automatic camera auto-rebind safeguard. If a browser delays opening the video stream, the system automatically cycles the stream and provides an instant "Retake" button. Ensure the user granted camera permissions in their mobile browser.
 
-#### Q3: How is this legally valid in Indian courts?
-**A:** Under Section 65B of the Indian Evidence Act, 1872 and the Information Technology Act, 2000, electronic records with verified audit trails, IP addresses, timestamps, biometric proofs, and cryptographic hashes are fully admissible as primary electronic evidence.
+#### Q3: Does a signature or audit record guarantee legal admissibility?
+**A:** No. Standard e-Sign provides standard electronic-signature workflows and audit records; it does not guarantee a legal outcome or provide a regulated Aadhaar eSign. Seek qualified legal advice for the requirements that apply to your document.
 
 #### Q4: What happens if an organization exceeds its monthly document limit?
-**A:** On the Free tier (10 documents/month), once the 10th document is sent, the system displays an upgrade prompt. Subscribing to Business Pro or Enterprise via Razorpay unlocks unlimited documents immediately.
+**A:** The specified free allowance is 10 documents. Paid plan limits, provider billing and entitlement behavior must be verified before paid plans are offered.
 
 #### Q5: Can I change my company name, logo, or accent color?
 **A:** Yes! Navigate to **Settings** and update your company name, website, and branding. All subsequent documents, emails, and certificates will immediately use your updated information.
 
 ---
 
-*Standard e-Sign — Enterprise Digital Signatures, Biometric KYC Proofs & Section 65B Audit Trails.*  
+*Standard e-Sign — Document signing and workflow platform.*
 *Copyright © 2026. All Rights Reserved.*

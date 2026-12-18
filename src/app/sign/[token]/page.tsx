@@ -384,7 +384,7 @@ export default function SignDocumentPage({
           <div className="pt-4 border-t border-slate-100 text-center">
             <div className="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Bank-Grade 256-Bit Encrypted Access</span>
+              <span>Secure signing link</span>
             </div>
           </div>
         </div>
@@ -529,7 +529,7 @@ export default function SignDocumentPage({
                 </h3>
                 <p className="text-xs text-emerald-800 mt-0.5">
                   {isCompleted
-                    ? "All parties have signed. You can download the final PDF with the Certificate of Completion & Section 65B Audit Trail."
+                    ? "All parties have signed. You can download the completed PDF and available signing record."
                     : "Your signed copy is ready to download below. Waiting for the remaining signer(s) to counter-sign."}
                 </p>
               </div>
@@ -598,7 +598,7 @@ export default function SignDocumentPage({
           </div>
         )}
 
-        {/* Required KYC Official Documents */}
+        {/* Required supporting documents configured by the sender */}
         {!alreadySigned && !isVoided && !isWaiting && data.request.requiredAttachments && data.request.requiredAttachments.length > 0 && (
           <div className="bg-white p-5 rounded-2xl border-2 border-indigo-200/80 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
@@ -608,10 +608,10 @@ export default function SignDocumentPage({
                 </div>
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">
-                    Required Official KYC Documents
+                    Required Supporting Documents
                   </h2>
                   <p className="text-xs text-slate-500">
-                    The sender requires you to attach official identity proofs before signing.
+                    The sender requires you to attach the documents listed below before signing.
                   </p>
                 </div>
               </div>

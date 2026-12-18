@@ -1044,7 +1044,7 @@ export default function PhotoLocationCapture({
           </div>
 
           <div className="text-[10px] text-slate-400 bg-white p-2.5 rounded-lg border border-slate-200/80">
-            🔒 <strong>Legal Integrity:</strong> Stamping the selfie with GPS coordinates and drawing your signature directly onto the photo locks identity and location under Section 65B of the Indian Evidence Act.
+            🔒 <strong>Signing record:</strong> If you consent, the document can include your selfie and location with your signature. This does not verify your identity or guarantee legal status.
           </div>
         </div>
       </div>

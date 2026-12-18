@@ -11,8 +11,20 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const rawTier = String(body.planTier || "PRO").toUpperCase() as PlanTier;
-    const targetPlan = PLANS[rawTier] || PLANS.PRO;
+    const membership = await prisma.membership.findUnique({
+      where: { userId_organizationId: { userId: user.id, organizationId: user.activeOrg.id } },
+    });
+    if (!membership || !["OWNER", "ADMIN"].includes(membership.role)) {
+      return NextResponse.json({ error: "Only organization owners and admins can manage billing." }, { status: 403 });
+    }
+    const rawTier = String(body.planTier || "PRO").toUpperCase();
+    if (!Object.hasOwn(PLANS, rawTier)) {
+      return NextResponse.json({ error: "Select a valid plan." }, { status: 400 });
+    }
+    const targetPlan = PLANS[rawTier as PlanTier];
+    if (targetPlan.contactOnly || targetPlan.priceInr === null || targetPlan.priceInr <= 0) {
+      return NextResponse.json({ error: "This plan requires a pricing discussion and cannot be checked out online." }, { status: 400 });
+    }
 
     const rzpKeyId = process.env.RAZORPAY_KEY_ID;
     const rzpSecret = process.env.RAZORPAY_KEY_SECRET;
@@ -36,7 +48,13 @@ export async function POST(req: Request) {
     }
 
     if (hasConfiguredRazorpay) {
-      // Create Razorpay Order / Subscription for real checkout
+      if (isLiveConfiguration) {
+        return NextResponse.json(
+          { error: "Live recurring subscriptions are not available until renewal and cancellation handling are verified." },
+          { status: 503 }
+        );
+      }
+      // Test mode only: create a one-time Razorpay order while subscription lifecycle support is incomplete.
       const amountPaise = targetPlan.priceInr * 100;
       const authHeader = `Basic ${Buffer.from(`${rzpKeyId}:${rzpSecret}`).toString("base64")}`;
 
@@ -112,7 +130,7 @@ export async function POST(req: Request) {
       demoMode: true,
       planTier: targetPlan.id,
       planName: targetPlan.name,
-      message: `Successfully upgraded ${user.activeOrg.name} to ${targetPlan.name} (${targetPlan.storageLabel} storage, unlimited documents).`,
+      message: `Successfully upgraded ${user.activeOrg.name} to ${targetPlan.name} (${targetPlan.storageLabel}, ${targetPlan.monthlyDocLimit === -1 ? "custom document limit" : `${targetPlan.monthlyDocLimit} documents per month`}).`,
     });
   } catch (err) {
     console.error("Create subscription error:", err);

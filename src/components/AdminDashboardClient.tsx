@@ -53,8 +53,6 @@ interface AdminOrg {
   storageUsedBytes: string;
   storageLimitBytes: string;
   isEnterpriseDedicated: boolean;
-  customDatabaseUrl: string;
-  customStorageBucket: string;
   adminNotes: string;
   totalRequests: number;
   totalTemplates: number;
@@ -73,7 +71,7 @@ interface AdminDashboardProps {
     completedRequests: number;
     totalStorageBytes: string;
     estimatedMRR: number;
-    tierCount: { FREE: number; PRO: number; ENTERPRISE: number; PRIVATE_VAULT?: number };
+    tierCount: { FREE: number; PRO: number; BUSINESS?: number; BUSINESS_PRO?: number; ENTERPRISE: number; PRIVATE_VAULT?: number };
   };
   initialOrganizations: AdminOrg[];
 }
@@ -105,7 +103,7 @@ export default function AdminDashboardClient({
   const [orgMode, setOrgMode] = useState<"EXISTING" | "NEW">("EXISTING");
   const [targetOrgId, setTargetOrgId] = useState(initialOrganizations[0]?.id || "");
   const [newOrgName, setNewOrgName] = useState("");
-  const [newOrgPlan, setNewOrgPlan] = useState<"FREE" | "PRO" | "ENTERPRISE" | "PRIVATE_VAULT">("PRO");
+  const [newOrgPlan, setNewOrgPlan] = useState<"FREE" | "PRO" | "BUSINESS" | "BUSINESS_PRO" | "ENTERPRISE" | "PRIVATE_VAULT">("PRO");
   const [newOrgRole, setNewOrgRole] = useState<"MEMBER" | "ADMIN" | "OWNER">("ADMIN");
   const [creatingUser, setCreatingUser] = useState(false);
   const [createError, setCreateError] = useState("");
@@ -139,9 +137,9 @@ export default function AdminDashboardClient({
     const limitGb = Math.round(Number(org.storageLimitBytes) / (1024 * 1024 * 1024));
     setEditStorageLimitGb(limitGb || 1);
     setEditStatus(org.status || "ACTIVE");
-    setEditIsDedicated(Boolean(org.isEnterpriseDedicated));
-    setEditDbUrl(org.customDatabaseUrl || "");
-    setEditBucket(org.customStorageBucket || "");
+    setEditIsDedicated(false);
+    setEditDbUrl("");
+    setEditBucket("");
     setEditNotes(org.adminNotes || "");
     setFeedback("");
     setModalTab("plan");
@@ -154,6 +152,10 @@ export default function AdminDashboardClient({
     const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  }
+
+  function handleSaveDedicated() {
+    setFeedback("Dedicated database and storage routing is not active. No values were saved.");
   }
 
   const filteredOrgs = organizations.filter((org) => {
@@ -226,43 +228,6 @@ export default function AdminDashboardClient({
           prev.map((o) => (o.id === selectedOrg.id ? { ...o, status: nextStatus } : o))
         );
         setFeedback(`Account marked as ${nextStatus}.`);
-      }
-    } finally {
-      setUpdating(false);
-    }
-  }
-
-  async function handleSaveDedicated() {
-    if (!selectedOrg) return;
-    setUpdating(true);
-    setFeedback("");
-    try {
-      const res = await fetch("/api/admin", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "update_dedicated",
-          organizationId: selectedOrg.id,
-          isEnterpriseDedicated: editIsDedicated,
-          customDatabaseUrl: editDbUrl,
-          customStorageBucket: editBucket,
-        }),
-      });
-      if (res.ok) {
-        setOrganizations((prev) =>
-          prev.map((o) =>
-            o.id === selectedOrg.id
-              ? {
-                  ...o,
-                  isEnterpriseDedicated: editIsDedicated,
-                  customDatabaseUrl: editDbUrl,
-                  customStorageBucket: editBucket,
-                }
-              : o
-          )
-        );
-        setFeedback("Dedicated database & storage routing saved.");
-        setTimeout(() => setSelectedOrg(null), 1200);
       }
     } finally {
       setUpdating(false);
@@ -496,7 +461,7 @@ export default function AdminDashboardClient({
           </div>
         </div>
 
-        {/* Estimated MRR */}
+        {/* Indicative plan value; paid subscription records are not yet reconciled */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
             <IndianRupee className="w-6 h-6" />
@@ -506,10 +471,10 @@ export default function AdminDashboardClient({
               ₹{metrics.estimatedMRR.toLocaleString("en-IN")}
             </div>
             <div className="text-xs font-medium text-slate-500">
-              Monthly Recurring Revenue (MRR)
+              Indicative Monthly Plan Value (not collected revenue)
             </div>
             <div className="text-[11px] text-indigo-600 font-semibold mt-0.5">
-              {metrics.tierCount.PRO} Pro • {metrics.tierCount.ENTERPRISE} Ent • {metrics.tierCount.PRIVATE_VAULT || 0} Vault
+              {metrics.tierCount.PRO} Standard • {(metrics.tierCount.BUSINESS || 0) + (metrics.tierCount.BUSINESS_PRO || 0)} Business • {metrics.tierCount.ENTERPRISE} Enterprise
             </div>
           </div>
         </div>
@@ -560,7 +525,7 @@ export default function AdminDashboardClient({
               Customer Organizations ({filteredOrgs.length})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              View and govern all company accounts, plans, document quotas, and dedicated database routing.
+              View and govern company accounts, plans, and document quotas.
             </p>
           </div>
 
@@ -585,9 +550,11 @@ export default function AdminDashboardClient({
             >
               <option value="ALL">All Plans</option>
               <option value="FREE">Starter Free (₹0)</option>
-              <option value="PRO">Business Pro (₹499)</option>
-              <option value="ENTERPRISE">Enterprise 1TB (₹1,499)</option>
-              <option value="PRIVATE_VAULT">Private Vault (₹4,999)</option>
+              <option value="PRO">Standard (₹1,500, 100 docs)</option>
+              <option value="BUSINESS">Business (500 docs, contact)</option>
+              <option value="BUSINESS_PRO">Business Pro (1,000 docs, contact)</option>
+              <option value="ENTERPRISE">Enterprise (custom)</option>
+              <option value="PRIVATE_VAULT">Legacy private vault</option>
             </select>
 
             {/* Status Filter */}
@@ -709,12 +676,12 @@ export default function AdminDashboardClient({
                       {org.isEnterpriseDedicated ? (
                         <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">
                           <Database className="w-3 h-3 text-amber-600" />
-                          Private DB Silo
+                          Legacy flag (not routed)
                         </div>
                       ) : (
                         <div className="inline-flex items-center gap-1 text-slate-500 text-[11px]">
                           <Server className="w-3 h-3 text-slate-400" />
-                          Multi-Tenant Cloud
+                          Shared workspace
                         </div>
                       )}
                     </td>
@@ -804,7 +771,7 @@ export default function AdminDashboardClient({
                     : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
-                Private DB &amp; Storage Silo
+                Legacy silo settings
               </button>
               <button
                 type="button"
@@ -846,7 +813,7 @@ export default function AdminDashboardClient({
                       Subscription Plan Tier
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {(["FREE", "PRO", "ENTERPRISE", "PRIVATE_VAULT"] as const).map((t) => (
+                      {(["FREE", "PRO", "BUSINESS", "BUSINESS_PRO", "ENTERPRISE", "PRIVATE_VAULT"] as const).map((t) => (
                         <button
                           key={t}
                           type="button"
@@ -856,8 +823,14 @@ export default function AdminDashboardClient({
                               setEditDocLimit(10);
                               setEditStorageLimitGb(1);
                             } else if (t === "PRO") {
-                              setEditDocLimit(-1);
+                              setEditDocLimit(100);
                               setEditStorageLimitGb(100);
+                            } else if (t === "BUSINESS") {
+                              setEditDocLimit(500);
+                              setEditStorageLimitGb(100);
+                            } else if (t === "BUSINESS_PRO") {
+                              setEditDocLimit(1000);
+                              setEditStorageLimitGb(1024);
                             } else if (t === "ENTERPRISE") {
                               setEditDocLimit(-1);
                               setEditStorageLimitGb(1024);
@@ -873,9 +846,11 @@ export default function AdminDashboardClient({
                           }`}
                         >
                           {t === "FREE" && "Free (₹0)"}
-                          {t === "PRO" && "Pro (₹499)"}
-                          {t === "ENTERPRISE" && "Enterprise (₹1,499)"}
-                          {t === "PRIVATE_VAULT" && "Vault (₹4,999)"}
+                          {t === "PRO" && "Standard (₹1,500)"}
+                          {t === "BUSINESS" && "Business (contact)"}
+                          {t === "BUSINESS_PRO" && "Business Pro (contact)"}
+                          {t === "ENTERPRISE" && "Enterprise (custom)"}
+                          {t === "PRIVATE_VAULT" && "Legacy vault (custom)"}
                         </button>
                       ))}
                     </div>
@@ -953,10 +928,10 @@ export default function AdminDashboardClient({
                   <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
                     <div className="font-bold flex items-center gap-1.5">
                       <Database className="w-4 h-4 text-amber-700" />
-                      Enterprise Isolated Data Silo Architecture
+                      Dedicated database routing is not active
                     </div>
                     <p className="text-[11px] leading-relaxed text-amber-800">
-                      For corporate clients with stringent data localization mandates (law firms, defense contractors, banks), you can attach a dedicated private PostgreSQL connection URL or private Cloudflare R2 bucket specifically for this organization.
+                      The database and storage fields shown here are legacy metadata only. Dedicated tenant routing is not implemented. Do not enter database URLs, passwords, or storage credentials here.
                     </p>
                   </div>
 
@@ -964,10 +939,11 @@ export default function AdminDashboardClient({
                     <input
                       type="checkbox"
                       checked={editIsDedicated}
+                      disabled
                       onChange={(e) => setEditIsDedicated(e.target.checked)}
                       className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500"
                     />
-                    Enable Dedicated Private Database / Bucket Silo for this Customer
+                    Legacy dedicated-routing flag (not active)
                   </label>
 
                   {editIsDedicated && (
@@ -980,6 +956,7 @@ export default function AdminDashboardClient({
                           type="text"
                           placeholder="postgresql://user:pass@ep-isolated.neon.tech/tenant_db?sslmode=require"
                           value={editDbUrl}
+                          disabled
                           onChange={(e) => setEditDbUrl(e.target.value)}
                           className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-[11px]"
                         />
@@ -996,6 +973,7 @@ export default function AdminDashboardClient({
                           type="text"
                           placeholder="e.g. apex-logistics-contracts"
                           value={editBucket}
+                          disabled
                           onChange={(e) => setEditBucket(e.target.value)}
                           className="w-full p-2.5 rounded-xl border border-slate-200 font-mono text-[11px]"
                         />
@@ -1009,11 +987,11 @@ export default function AdminDashboardClient({
                   <div className="flex justify-end pt-3">
                     <button
                       type="button"
-                      disabled={updating}
+                      disabled
                       onClick={handleSaveDedicated}
                       className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer transition"
                     >
-                      {updating ? "Saving..." : "Save Silo Configuration"}
+                      Not available
                     </button>
                   </div>
                 </div>
@@ -1412,15 +1390,17 @@ export default function AdminDashboardClient({
                           value={newOrgPlan}
                           onChange={(e) =>
                             setNewOrgPlan(
-                              e.target.value as "FREE" | "PRO" | "ENTERPRISE" | "PRIVATE_VAULT"
+                              e.target.value as "FREE" | "PRO" | "BUSINESS" | "BUSINESS_PRO" | "ENTERPRISE" | "PRIVATE_VAULT"
                             )
                           }
                           className="w-full p-2 rounded-xl border border-slate-200 bg-white"
                         >
                           <option value="FREE">Starter Free (₹0)</option>
-                          <option value="PRO">Business Pro (₹499)</option>
-                          <option value="ENTERPRISE">Enterprise 1TB (₹1,499)</option>
-                          <option value="PRIVATE_VAULT">Private Vault (₹4,999)</option>
+                          <option value="PRO">Standard (₹1,500, 100 docs)</option>
+                          <option value="BUSINESS">Business (500 docs, contact)</option>
+                          <option value="BUSINESS_PRO">Business Pro (1,000 docs, contact)</option>
+                          <option value="ENTERPRISE">Enterprise (custom)</option>
+                          <option value="PRIVATE_VAULT">Legacy private vault</option>
                         </select>
                       </div>
                     </div>

@@ -193,7 +193,7 @@ export async function applySignaturesAndFinalizePdf(
     }
   }
 
-  // Append Official Certificate of Completion & Audit Trail
+  // Append a completion summary and signing record
   const certPage = pdfDoc.addPage([595.28, 841.89]); // A4
   const { width: cw, height: ch } = certPage.getSize();
 
@@ -221,7 +221,7 @@ export async function applySignaturesAndFinalizePdf(
     color: rgb(1, 1, 1),
   });
   certPage.drawText(
-    `Verified Electronic Signature Audit Trail | ${input.companyWebsite}`,
+    `Signing record | ${input.companyWebsite}`,
     {
       x: 40,
       y: ch - 58,
@@ -285,7 +285,7 @@ export async function applySignaturesAndFinalizePdf(
         font: helveticaBold,
         color: rgb(0.1, 0.15, 0.25),
       });
-      certPage.drawText("Tamper-Proof Audit", {
+      certPage.drawText("Document Integrity Data", {
         x: qrX + 2,
         y: qrY - 16,
         size: 5.5,
@@ -435,7 +435,7 @@ export async function applySignaturesAndFinalizePdf(
     }
 
     if (signer.passcodeVerified) {
-      certPage.drawText("Confidential Access PIN: Authenticated (Signer Verified)", {
+      certPage.drawText("Access passcode verified (view gate)", {
         x: 52,
         y: textY,
         size: 7.5,
@@ -447,7 +447,7 @@ export async function applySignaturesAndFinalizePdf(
 
     if (signer.attachments && signer.attachments.length > 0) {
       const attNames = signer.attachments.map((a) => a.label).join(", ");
-      certPage.drawText(`KYC ID Attachments: ${attNames.slice(0, 50)} (Attached as Annexure)`, {
+      certPage.drawText(`Supporting documents: ${attNames.slice(0, 50)} (attached)`, {
         x: 52,
         y: textY,
         size: 7.5,
@@ -505,7 +505,7 @@ export async function applySignaturesAndFinalizePdf(
   }
 
   certPage.drawText(
-    "This document was electronically signed and verified by Standard e-Sign. Tampering invalidates the SHA-256 checksum.",
+    "This record includes signature data and integrity details. A hash can help detect file changes; it does not verify identity or legal status.",
     {
       x: 40,
       y: 36,
@@ -515,7 +515,7 @@ export async function applySignaturesAndFinalizePdf(
     }
   );
 
-  // Append Annexure pages for each uploaded KYC document (PAN, Aadhaar, GST)
+  // Append supporting document pages configured for the request
   for (const signer of input.signers) {
     if (!signer.attachments || signer.attachments.length === 0) continue;
 
@@ -550,7 +550,7 @@ export async function applySignaturesAndFinalizePdf(
           color: rgb(0.76, 0.25, 0.05),
         });
 
-        annexPage.drawText("ANNEXURE — SIGNER KYC ATTACHMENT", {
+        annexPage.drawText("SUPPORTING DOCUMENT", {
           x: 40,
           y: ah - 36,
           size: 13,
@@ -588,7 +588,7 @@ export async function applySignaturesAndFinalizePdf(
           color: rgb(0.06, 0.09, 0.16),
         });
 
-        annexPage.drawText(`Attached By: ${signer.name}  |  File: ${att.name || att.label}  |  Verified Electronic Copy`, {
+        annexPage.drawText(`Attached by: ${signer.name}  |  File: ${att.name || att.label}`, {
           x: 52,
           y: ah - 106,
           size: 8,

@@ -277,7 +277,7 @@ export default function RequestDetailClient({
               <a
                 href={`/api/requests/${request.id}/pdf?variant=certificate&download=1`}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold"
-                title="Download Section 65B Certificate & ID annexures only"
+                title="Download the signing record and supporting documents"
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
                 Certificate Only
