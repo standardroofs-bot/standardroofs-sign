@@ -14,7 +14,7 @@ The main launch blockers are end-to-end signing and recovery verification, recur
 
 The marketing site and premium redesign are implemented, but the product demo is illustrative/synthetic and is not the actual signing application. On 18 December, local corrections aligned the plan limits/prices with the supplied document, made unpriced plans contact-only, blocked live checkout until recurring billing is supported, removed the shared team-password fallback, disabled unused database-credential settings, and corrected legal/security claims. No endorsement, certification or legal-effectiveness claim is made here.
 
-**Current local verification:** TypeScript passed; both Prisma schemas validated; production build passed and generated 92 routes; unit tests passed 9/9 and security tests 5/5. ESLint is not installed. Integration, accessibility, real provider and production acceptance remain unverified.
+**Current local verification:** TypeScript passed; both Prisma schemas validated; production build passed and generated 92 routes; unit tests passed 9/9, security tests 5/5, isolated integration tests passed, and the synthetic auth/PDF workflow passed. Marketing E2E and accessibility checks printed passing results for all cases, but their runners did not exit cleanly, so command completion is inconclusive. ESLint is not installed. Real provider and production acceptance remain unverified.
 
 ### Completion snapshot
 
@@ -42,7 +42,7 @@ Scores are calculated from the rows in §2 using the formula above. The per-area
 
 ## 2. Requirement traceability matrix
 
-**Status vocabulary** follows the requested values. Test references: **T1** = current `npm run test:unit` (9/9 pass); **T2** = current `npm run test:security` (5/5 pass); **T3** = historical `npm run test:auth` disposable-database/loopback SMTP test in 16 Dec release checkpoint; **T4** = historical isolated integration attempts, blocked by Prisma schema engine; **T5** = recent marketing preview browser sweep/build recorded in prior redesign task; **TP** = `docs/TEST_PLAN.md` register (integration blocked, accessibility and visual runner not yet run). T3/T5 are historical evidence, not rerun for this report. “Code inspected only” does not imply route behavior passed.
+**Status vocabulary** follows the requested values. Test references: **T1** = current `npm run test:unit` (9/9 pass); **T2** = current `npm run test:security` (5/5 pass); **T3** = current synthetic `npm run test:auth` on isolated SQLite/loopback SMTP (pass); **T4** = current isolated `npm run test:integration` (pass; historical engine failure is superseded); **T5** = marketing preview browser sweep/build plus latest E2E checks (four cases printed `ok`, but runner shutdown/summary was inconclusive); **TP** = `docs/TEST_PLAN.md` register (accessibility checks printed three `ok` results, runner shutdown inconclusive; visual QA not run). “Code inspected only” does not imply route behavior passed.
 
 | ID | Original requirement description (source wording) | Implementation | Verification | Source / API / data / tests | Gap, dependency and recommended next action |
 |---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Scores are calculated from the rows in §2 using the formula above. The per-area
 | ACC-06 | **[reconstructed]** Allow Google authentication and safe account linking. | Partially implemented | Automated test passed | Google auth routes; `User.googleSubject`; `src/lib/google-link-policy.ts`; T2 and T3 redirect/state | Policy and redirect/state are tested; actual Google provider login/signup/linking is unverified and requires OAuth credentials/provider sandbox. |
 | BILL-01 | **[reconstructed]** Offer defined personal/business subscription plans and prices. | Partially implemented | Automated test passed | Marketing `/pricing`; `src/lib/plans.ts`; `Organization.planTier`, limits; T1 | Current plan catalog now uses 10 free, Standard 100/₹1,500, Business 500, Business Pro 1,000 and custom Enterprise. Custom-price tiers are contact-only. Yearly prices are displayed publicly but the billing engine has no annual plan selection. Add route-level entitlement tests and confirm business storage limits. |
 | BILL-02 | **[reconstructed]** Purchase, renew, change and cancel paid subscriptions. | Partially implemented | Code inspected only | `/api/billing/create-subscription`, `/api/webhooks/razorpay`; organization Razorpay fields; `CreditTransaction`; TP | The configured payment path creates one-time Razorpay orders, not recurring subscriptions. Live checkout now returns 503 until renewal/cancellation is implemented. Add recurring subscription lifecycle, invoices/history, and sandbox idempotency tests before enabling paid checkout. |
-| BILL-03 | **[reconstructed]** Allocate, reserve and refund document credits. | Partially implemented | Automated test passed | `src/lib/credit-ledger.ts`; `/api/requests`; `CreditTransaction`; T1 reservation/refund math | Pure arithmetic passes. DB atomicity, duplicate webhook, no-overdraw, failure recovery and ledger reconciliation need isolated DB tests (T4 blocked). |
+| BILL-03 | **[reconstructed]** Allocate, reserve and refund document credits. | Partially implemented | Automated test passed | `src/lib/credit-ledger.ts`; `/api/requests`; `CreditTransaction`; T1 reservation/refund math | Pure arithmetic passes. DB atomicity, duplicate webhook, no-overdraw, failure recovery and ledger reconciliation need isolated DB tests (T4). |
 | BILL-04 | **[reconstructed]** Enforce plan quotas, storage and document limits consistently. | Partially implemented | Code inspected only | `src/lib/plans.ts`; request/upload routes; `Organization` quota fields; `SignatureRequest` | Multiple legacy/public catalogs and route enforcement need reconciliation; test quota boundaries and plan changes with DB. |
 | DOC-01 | **[reconstructed]** Upload PDF and supported office documents for signing. | Partially implemented | Code inspected only | upload/template APIs; `src/lib/storage.ts`, `src/lib/convertToPdf.ts`; `Template.pdfPath`; TP | PDF and DOCX/XLSX/CSV conversion paths are present; upload authorization, content sniffing, resource exhaustion, storage persistence and real file cases require isolated tests. |
 | DOC-02 | **[reconstructed]** Edit/prepare documents and place signature fields before sending. | Partially implemented | Code inspected only | `/editor`, `/templates`, `/requests/new`; `src/app/(app)/...` editor components; `Template.fieldsJson`, `SignatureRequest.fieldsJson` | UI and JSON field path exist. Coordinate/page-size/zoom accuracy and field validation lack end-to-end PDF render evidence. Add field geometry regression suite. |
@@ -117,7 +117,7 @@ Scores are calculated from the rows in §2 using the formula above. The per-area
 | Dashboard update | Request and signer statuses power dashboard/request detail. | Present in code; state reconciliation and live refresh not tested. |
 | Audit trail | AuditEvent writes on viewed/signed/request/reminder events. | Partial; completeness/immutability unproven; mark-read is organization-scoped but lacks route-level regression evidence. |
 
-**End-to-end conclusion:** No verified complete chain currently exists in evidence. The local test plan expressly requires a synthetic automated signup → create/upload → prepare → send → sign → PDF/certificate/QR verification test and notes it has not passed. Database integration testing is blocked; external WhatsApp/payment/email sends were not attempted. Treat the workflow as **partially implemented, not accepted**.
+**End-to-end conclusion:** No verified complete chain currently exists in evidence. The local test plan expressly requires a synthetic automated signup → create/upload → prepare → send → sign → PDF/certificate/QR verification test and notes it has not passed. An isolated integration suite passes, but it is not the full critical signing workflow; external WhatsApp/payment/email sends were not attempted. Treat the workflow as **partially implemented, not accepted**.
 
 ## 4. What is implemented, partial, missing, and unverified
 
@@ -141,7 +141,7 @@ Scores are calculated from the rows in §2 using the formula above. The per-area
 
 ### Missing or materially incomplete for current scope
 
-- End-to-end two-tenant API/file authorization suite; database-backed integration suite currently blocked.
+- End-to-end two-tenant API/file authorization suite; database-backed integration test now passes in isolation, but critical API authorization and workflow coverage remain incomplete.
 - Reliable transactional finalization/outbox/retry so signer, PDF, status, notification and audit cannot diverge.
 - Server-validated liveness if the product intends to claim a live/anti-spoof selfie check.
 - Canonical pricing/entitlement catalog; sandbox-proven subscription/renewal/cancel/refund lifecycle; self-serve top-up proof.
@@ -152,8 +152,8 @@ Scores are calculated from the rows in §2 using the formula above. The per-area
 
 ### Failed, blocked, or not tested
 
-- `npm run test:integration`: **blocked**; installed Prisma schema engine returns empty `Schema engine error` while creating isolated SQLite test DB. The configured project DB was not targeted.
-- Accessibility suite and visual QA runner: marked not run in repository test plan; no current audit run.
+- Earlier `npm run test:integration` attempts were blocked by the Prisma schema engine, but a fresh isolated run on 18 December passed; the earlier failure is superseded.
+- Accessibility route checks printed passing results, but the runner did not exit cleanly. Visual screenshot inspection remains outstanding.
 - Payments, real email, WhatsApp/SMS provider delivery, production site behavior, production database/storage, backup/restore and external OAuth login: **not tested**.
 - No pen test, legal review, provider compliance review or regulatory certification was conducted.
 
@@ -212,9 +212,11 @@ This audit inspected the repository and its recorded checkpoints, not production
 
 ### Executed during this audit
 
-- `npm run test:unit` — **passed, 7/7**: reset authorization helper, keyed hash comparison, credit reserve/refund arithmetic, signer claim/lifecycle helper, tenant access helper, storage traversal helper and HTML escaping.
-- `npm run test:security` — **passed, 5/5**: Google account-link policy (3 cases), signed-session round-trip/tamper/extra segment/expiry, and production secret fail-closed.
-- `git status --short --branch` — confirmed branch `codex/premium-marketing-redesign` and preserved existing modified/untracked work. Audit did not edit application code.
+- `npm run test:unit` — **passed, 9/9**.
+- `npm run test:security` — **passed, 5/5**.
+- `npm run test:integration` — **passed** against disposable isolated SQLite; tenant-scoped records, statuses, verification flags and ledger reconciliation passed.
+- `npm run test:auth` — **passed** using isolated SQLite and loopback SMTP; signup, OTP recovery, revocation, tenant isolation and signed-PDF workflow passed.
+- Marketing browser E2E — four cases printed `ok`; the runner did not produce its final summary or exit, so command completion is inconclusive. Accessibility — three route checks printed `ok` with no serious/critical axe violations; runner did not terminate cleanly.\n- `npx tsc --noEmit --incremental false`, both Prisma schema validations and `npm run build` — passed; build generated 92 routes. Build reports ESLint is not installed.
 
 These suites are unit/helper tests. They do not prove API/database behavior, provider delivery or production configuration. Node emitted module-type performance warnings; tests still passed.
 
@@ -223,10 +225,10 @@ These suites are unit/helper tests. They do not prove API/database behavior, pro
 - `docs/RELEASE_CHECKPOINT_2026-12-16.md`: reports successful production build/type check/schema validation, unit/security tests and synthetic auth journey using isolated SQLite/loopback SMTP, plus sampled browser/auth routes. It says real Google provider and external SMTP remain unverified.
 - `docs/CONTINUATION_CHECKPOINT_2026-12-15.md`: reports earlier build/type/schema/unit/security and isolated integration attempts.
 - `docs/DEVELOPMENT_PROGRESS.md` and `docs/MASTER_ROADMAP.md`: record local build and marketing phases, with visual screenshot/provider/product verification limitations.
-- `docs/TEST_PLAN.md`: integration suite blocked by Prisma schema engine; accessibility/visual runs not yet performed; core signing release gate unaccepted.
+- `docs/TEST_PLAN.md`: current verification register; visual screenshot inspection and provider/live acceptance remain outstanding.
 - Previous redesign task: local preview 3033 was browser-reviewed at desktop/tablet/mobile and reduced-motion/WebGL fallback paths, with a production build recorded. This report treats it strictly as local marketing evidence, not a product-workflow or production test.
 
-No test command was run against the configured project database. No build, integration test, external provider call, production query, or database mutation was performed during this read-only audit.
+No test command was run against the configured project database. Provider calls, production queries and production database mutations were not performed.
 
 ## 9. Phase completion interpretation
 
