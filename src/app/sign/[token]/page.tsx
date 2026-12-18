@@ -64,6 +64,7 @@ interface SigningSessionData {
     attachments?: Array<{ id: string; label: string; name?: string; dataUrl: string }>;
     signedHash: string | null;
     hasSignedPdf: boolean;
+    finalizationPending?: boolean;
     signers: {
       id: string;
       role: string;
@@ -238,7 +239,7 @@ export default function SignDocumentPage({
     setError("");
 
     // Validate mandatory KYC attachments
-    if (data.request.requiredAttachments && data.request.requiredAttachments.length > 0) {
+    if (!data.request.finalizationPending && data.request.requiredAttachments && data.request.requiredAttachments.length > 0) {
       for (const reqAtt of data.request.requiredAttachments) {
         if (reqAtt.required && !attachments.some((a) => a.id === reqAtt.id && Boolean(a.dataUrl))) {
           setError(`Please attach required official document: ${reqAtt.label}`);
@@ -428,6 +429,17 @@ export default function SignDocumentPage({
           </div>
 
           <div className="flex items-center gap-2">
+            {data.request.finalizationPending && (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-60 text-white text-xs font-semibold"
+              >
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <AlertTriangle className="w-4 h-4" />}
+                Finish document processing
+              </button>
+            )}
             {data.request.hasSignedPdf && (
               <a
                 href={`/api/sign/${token}/pdf?variant=signed&download=1`}
@@ -528,7 +540,9 @@ export default function SignDocumentPage({
                     : "Your Signature Has Been Recorded!"}
                 </h3>
                 <p className="text-xs text-emerald-800 mt-0.5">
-                  {isCompleted
+                  {data.request.finalizationPending
+                    ? "Your signature is safely recorded, but the signed PDF still needs processing. Use the recovery button to finish it."
+                    : isCompleted
                     ? "All parties have signed. You can download the completed PDF and available signing record."
                     : "Your signed copy is ready to download below. Waiting for the remaining signer(s) to counter-sign."}
                 </p>

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { readPdfBuffer, savePdfBuffer, generateSecureToken } from "@/lib/storage";
 import { applySignaturesAndFinalizePdf } from "@/lib/pdf";
 import { dispatchInvite, sendCompletedCopiesEmail } from "@/lib/dispatch";
-import { ACTIVE_SIGNING_STATUSES, CLAIMABLE_SIGNER_STATUSES, canSignerSubmit } from "@/lib/signing-state";
+import { ACTIVE_SIGNING_STATUSES, CLAIMABLE_SIGNER_STATUSES, canSignerSubmit, needsSigningPdfRecovery } from "@/lib/signing-state";
 import { reverseGeocode } from "@/lib/geocode";
 import { CATEGORY_LABELS, type DocumentCategory, type DocumentField } from "@/lib/types";
 
@@ -88,6 +88,12 @@ export async function GET(
   const isPasscodeVerified = Boolean(signer.passcodeVerifiedAt) || signer.status === "SIGNED";
   const requiredAttachments = JSON.parse(signer.request.requiredAttachmentsJson || "[]");
   const attachments = JSON.parse(signer.attachmentsJson || "[]");
+  const signedSignerCount = signer.request.signers.filter((item) => item.status === "SIGNED").length;
+  const finalizationPending = needsSigningPdfRecovery(
+    signedSignerCount,
+    signer.request.finalizedSignerCount,
+    signer.request.status
+  );
 
   return NextResponse.json({
     company: {
@@ -126,6 +132,7 @@ export async function GET(
       attachments,
       signedHash: signer.request.signedHash,
       hasSignedPdf: Boolean(signer.request.signedPdfPath),
+      finalizationPending,
       signers: signer.request.signers,
       fields: requiresPasscode && !isPasscodeVerified ? [] : fields,
     },
@@ -154,6 +161,13 @@ export async function POST(
     return NextResponse.json({ error: "Invalid signing link." }, { status: 404 });
   }
 
+  const signedSignerCount = signer.request.signers.filter((item) => item.status === "SIGNED").length;
+  const isFinalizationRetry = signer.status === "SIGNED" && needsSigningPdfRecovery(
+    signedSignerCount,
+    signer.request.finalizedSignerCount,
+    signer.request.status
+  );
+
   if (signer.request.status === "VOIDED") {
     return NextResponse.json({ error: "This request has been voided." }, { status: 400 });
   }
@@ -169,7 +183,7 @@ export async function POST(
     );
   }
 
-  if (signer.request.expiresAt && new Date() > signer.request.expiresAt) {
+  if (!isFinalizationRetry && signer.request.expiresAt && new Date() > signer.request.expiresAt) {
     if (signer.request.status !== "EXPIRED") {
       await prisma.signatureRequest.update({ where: { id: signer.requestId }, data: { status: "EXPIRED" } });
     }
@@ -183,20 +197,20 @@ export async function POST(
     );
   }
 
-  if (signer.status === "SIGNED") {
+  if (signer.status === "SIGNED" && !isFinalizationRetry) {
     return NextResponse.json(
       { error: "You have already signed this document." },
       { status: 400 }
     );
   }
-  if (!canSignerSubmit(signer.status, signer.request.status)) {
+  if (!isFinalizationRetry && !canSignerSubmit(signer.status, signer.request.status)) {
     return NextResponse.json({ error: "This signer cannot submit against the request’s current state." }, { status: 409 });
   }
 
   const body = await req.json();
 
   // Action: Decline to Sign with mandatory reason
-  if (body.action === "DECLINE_SIGNING") {
+  if (!isFinalizationRetry && body.action === "DECLINE_SIGNING") {
     const reason = String(body.reason || "Declined by signer").trim();
     const ip = getClientIp(req);
     const ua = req.headers.get("user-agent") || "";
@@ -234,7 +248,7 @@ export async function POST(
   }
 
   // Action: Reassign / Delegate signing responsibility
-  if (body.action === "REASSIGN_SIGNER") {
+  if (!isFinalizationRetry && body.action === "REASSIGN_SIGNER") {
     const newName = String(body.name || "").trim();
     const newEmail = String(body.email || "").trim().toLowerCase();
     const newPhone = String(body.phone || "").trim();
@@ -302,7 +316,7 @@ export async function POST(
   }
 
   // Action: Verify Access Passcode / PIN for confidential documents
-  if (body.action === "VERIFY_PASSCODE") {
+  if (!isFinalizationRetry && body.action === "VERIFY_PASSCODE") {
     const entered = String(body.passcode || "").trim();
     const actual = String(signer.accessPasscode || signer.request.accessPasscode || "").trim();
     if (!actual || entered.toLowerCase() === actual.toLowerCase()) {
@@ -341,7 +355,9 @@ export async function POST(
   }
 
   // Mandatory KYC Attachments validation
-  const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+  const attachments = isFinalizationRetry
+    ? JSON.parse(signer.attachmentsJson || "[]")
+    : Array.isArray(body.attachments) ? body.attachments : [];
   const requiredList = JSON.parse(signer.request.requiredAttachmentsJson || "[]") as Array<{
     id: string;
     label: string;
@@ -359,15 +375,20 @@ export async function POST(
     }
   }
 
-  const fieldValues = (body.fieldValues || {}) as Record<string, string>;
-  const photoDataUrl = typeof body.photoDataUrl === "string" ? body.photoDataUrl : null;
+  const fieldValues = (isFinalizationRetry
+    ? JSON.parse(signer.fieldValuesJson || "{}")
+    : body.fieldValues || {}) as Record<string, string>;
+  const photoDataUrl = isFinalizationRetry
+    ? signer.photoDataUrl
+    : typeof body.photoDataUrl === "string" ? body.photoDataUrl : null;
   const rawSignatureDataUrl = typeof body.rawSignatureDataUrl === "string" ? body.rawSignatureDataUrl : null;
-  const latitude = typeof body.latitude === "number" ? body.latitude : null;
-  const longitude = typeof body.longitude === "number" ? body.longitude : null;
-  const locationLabel = typeof body.locationLabel === "string" ? body.locationLabel.trim() : null;
-  let locationAddress = typeof body.locationAddress === "string" ? body.locationAddress.trim() : null;
+  const latitude = isFinalizationRetry ? signer.latitude : typeof body.latitude === "number" ? body.latitude : null;
+  const longitude = isFinalizationRetry ? signer.longitude : typeof body.longitude === "number" ? body.longitude : null;
+  const locationLabel = isFinalizationRetry ? signer.locationLabel : typeof body.locationLabel === "string" ? body.locationLabel.trim() : null;
+  let locationAddress = isFinalizationRetry ? signer.locationAddress : typeof body.locationAddress === "string" ? body.locationAddress.trim() : null;
+  const liveSelfieCaptured = isFinalizationRetry ? signer.selfieCapturedLive : body.liveSelfieCaptured === true;
 
-  if (signer.request.requireSelfie && (!photoDataUrl || body.liveSelfieCaptured !== true)) {
+  if (signer.request.requireSelfie && (!photoDataUrl || !liveSelfieCaptured)) {
     return NextResponse.json({ error: "This document requires a live selfie captured with the front camera before signing." }, { status: 400 });
   }
   if (signer.request.requireGps && (latitude == null || longitude == null)) {
@@ -415,33 +436,35 @@ export async function POST(
   const ua = req.headers.get("user-agent") || "";
   const now = new Date();
 
-  const claimed = await prisma.signer.updateMany({
-    where: {
-      id: signer.id,
-      status: { in: [...CLAIMABLE_SIGNER_STATUSES] },
-      request: { is: { status: { in: [...ACTIVE_SIGNING_STATUSES] } } },
-    },
-    data: {
-      status: "SIGNED",
-      signedAt: now,
-      ipAddress: ip,
-      userAgent: ua,
-      photoDataUrl,
-      selfieCapturedLive: body.liveSelfieCaptured === true,
-      latitude,
-      longitude,
-      locationLabel,
-      locationAddress,
-      locationCapturedAt: photoDataUrl || latitude != null ? now : null,
-      attachmentsJson: JSON.stringify(attachments),
-      fieldValuesJson: JSON.stringify(fieldValues),
-    },
-  });
-  if (claimed.count !== 1) {
-    return NextResponse.json({ error: "This signing link was already used or the request is no longer active." }, { status: 409 });
+  if (!isFinalizationRetry) {
+    const claimed = await prisma.signer.updateMany({
+      where: {
+        id: signer.id,
+        status: { in: [...CLAIMABLE_SIGNER_STATUSES] },
+        request: { is: { status: { in: [...ACTIVE_SIGNING_STATUSES] } } },
+      },
+      data: {
+        status: "SIGNED",
+        signedAt: now,
+        ipAddress: ip,
+        userAgent: ua,
+        photoDataUrl,
+        selfieCapturedLive: liveSelfieCaptured,
+        latitude,
+        longitude,
+        locationLabel,
+        locationAddress,
+        locationCapturedAt: photoDataUrl || latitude != null ? now : null,
+        attachmentsJson: JSON.stringify(attachments),
+        fieldValuesJson: JSON.stringify(fieldValues),
+      },
+    });
+    if (claimed.count !== 1) {
+      return NextResponse.json({ error: "This signing link was already used or the request is no longer active." }, { status: 409 });
+    }
   }
 
-  await prisma.auditEvent.create({
+  if (!isFinalizationRetry) await prisma.auditEvent.create({
     data: {
       requestId: signer.requestId,
       signerId: signer.id,
@@ -465,7 +488,7 @@ export async function POST(
     where: { id: "default" },
   });
 
-  if (nextWaiting && signer.request.signingOrder === "SEQUENTIAL") {
+  if (!isFinalizationRetry && nextWaiting && signer.request.signingOrder === "SEQUENTIAL") {
     await prisma.signer.update({
       where: { id: nextWaiting.id },
       data: { status: "PENDING" },
@@ -495,7 +518,7 @@ export async function POST(
       signUrl: `${baseUrl}/s/${nextWaiting.token}`,
       organization: signer.request.organization,
     });
-  } else if (!allSigned) {
+  } else if (!isFinalizationRetry && !allSigned) {
     await prisma.signatureRequest.update({
       where: { id: signer.requestId },
       data: { status: "PARTIALLY_SIGNED" },
@@ -550,6 +573,7 @@ export async function POST(
         status: "COMPLETED",
         signedPdfPath: savedSigned.relativePath,
         signedHash: savedSigned.hash,
+        finalizedSignerCount: updatedSigners.filter((item) => item.status === "SIGNED").length,
         completedAt: new Date(),
       },
     });
@@ -576,10 +600,11 @@ export async function POST(
         status: "PARTIALLY_SIGNED",
         signedPdfPath: savedSigned.relativePath,
         signedHash: savedSigned.hash,
+        finalizedSignerCount: updatedSigners.filter((item) => item.status === "SIGNED").length,
       },
     });
   }
 
-  return NextResponse.json({ ok: true, allSigned });
+  return NextResponse.json({ ok: true, allSigned, recovered: isFinalizationRetry });
 }
 

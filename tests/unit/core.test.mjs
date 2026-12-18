@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { creditBalancesAfterRefund, creditBalancesAfterSend, hasEnoughDocumentCredits } from "../../src/lib/credit-ledger.ts";
 import { escapeHtml } from "../../src/lib/html.ts";
-import { canSignerSubmit, canTransitionRequestStatus, REQUEST_STATUSES } from "../../src/lib/signing-state.ts";
-import { userCanAccessOrganization } from "../../src/lib/organization-access.ts";
+import { canSignerSubmit, canTransitionRequestStatus, needsSigningPdfRecovery, REQUEST_STATUSES } from "../../src/lib/signing-state.ts";
+import { canManageOrganization, userCanAccessOrganization } from "../../src/lib/organization-access.ts";
+import { matchesSha256 } from "../../src/lib/document-verification.ts";
 import { resolveSafeStoragePath } from "../../src/lib/storage-path.ts";
 
 test("document credit reservation and refund ledger balances are exact", () => {
@@ -32,6 +33,30 @@ test("organization access denies cross-tenant identifiers", () => {
   assert.equal(userCanAccessOrganization(user, "org_a"), true);
   assert.equal(userCanAccessOrganization(user, "org_b"), false);
   assert.equal(userCanAccessOrganization({ ...user, role: "SUPER_ADMIN" }, "org_b"), true);
+});
+
+test("workspace management requires an owner or admin membership in that workspace", () => {
+  assert.equal(canManageOrganization("OWNER"), true);
+  assert.equal(canManageOrganization("ADMIN"), true);
+  assert.equal(canManageOrganization("MEMBER"), false);
+  assert.equal(canManageOrganization(null), false);
+});
+
+test("document verification requires a valid matching SHA-256 digest", () => {
+  const digest = "a".repeat(64);
+  assert.equal(matchesSha256(digest, digest), true);
+  assert.equal(matchesSha256(digest.toUpperCase(), digest), true);
+  assert.equal(matchesSha256(digest, "b".repeat(64)), false);
+  assert.equal(matchesSha256("not-a-hash", digest), false);
+  assert.equal(matchesSha256(digest, null), false);
+});
+
+test("signed PDF recovery is needed only when stored signed evidence exceeds the finalized signer count", () => {
+  assert.equal(needsSigningPdfRecovery(1, 0, "SENT"), true);
+  assert.equal(needsSigningPdfRecovery(2, 1, "PARTIALLY_SIGNED"), true);
+  assert.equal(needsSigningPdfRecovery(1, 1, "PARTIALLY_SIGNED"), false);
+  assert.equal(needsSigningPdfRecovery(2, 1, "COMPLETED"), false);
+  assert.equal(needsSigningPdfRecovery(0, 1, "SENT"), false);
 });
 
 test("storage path resolver prevents traversal while preserving nested storage paths", () => {

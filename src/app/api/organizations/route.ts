@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { DRIVE_PLANS } from "@/lib/types";
+import { canManageOrganization } from "@/lib/organization-access";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -62,10 +63,7 @@ export async function POST(req: Request) {
     },
   });
 
-  const isOwnerOrAdmin =
-    currentMembership?.role === "OWNER" ||
-    currentMembership?.role === "ADMIN" ||
-    user.role === "ADMIN";
+  const isOwnerOrAdmin = canManageOrganization(currentMembership?.role);
 
   if (body.action === "switch") {
     const orgId = String(body.organizationId || "");

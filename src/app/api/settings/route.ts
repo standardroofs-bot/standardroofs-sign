@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
+import { canManageOrganization } from "@/lib/organization-access";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -95,10 +96,7 @@ export async function PATCH(req: Request) {
         })
       : null;
 
-    const isAdmin =
-      user.role === "ADMIN" ||
-      activeMembership?.role === "OWNER" ||
-      activeMembership?.role === "ADMIN";
+    const isAdmin = canManageOrganization(activeMembership?.role);
 
     if (!isAdmin) {
       return NextResponse.json({ error: "Admin role required to add team members." }, { status: 403 });
