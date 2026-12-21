@@ -1,61 +1,10 @@
-import crypto from "crypto";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
+import { verifySessionToken } from "./session-token";
+export { createSessionToken, verifySessionToken } from "./session-token";
+export type { SessionPayload } from "./session-token";
 
 const SESSION_COOKIE = "sr_sign_session";
-const SECRET = process.env.APP_SECRET || "standardroofs-sign-dev-secret-change-me";
-
-export interface SessionPayload {
-  userId: string;
-  email: string;
-  role: string;
-  exp: number;
-}
-
-function base64UrlEncode(input: Buffer | string): string {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/=/g, "")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_");
-}
-
-function base64UrlDecode(input: string): string {
-  const pad = input.length % 4 === 0 ? "" : "=".repeat(4 - (input.length % 4));
-  const base64 = input.replace(/-/g, "+").replace(/_/g, "/") + pad;
-  return Buffer.from(base64, "base64").toString("utf8");
-}
-
-export function createSessionToken(payload: Omit<SessionPayload, "exp">): string {
-  const fullPayload: SessionPayload = {
-    ...payload,
-    exp: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7 days
-  };
-  const data = base64UrlEncode(JSON.stringify(fullPayload));
-  const sig = base64UrlEncode(
-    crypto.createHmac("sha256", SECRET).update(data).digest()
-  );
-  return `${data}.${sig}`;
-}
-
-export function verifySessionToken(token: string): SessionPayload | null {
-  try {
-    const [data, sig] = token.split(".");
-    if (!data || !sig) return null;
-    const expectedSig = base64UrlEncode(
-      crypto.createHmac("sha256", SECRET).update(data).digest()
-    );
-    const sigBuf = Buffer.from(sig);
-    const expectedBuf = Buffer.from(expectedSig);
-    if (sigBuf.length !== expectedBuf.length) return null;
-    if (!crypto.timingSafeEqual(sigBuf, expectedBuf)) return null;
-    const parsed = JSON.parse(base64UrlDecode(data)) as SessionPayload;
-    if (!parsed.exp || parsed.exp < Date.now()) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
-}
 
 export async function setSessionCookie(token: string) {
   const cookieStore = await cookies();
@@ -88,15 +37,21 @@ export async function getSessionUser() {
       role: true,
       title: true,
       activeOrgId: true,
+      sessionVersion: true,
       memberships: {
         include: {
-          organization: true,
+          organization: { select: {
+            id: true, name: true, slug: true, plan: true, planTier: true, publicBaseUrl: true,
+            storageQuotaBytes: true, storageUsedBytes: true, storageLimitBytes: true,
+            monthlyDocLimit: true, docsSentThisMonth: true, creditBalance: true,
+          } },
         },
         orderBy: { createdAt: "asc" },
       },
     },
   });
   if (!user) return null;
+  if (user.sessionVersion !== payload.sessionVersion) return null;
 
   const activeMembership =
     user.memberships.find((m) => m.organizationId === user.activeOrgId) ||
@@ -120,4 +75,6 @@ export async function getSessionUser() {
     })),
   };
 }
+
+export { userCanAccessOrganization } from "./organization-access";
 

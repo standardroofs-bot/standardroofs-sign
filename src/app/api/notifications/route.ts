@@ -26,12 +26,16 @@ export async function GET() {
 
 export async function POST() {
   const user = await getSessionUser();
-  if (!user) {
+  if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   await prisma.auditEvent.updateMany({
-    where: { seenByAdmin: false },
+    where: {
+      seenByAdmin: false,
+      action: { in: ["VIEWED", "SIGNED", "COMPLETED"] },
+      request: { organizationId: user.activeOrg.id },
+    },
     data: { seenByAdmin: true },
   });
 

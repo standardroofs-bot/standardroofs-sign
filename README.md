@@ -1,22 +1,21 @@
 # StandardRoofs Sign ⚡
 
-> **Official Electronic Signature, Roofing Contracts & Document Approval Platform for Standard Roofs**
+
 
 [![Next.js 15](https://img.shields.io/badge/Next.js-15.5-black?style=flat&logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.0-61dafb?style=flat&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=flat&logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-v4-38bdf8?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
 [![Prisma ORM](https://img.shields.io/badge/Prisma-6.19-2d3748?style=flat&logo=prisma)](https://www.prisma.io/)
-[![Legal Compliance](https://img.shields.io/badge/Compliance-Section%2065B%20IT%20Act%202000-emerald?style=flat)]()
 [![User Guide](https://img.shields.io/badge/User%20Guide-A--to--Z%20Manual-indigo?style=flat)](docs/USER_GUIDE.md)
 
 ---
 
 ## 🌟 Executive Overview
 
-**Standard e-Sign** is a production-ready, bank-grade, multi-tenant B2B SaaS platform engineered for executing legally binding agreements with court-admissible evidence under **Section 65B of the Indian Evidence Act, 1872** and the **Information Technology Act, 2000**.
+**Standard e-Sign** is a multi-tenant document workflow application for preparing, sharing, signing and tracking agreements. The repository contains a substantial product implementation, but provider delivery, production configuration and key end-to-end workflows still require verification before commercial launch.
 
-Unlike generic signing apps, Standard e-Sign combines visual document manipulation, real-time biometric webcam selfies, doorstep GPS landmark geocoding, official Aadhaar/PAN KYC document annexures, and automated WhatsApp Cloud API delivery into a single white-labeled software engine.
+The signer flow can request a selfie and location with consent, and the application records signing events and document hashes. These features do not provide certified identity verification, liveness detection, Aadhaar eSign, or a guarantee of legal admissibility. WhatsApp and email delivery depend on correctly configured external providers.
 
 > 📖 **Looking for the everyday Operating Manual?**  
 > Check out the complete [**Standard e-Sign A-to-Z User Guide**](docs/USER_GUIDE.md) for step-by-step instructions.
@@ -27,18 +26,14 @@ Unlike generic signing apps, Standard e-Sign combines visual document manipulati
 
 | Capability | Description | Status |
 | :--- | :--- | :---: |
-| **Section 65B Audit Trail** | Tamper-evident Certificates of Completion with cryptographic SHA-256 seal & scannable QR verification. | ✅ Ready |
-| **Sign-on-Selfie & GPS** | Live camera facial verification with doorstep GPS geocoding and reverse street landmark lookup. | ✅ Ready |
-| **Indian KYC Annexures** | Mandatory collection of UIDAI-masked Aadhaar, PAN card, GST, or Cheque proofs dynamically appended as full-page legal annexures. | ✅ Ready |
-| **Confidential PIN Gate** | Access passcode lock preventing unauthorized document viewing before entering the secret PIN. | ✅ Ready |
-| **Visual WYSIWYG Builder** | Drag-and-drop signatures, initials, dates, text inputs, checkboxes with 4-corner resizing and arrow-key precision nudging. | ✅ Ready |
-| **Contract Lifecycle** | Signer delegation/reassignment, decline with mandatory reasons, and auto-expiration deadlines. | ✅ Ready |
-| **Multi-Party Signing** | Sequential step-by-step or parallel simultaneous execution workflows. | ✅ Ready |
-| **Bulk CSV Broadcast** | 1-click batch generation and personalized dispatch to 100+ signers at once. | ✅ Ready |
-| **True White-Labeling** | Individual organization workspaces with isolated team roles, custom branding, custom SMTP, and custom WhatsApp headers. | ✅ Ready |
-| **Super Admin Command Center** | Platform owner command portal (`/admin`) for tracking fleet MRR (₹), plan overrides, customer suspensions, and private database silos. | ✅ Ready |
-| **Universal File Conversion** | Upload native PDFs or auto-convert Word (`.docx`) and Excel (`.xlsx`, `.xls`, `.csv`) files on the fly. | ✅ Ready |
-| **Dual Storage Engine** | Seamless dual adapter supporting local disk storage and cloud **Cloudflare R2** / **AWS S3** object buckets. | ✅ Ready |
+| **Signing records** | Audit events, document hashes, verification and completion record code paths. | Implemented; end-to-end verification pending |
+| **Optional selfie and location** | Signer flow can request camera and location access according to sender settings. | Implemented; no certified identity or liveness check |
+| **Confidential link gate** | A request can require an access passcode before document viewing. | Implemented; broader abuse testing pending |
+| **Document preparation** | PDF field placement, templates and supported document conversion paths. | Implemented; workflow coverage varies |
+| **Multi-party signing** | Sequential and parallel signing state paths. | Implemented; end-to-end verification pending |
+| **Notifications** | Email and WhatsApp dispatch integrations are available in code. | Provider configuration and delivery receipts unverified |
+| **Organizations and admin** | Organization, membership and super-admin models and interfaces. | Implemented; tenant and role security review pending |
+| **Storage adapters** | Local storage and S3-compatible storage code paths. | Production bucket access and persistence unverified |
 
 ---
 
@@ -47,27 +42,27 @@ Unlike generic signing apps, Standard e-Sign combines visual document manipulati
 ```
                                ┌──────────────────────────────────────────────┐
                                │     SUPER ADMIN COMMAND CENTER (/admin)      │
-                               │   Governs all customer accounts & SaaS MRR   │
+                               │   Governs customer accounts & plan settings   │
                                └──────────────────────┬───────────────────────┘
                                                       │
                        ┌──────────────────────────────┴──────────────────────────────┐
                        ▼                                                             ▼
          ┌───────────────────────────┐                                 ┌───────────────────────────┐
-         │ Standard & Pro Workspaces │                                 │  Enterprise Dedicated Silo│
-         │   (Shared Tenant Fleet)   │                                 │ (Private DB / Bucket URL) │
+         │ Standard & Business Plans │                                 │  Enterprise Custom Plan│
+         │   (Shared Tenant Fleet)   │                                 │ (Custom pricing only) │
          └─────────────┬─────────────┘                                 └─────────────┬─────────────┘
                        │                                                             │
          ┌─────────────▼─────────────┐                                 ┌─────────────▼─────────────┐
-         │ Strict Foreign-Key & Row  │                                 │ Dedicated Private Database│
-         │ Tenant Isolation Engine   │                                 │  (PostgreSQL / S3 Bucket) │
+         │ Strict Foreign-Key & Row  │                                 │ Dedicated routing unavailable│
+         │ Tenant Isolation Engine   │                                 │  Not available in this release │
          └─────────────┬─────────────┘                                 └───────────────────────────┘
                        │
          ┌─────────────▼─────────────────────────────────────────────┐
-         │  COURT-ADMISSIBLE EXECUTION & EVIDENCE ENGINE             │
-         │  • Section 65B Certificate of Completion                  │
-         │  • Biometric Webcam Selfie + Doorstep GPS Coordinates     │
-         │  • Mandatory Aadhaar / PAN / GST Annexure Pages           │
-         │  • Cryptographic SHA-256 Seal + Scannable QR Verification │
+         │  DOCUMENT SIGNING & AUDIT RECORDS                         │
+         │  • Signing events and completion records                   │
+         │  • Consent-based selfie and location options               │
+         │  • Document hash and QR verification paths                 │
+         │  • No Aadhaar eSign or certified liveness service           │
          └───────────────────────────────────────────────────────────┘
 ```
 
@@ -134,10 +129,7 @@ npm install
 ```
 
 ### 3. Setup Environment Variables
-Copy `.env.example` to create your local `.env`:
-```bash
-cp .env.example .env
-```
+Use `.env.local.example` as a reference for local-only settings. If `.env` or `.env.local` already exists, preserve it and add only missing values; do not replace an existing `APP_SECRET`, database URL, or OAuth credentials. Keep local OAuth credentials in ignored `.env.local`.
 
 ### 4. Push Database Schema & Seed Admin
 ```bash
@@ -149,10 +141,10 @@ node prisma/seed.mjs
 ```bash
 npm run dev
 ```
-Open **[http://localhost:3030](http://localhost:3030)** in your browser.
+Open **[http://localhost:3032](http://localhost:3032)** in your browser.
 
-* **Super Admin Login:** `admin@standardesign.in` / `Welcome@2026` (or create your own on `/signup`).
-* **Super Admin Command Center:** [http://localhost:3030/admin](http://localhost:3030/admin).
+* **Super Admin Login:** Create the initial administrator using the private `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` environment variables. The seed script has no default credentials.
+* **Super Admin Command Center:** [http://localhost:3032/admin](http://localhost:3032/admin).
 
 ---
 
@@ -189,31 +181,28 @@ In production, container filesystems are ephemeral. Standard e-Sign includes a b
 3. Add your environment variables (Database URL, App Secret, Storage credentials).
 4. Click **Deploy**.
 
-### Step 4: Live Payment Gateway (Razorpay)
-1. In your **Razorpay Dashboard**, switch to **Live Mode**.
-2. Copy `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` and paste them into your production environment variables.
-3. Subscription billing (₹1,499/mo Business Pro and ₹4,999/mo Enterprise) will immediately deposit revenue into your corporate bank account.
+### Step 4: Payment Gateway (Razorpay)
+Configure and verify the payment provider in test mode first. Do not enable live charges until the product plan catalog, subscription lifecycle and webhook handling have passed acceptance checks.
 
 ---
 
 ## 💰 Commercial SaaS Pricing Tiers
 
-Standard e-Sign comes pre-configured with 3 revenue tiers managed via Razorpay:
+The current product requirement specifies these initial tiers. Business prices are not yet decided, and live billing is not ready for activation:
 
 | Tier | Price | Monthly Docs | Cloud Storage | Key Features |
 | :--- | :---: | :---: | :---: | :--- |
-| **Starter Free** | ₹0 | 10 Docs/mo | 1 GB | Biometric Selfie, GPS Proof, Section 65B Certificate, WhatsApp 1-Click Delivery |
-| **Business Pro** | ₹1,499 / mo | **Unlimited** | **100 GB** | All Free Features + In-Browser PDF Editor, Team Management, Custom Branding |
-| **Enterprise 1TB** | ₹4,999 / mo | **Unlimited** | **1,024 GB (1 TB)** | All Pro Features + Dedicated Private Database Silo, Custom SMTP, Priority SLA |
+| **Personal Free** | Free | 10 documents | — | Personal signing and download |
+| **Standard** | ₹1,500 / month | 100 documents | — | Paid monthly plan |
+| **Business** | To be decided | 500 documents | — | Business workspace |
+| **Business Pro** | To be decided | 1,000 documents | — | Higher-volume business workspace |
+| **Enterprise** | Custom | Custom limit | — | Contact for requirements |
 
 ---
 
-## 🔒 Legal & Regulatory Admissibility
+## 🔒 Security and legal boundaries
 
-Documents executed through Standard e-Sign are fully admissible in court:
-1. **Section 65B, Indian Evidence Act (1872):** Certificate of Completion generated for every document certifying computer output authenticity.
-2. **Sections 3 & 3A, Information Technology Act (2000):** Validates electronic signatures and asymmetric crypto verification.
-3. **UIDAI Aadhaar Masking Compliance:** Automatically prompts users to mask the first 8 digits of Aadhaar cards (`XXXX-XXXX-1234`) to comply with Indian privacy regulations.
+The application provides standard electronic-signature workflows and audit records. A captured signature, selfie, GPS coordinate, document hash or completion certificate does not by itself establish a particular legal outcome, certified identity, or a regulated electronic signature. Standard e-Sign is not UIDAI Aadhaar eSign. Evaluate authorized providers and obtain qualified legal advice when a document or workflow requires a regulated signature or specific evidentiary treatment. Review the [trust center](/trust), [privacy information](/privacy) and [terms](/terms); those policies require legal review before commercial launch.
 
 ---
 

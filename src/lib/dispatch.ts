@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { prisma } from "./prisma";
+import { escapeHtml } from "./html";
 
 export interface DispatchTarget {
   signerId: string;
@@ -24,9 +25,11 @@ export interface DispatchTarget {
     smtpFrom?: string;
     whatsappApiToken?: string;
     whatsappPhoneNumberId?: string;
+    whatsappBusinessAccountId?: string;
     whatsappWebhookUrl?: string;
     fast2smsApiKey?: string;
   } | null;
+  isReminder?: boolean;
 }
 
 export interface DispatchResult {
@@ -63,6 +66,19 @@ export function buildSmsDeepLink(phone: string, text: string): string {
   return `sms:${cleanPhone}?body=${encodeURIComponent(text)}`;
 }
 
+function safeHttpLink(value: string): string {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? escapeHtml(url.toString()) : "#";
+  } catch {
+    return "#";
+  }
+}
+
+function safeMailSubject(value: string): string {
+  return value.replace(/[\r\n]+/g, " ").slice(0, 240);
+}
+
 export async function dispatchInvite(
   target: DispatchTarget
 ): Promise<DispatchResult> {
@@ -77,7 +93,8 @@ export async function dispatchInvite(
       : null);
 
   const companyName = org?.name || settings?.companyName || "Standard e-Sign";
-  const accentColor = org?.accentColor || settings?.accentColor || "#991B1B";
+  const rawAccentColor = org?.accentColor || settings?.accentColor || "#2563EB";
+  const accentColor = /^#[0-9a-f]{6}$/i.test(rawAccentColor) ? rawAccentColor : "#2563EB";
   const host = org?.smtpHost || settings?.smtpHost || process.env.SMTP_HOST || "";
   const port = org?.smtpPort || settings?.smtpPort || Number(process.env.SMTP_PORT || 587);
   const user = org?.smtpUser || settings?.smtpUser || process.env.SMTP_USER || "";
@@ -87,13 +104,21 @@ export async function dispatchInvite(
     settings?.smtpFrom ||
     process.env.SMTP_FROM ||
     `${companyName} <noreply@standardesign.in>`;
+  const safeCompanyName = escapeHtml(companyName);
+  const safeSignerName = escapeHtml(target.name);
+  const safeDocumentTitle = escapeHtml(target.documentTitle);
+  const safeMessage = escapeHtml(target.message);
+  const safeSignUrl = safeHttpLink(target.signUrl);
+  const emailSubject = safeMailSubject(`${target.isReminder ? "Reminder: Signature pending" : "Signature Requested"}: ${target.documentTitle} (${companyName})`);
 
-  const textBody = buildShortMessage({
-    signerName: target.name,
-    companyName,
-    documentTitle: target.documentTitle,
-    signUrl: target.signUrl,
-  });
+  const textBody = target.isReminder
+    ? `Reminder: ${companyName} is waiting for your signature on "${target.documentTitle}". Review and sign: ${target.signUrl}`
+    : buildShortMessage({
+        signerName: target.name,
+        companyName,
+        documentTitle: target.documentTitle,
+        signUrl: target.signUrl,
+      });
 
   const result: DispatchResult = {
     email: { sent: false },
@@ -120,23 +145,23 @@ export async function dispatchInvite(
         await transporter.sendMail({
           from,
           to: target.email,
-          subject: `Signature Requested: ${target.documentTitle} (${companyName})`,
+          subject: emailSubject,
           html: `
             <div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
               <div style="background:#0f172a;padding:20px 24px;border-bottom:4px solid ${accentColor};">
-                <h1 style="margin:0;color:#ffffff;font-size:20px;">${companyName}</h1>
+                <h1 style="margin:0;color:#ffffff;font-size:20px;">${safeCompanyName}</h1>
                 <p style="margin:4px 0 0;color:#cbd5e1;font-size:13px;">Electronic Signature Request</p>
               </div>
               <div style="padding:24px;background:#ffffff;color:#0f172a;">
-                <p style="margin-top:0;">Hello <strong>${target.name}</strong>,</p>
-                <p>Please review and sign: <strong>${target.documentTitle}</strong></p>
-                ${target.message ? `<p style="color:#475569;font-size:14px;background:#f8fafc;padding:12px;border-radius:8px;">${target.message}</p>` : ""}
+                <p style="margin-top:0;">Hello <strong>${safeSignerName}</strong>,</p>
+                <p>Please review and sign: <strong>${safeDocumentTitle}</strong></p>
+                ${safeMessage ? `<p style="color:#475569;font-size:14px;background:#f8fafc;padding:12px;border-radius:8px;">${safeMessage}</p>` : ""}
                 <div style="margin:24px 0;">
-                  <a href="${target.signUrl}" style="display:inline-block;background:${accentColor};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px;">
+                  <a href="${safeSignUrl}" style="display:inline-block;background:${accentColor};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 24px;border-radius:8px;">
                     Review &amp; Sign Document
                   </a>
                 </div>
-                <p style="font-size:12px;color:#64748b;">Direct link: <a href="${target.signUrl}">${target.signUrl}</a></p>
+                <p style="font-size:12px;color:#64748b;">Direct link: <a href="${safeSignUrl}">${safeSignUrl}</a></p>
               </div>
             </div>`,
         });
@@ -291,7 +316,8 @@ export async function sendCompletedCopiesEmail(params: {
 
   const org = params.organization;
   const companyName = org?.name || settings?.companyName || "Standard e-Sign";
-  const accentColor = org?.accentColor || settings?.accentColor || "#16a34a";
+  const rawAccentColor = org?.accentColor || settings?.accentColor || "#2563EB";
+  const accentColor = /^#[0-9a-f]{6}$/i.test(rawAccentColor) ? rawAccentColor : "#2563EB";
   const host = org?.smtpHost || settings?.smtpHost || process.env.SMTP_HOST || "";
   const port = org?.smtpPort || settings?.smtpPort || Number(process.env.SMTP_PORT || 587);
   const user = org?.smtpUser || settings?.smtpUser || process.env.SMTP_USER || "";
@@ -312,6 +338,8 @@ export async function sendCompletedCopiesEmail(params: {
   });
 
   const safeTitle = params.documentTitle.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const safeCompanyName = escapeHtml(companyName);
+  const safeDocumentTitle = escapeHtml(params.documentTitle);
 
   for (const r of params.recipients) {
     if (!r.email) continue;
@@ -319,16 +347,16 @@ export async function sendCompletedCopiesEmail(params: {
       await transporter.sendMail({
         from,
         to: r.email,
-        subject: `Completed Copy: ${params.documentTitle} (Signed & Sealed)`,
+        subject: safeMailSubject(`Completed Copy: ${params.documentTitle} (Signed & Sealed)`),
         html: `
           <div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
             <div style="background:#0f172a;padding:20px 24px;border-bottom:4px solid ${accentColor};">
-              <h1 style="margin:0;color:#ffffff;font-size:20px;">${companyName}</h1>
+              <h1 style="margin:0;color:#ffffff;font-size:20px;">${safeCompanyName}</h1>
               <p style="margin:4px 0 0;color:#86efac;font-size:13px;">Document Execution Completed</p>
             </div>
             <div style="padding:24px;background:#ffffff;color:#0f172a;">
-              <p style="margin-top:0;">Hello <strong>${r.name}</strong>,</p>
-              <p>All signers have electronically signed and verified <strong>"${params.documentTitle}"</strong>.</p>
+              <p style="margin-top:0;">Hello <strong>${escapeHtml(r.name)}</strong>,</p>
+              <p>All signers have electronically signed and verified <strong>"${safeDocumentTitle}"</strong>.</p>
               <p style="font-size:14px;color:#475569;">
                 The finalized document with embedded signatures, photo/location audit certificates, and cryptographic SHA-256 seal is attached to this email.
               </p>

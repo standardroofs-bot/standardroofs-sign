@@ -101,7 +101,7 @@ export default function PdfCanvasViewer({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-slate-500 gap-3 bg-white rounded-xl border border-slate-200">
-        <Loader2 className="w-7 h-7 animate-spin text-orange-700" />
+        <Loader2 className="w-7 h-7 animate-spin text-brand-700" />
         <span className="text-sm font-medium">Rendering PDF pages...</span>
       </div>
     );

@@ -18,6 +18,9 @@ interface SettingsClientProps {
     smtpPass: string;
     smtpFrom: string;
     whatsappWebhookUrl: string;
+    whatsappPhoneNumberId: string;
+    whatsappBusinessAccountId: string;
+    whatsappApiToken: string;
     smsWebhookUrl: string;
     fast2smsApiKey: string;
     googleMapsApiKey?: string;
@@ -50,7 +53,7 @@ export default function SettingsClient({
     email: "",
     role: "MEMBER",
     title: "Project Coordinator",
-    password: "Welcome@2026",
+    password: "",
   });
 
   const canManageTeam =
@@ -109,13 +112,13 @@ export default function SettingsClient({
         },
       ]);
 
-      setInviteSuccess(`Invited ${data.member.name} (${data.member.email}) successfully! Default password: ${newMember.password}`);
+      setInviteSuccess(`Added ${data.member.name} (${data.member.email}). Share the unique initial password securely and ask them to reset it after signing in.`);
       setNewMember({
         name: "",
         email: "",
         role: "MEMBER",
         title: "Project Coordinator",
-        password: "Welcome@2026",
+        password: "",
       });
     } catch {
       setInviteError("Network error inviting member.");
@@ -255,6 +258,24 @@ export default function SettingsClient({
             <Phone className="w-4 h-4 text-emerald-700" />
             3. Automated Dispatch Gateways (WhatsApp Cloud &amp; SMS)
           </div>
+          <div className="pt-3 border-t border-emerald-100 space-y-3">
+            <p className="text-xs font-bold text-slate-800">WhatsApp Business Cloud API (organization override)</p>
+            <div className="grid sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number ID</label>
+                <input type="text" value={form.whatsappPhoneNumberId} onChange={(e) => setForm({ ...form, whatsappPhoneNumberId: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" autoComplete="off" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Business Account ID</label>
+                <input type="text" value={form.whatsappBusinessAccountId} onChange={(e) => setForm({ ...form, whatsappBusinessAccountId: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" autoComplete="off" />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Access Token</label>
+                <input type="password" value={form.whatsappApiToken} placeholder={form.whatsappApiToken ? "Saved token — leave unchanged" : "Organization access token"} onChange={(e) => setForm({ ...form, whatsappApiToken: e.target.value })} className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs" autoComplete="new-password" />
+              </div>
+            </div>
+            <p className="text-[10px] text-slate-500">These credentials apply only to this organization. Leave the token unchanged to keep it; clear the fields to use platform WhatsApp credentials from the server environment.</p>
+          </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Webhook / Cloud API URL</label>
@@ -372,7 +393,7 @@ export default function SettingsClient({
               Invite Staff / Team Member
             </div>
 
-            <div className="grid sm:grid-cols-4 gap-2.5 text-xs">
+            <div className="grid sm:grid-cols-5 gap-2.5 text-xs">
               <input
                 type="text"
                 required
@@ -396,6 +417,16 @@ export default function SettingsClient({
                 onChange={(e) => setNewMember({ ...newMember, title: e.target.value })}
                 className="px-3 py-2 border border-slate-300 rounded-xl"
               />
+              <input
+                type="password"
+                required
+                minLength={16}
+                autoComplete="new-password"
+                placeholder="Unique initial password (16+ chars) *"
+                value={newMember.password}
+                onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
+                className="px-3 py-2 border border-slate-300 rounded-xl"
+              />
               <select
                 value={newMember.role}
                 onChange={(e) => setNewMember({ ...newMember, role: e.target.value })}
@@ -408,7 +439,7 @@ export default function SettingsClient({
 
             <div className="flex justify-between items-center pt-1">
               <p className="text-[11px] text-slate-500">
-                A temporary password (<code>{newMember.password}</code>) will be assigned for their first login.
+                Set a unique 16+ character password and share it securely. Ask the member to reset it after signing in.
               </p>
               <button
                 type="submit"

@@ -4,6 +4,17 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!adminEmail) {
+    throw new Error("Set SEED_ADMIN_EMAIL before running the seed script.");
+  }
+
+  let admin = await prisma.user.findUnique({ where: { email: adminEmail } });
+  if (!admin && (!seedAdminPassword || Buffer.byteLength(seedAdminPassword, "utf8") < 16)) {
+    throw new Error("Set SEED_ADMIN_PASSWORD to a unique value of at least 16 bytes before creating the seed administrator.");
+  }
+
   const legacy = await prisma.companySettings.findUnique({
     where: { id: "default" },
   });
@@ -35,11 +46,8 @@ async function main() {
     },
   });
 
-  const adminEmail = "admin@standardroofs.in";
-  let admin = await prisma.user.findUnique({ where: { email: adminEmail } });
-
   if (!admin) {
-    const passwordHash = await bcrypt.hash("StandardRoofs@2026", 10);
+    const passwordHash = await bcrypt.hash(seedAdminPassword, 12);
     admin = await prisma.user.create({
       data: {
         name: "Standard Roofs Admin",
@@ -50,7 +58,7 @@ async function main() {
         activeOrgId: org.id,
       },
     });
-    console.log("Seeded admin user:", adminEmail);
+    console.log("Seeded administrator account.");
   } else if (!admin.activeOrgId) {
     admin = await prisma.user.update({
       where: { id: admin.id },

@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
+import { resolveSafeStoragePath } from "./storage-path";
 import {
   S3Client,
   PutObjectCommand,
@@ -31,23 +32,8 @@ export function sha256Buffer(buffer: Buffer): string {
   return crypto.createHash("sha256").update(buffer).digest("hex");
 }
 
-export function generateSecureToken(bytes = 6): string {
-  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
-  const buf = crypto.randomBytes(bytes + 4);
-  let out = "sr";
-  for (let i = 0; i < 8; i++) {
-    out += chars[buf[i] % chars.length];
-  }
-  return out;
-}
-
-function resolveSafeStoragePath(relativePath: string): string {
-  const cleanRel = relativePath.replace(/\\/g, "/").replace(/^\/+/, "");
-  const resolved = path.resolve(STORAGE_ROOT, cleanRel);
-  if (!resolved.startsWith(STORAGE_ROOT + path.sep) && resolved !== STORAGE_ROOT) {
-    throw new Error("Invalid storage path");
-  }
-  return resolved;
+export function generateSecureToken(bytes = 32): string {
+  return crypto.randomBytes(bytes).toString("base64url");
 }
 
 // -----------------------------------------------------------------------------
@@ -123,7 +109,7 @@ export async function savePdfBuffer(
 
   // Fallback / Default: Local Disk Storage
   await ensureStorageDirs();
-  const fullPath = resolveSafeStoragePath(relativePath);
+  const fullPath = resolveSafeStoragePath(STORAGE_ROOT, relativePath);
   await fs.writeFile(fullPath, buffer);
 
   return {
@@ -155,7 +141,7 @@ export async function readPdfBuffer(relativePath: string): Promise<Buffer> {
   }
 
   // Fallback / Default: Local File
-  const fullPath = resolveSafeStoragePath(relativePath);
+  const fullPath = resolveSafeStoragePath(STORAGE_ROOT, relativePath);
   return fs.readFile(fullPath);
 }
 
@@ -177,7 +163,7 @@ export async function deletePdfBuffer(relativePath: string): Promise<void> {
   }
 
   try {
-    const fullPath = resolveSafeStoragePath(relativePath);
+    const fullPath = resolveSafeStoragePath(STORAGE_ROOT, relativePath);
     await fs.unlink(fullPath);
   } catch {
     // Ignore local file unlink error if file doesn't exist

@@ -7,15 +7,15 @@ import { PLANS } from "@/lib/plans";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const accountType = body.accountType === "INDIVIDUAL" ? "INDIVIDUAL" : "BUSINESS";
+    const accountType = body.accountType === "PERSONAL" || body.accountType === "INDIVIDUAL" ? "PERSONAL" : "BUSINESS";
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const phone = String(body.phone || "").trim();
+    const mobileNumber = String(body.mobileNumber || body.phone || "").trim();
     const gstin = String(body.gstin || "").trim();
 
     let companyName = String(body.companyName || "").trim();
-    if (accountType === "INDIVIDUAL") {
+    if (accountType === "PERSONAL") {
       companyName = `${name || "Personal"} (Workspace)`;
     }
 
@@ -29,6 +29,13 @@ export async function POST(req: Request) {
     if (accountType === "BUSINESS" && !companyName) {
       return NextResponse.json(
         { error: "Business / Company Name is required for organization accounts." },
+        { status: 400 }
+      );
+    }
+
+    if (accountType === "PERSONAL" && !mobileNumber) {
+      return NextResponse.json(
+        { error: "A mobile number is required for a Personal Account." },
         { status: 400 }
       );
     }
@@ -56,52 +63,73 @@ export async function POST(req: Request) {
     const resetDate = new Date();
     resetDate.setMonth(resetDate.getMonth() + 1);
 
-    const org = await prisma.organization.create({
-      data: {
-        name: companyName,
-        slug,
-        email,
-        phone,
-        accountType,
-        gstin,
-        planTier: freePlan.id,
-        storageLimitBytes: freePlan.storageLimitBytes,
-        monthlyDocLimit: freePlan.monthlyDocLimit,
-        docsSentThisMonth: 0,
-        billingCycleResetAt: resetDate,
-        plan: "STARTER_10GB",
-        storageQuotaBytes: freePlan.storageLimitBytes,
-      },
-    });
+    const initialCredits = 10;
+    const { org, user } = await prisma.$transaction(async (tx) => {
+      const org = await tx.organization.create({
+        data: {
+          name: companyName,
+          slug,
+          email,
+          phone: mobileNumber,
+          mobileNumber,
+          accountType,
+          gstin,
+          planTier: freePlan.id,
+          storageLimitBytes: freePlan.storageLimitBytes,
+          monthlyDocLimit: freePlan.monthlyDocLimit,
+          creditBalance: initialCredits,
+          docsSentThisMonth: 0,
+          billingCycleResetAt: resetDate,
+          plan: "STARTER_10GB",
+          storageQuotaBytes: freePlan.storageLimitBytes,
+        },
+      });
 
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        passwordHash,
-        role: "ADMIN",
-        title: accountType === "INDIVIDUAL" ? "Individual" : "Owner / MD",
-        activeOrgId: org.id,
-        memberships: {
-          create: {
-            organizationId: org.id,
-            role: "OWNER",
+      const user = await tx.user.create({
+        data: {
+          name,
+          email,
+          mobileNumber,
+          accountType,
+          passwordHash,
+          role: "ADMIN",
+          title: accountType === "PERSONAL" ? "Personal" : "Owner / MD",
+          activeOrgId: org.id,
+          memberships: {
+            create: {
+              organizationId: org.id,
+              role: "OWNER",
+            },
           },
         },
-      },
+      });
+
+      await tx.creditTransaction.create({
+        data: {
+          organizationId: org.id,
+          type: "INITIAL_GRANT",
+          amount: initialCredits,
+          balanceAfter: initialCredits,
+          referenceId: `initial:${org.id}`,
+          description: "10 free document credits granted on account creation",
+        },
+      });
+
+      return { org, user };
     });
 
     const token = createSessionToken({
       userId: user.id,
       email: user.email,
       role: user.role,
+      sessionVersion: user.sessionVersion,
     });
     await setSessionCookie(token);
 
     return NextResponse.json(
       {
-        user: { id: user.id, name: user.name, email: user.email },
-        organization: { id: org.id, name: org.name, slug: org.slug, planTier: org.planTier },
+        user: { id: user.id, name: user.name, email: user.email, mobileNumber: user.mobileNumber },
+        organization: { id: org.id, name: org.name, slug: org.slug, planTier: org.planTier, creditBalance: org.creditBalance },
       },
       { status: 201 }
     );

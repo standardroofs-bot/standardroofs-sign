@@ -1,9 +1,26 @@
 node_modules
 .next
+.next-preview-3032
+.next-preview-3032-*/
+.preview-build.json
+.preview-build.lock
+.preview-build-*.tmp
 storage
 prisma/dev.db
 prisma/dev.db-journal
 .env
+.env.local
 *.log
 
 tsconfig.tsbuildinfo
+test-results/
+playwright-report/
+artifacts/visual-qa/
+artifacts/release-candidates/
+artifacts/release-packages/
+artifacts/creative-lab/
+prisma/.integration-*/
+artifacts/
+auth-login.png
+.playwright-mcp/
+.next-preview-v5/

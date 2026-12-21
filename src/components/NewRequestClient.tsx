@@ -54,7 +54,7 @@ interface BulkResultItem {
 
 const AVAILABLE_ATTACHMENTS = [
   { id: "pan", label: "PAN Card", desc: "Signer must upload clear photo of PAN card" },
-  { id: "aadhaar", label: "Aadhaar Card (Masked)", desc: "UIDAI compliant with first 8 digits masked" },
+  { id: "aadhaar", label: "Aadhaar document", desc: "Request only when appropriate; handle securely" },
   { id: "gst", label: "GST Certificate / Registration", desc: "Business tax registration proof" },
   { id: "cheque", label: "Cancelled Cheque / Bank Proof", desc: "Bank account verification proof" },
 ];
@@ -87,7 +87,8 @@ export default function NewRequestClient({
     "EMAIL",
     "SMS",
   ]);
-  const [requirePhotoLocation, setRequirePhotoLocation] = useState(false);
+  const [requireSelfie, setRequireSelfie] = useState(false);
+  const [requireGps, setRequireGps] = useState(false);
   const [isConfidential, setIsConfidential] = useState(false);
   const [accessPasscode, setAccessPasscode] = useState("");
   const [requireAttachments, setRequireAttachments] = useState(false);
@@ -180,7 +181,8 @@ export default function NewRequestClient({
           signingOrder,
           message,
           channels,
-          requirePhotoLocation,
+          requireSelfie,
+          requireGps,
           isConfidential,
           accessPasscode: isConfidential ? accessPasscode.trim() : null,
           expiryDays,
@@ -196,7 +198,7 @@ export default function NewRequestClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to send.");
+        setError(data.code === "NO_CREDITS" ? "NO_CREDITS" : data.error || "Failed to send.");
         return;
       }
 
@@ -348,7 +350,7 @@ export default function NewRequestClient({
       >
         {error && (
           <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-            {error}
+            {error === "NO_CREDITS" ? <span>You’re out of document credits. <Link href="/pricing" className="font-bold underline">View plans to upgrade</Link> or contact sales to continue sending.</span> : error}
           </div>
         )}
 
@@ -523,17 +525,17 @@ export default function NewRequestClient({
           </div>
         </div>
 
-        {/* Security, Confidentiality & KYC Suite */}
+        {/* Security, confidentiality and supporting document options */}
         <div className="p-4 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50/20 space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-indigo-700" />
               <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                Security, Confidentiality &amp; KYC Proofs
+                Security, Confidentiality &amp; Supporting Documents
               </span>
             </div>
             <span className="text-[10px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
-              Bank-Grade Protection
+              Access controls
             </span>
           </div>
 
@@ -571,23 +573,19 @@ export default function NewRequestClient({
             )}
           </div>
 
-          {/* Biometric Proof of Presence */}
-          <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
-            <input
-              type="checkbox"
-              checked={requirePhotoLocation}
-              onChange={(e) => setRequirePhotoLocation(e.target.checked)}
-              className="mt-0.5 accent-indigo-700 rounded"
-            />
-            <div>
-              <span>Biometric Sign-on-Selfie &amp; GPS Location Stamp</span>
-              <p className="text-[11px] font-normal text-slate-500">
-                Signer must capture live front-camera selfie &amp; GPS landmark to verify presence.
-              </p>
-            </div>
-          </label>
+          {/* Per-document verification requirements */}
+          <div className="grid sm:grid-cols-2 gap-3">
+            <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
+              <input type="checkbox" checked={requireSelfie} onChange={(e) => setRequireSelfie(e.target.checked)} className="mt-0.5 accent-indigo-700 rounded" />
+              <div><span>Require Selfie</span><p className="text-[11px] font-normal text-slate-500">Signer must capture and submit a selfie before signing. This is not a liveness or identity check.</p></div>
+            </label>
+            <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
+              <input type="checkbox" checked={requireGps} onChange={(e) => setRequireGps(e.target.checked)} className="mt-0.5 accent-indigo-700 rounded" />
+              <div><span>Require GPS Location</span><p className="text-[11px] font-normal text-slate-500">Signer must grant location permission and submit coordinates.</p></div>
+            </label>
+          </div>
 
-          {/* KYC ID Attachments */}
+          {/* Optional supporting-document attachments */}
           <div className="space-y-2 pt-2 border-t border-slate-200/60">
             <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
               <input
@@ -601,9 +599,9 @@ export default function NewRequestClient({
                 className="mt-0.5 accent-indigo-700 rounded"
               />
               <div>
-                <span>Mandatory Official KYC ID Attachments (PAN / Aadhaar / GST)</span>
+                <span>Require supporting documents</span>
                 <p className="text-[11px] font-normal text-slate-500">
-                  Signer must upload official photo ID attachments before finalizing signature.
+                  Signer must upload the selected documents before finalizing the signature.
                 </p>
               </div>
             </label>

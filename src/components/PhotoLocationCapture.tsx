@@ -16,6 +16,7 @@ import {
 
 export interface PhotoLocationData {
   photoDataUrl: string; // Composite Signed Selfie + GPS banner + Signature
+  liveSelfieCaptured?: boolean;
   rawSignatureDataUrl?: string; // Transparent PNG of just the signature strokes
   latitude: number | null;
   longitude: number | null;
@@ -24,7 +25,8 @@ export interface PhotoLocationData {
 }
 
 interface PhotoLocationCaptureProps {
-  required: boolean;
+  requireSelfie: boolean;
+  requireGps: boolean;
   signerName?: string;
   token?: string;
   photoDataUrl: string;
@@ -41,7 +43,8 @@ interface Point {
 }
 
 export default function PhotoLocationCapture({
-  required,
+  requireSelfie,
+  requireGps,
   signerName = "Signer",
   token = "",
   photoDataUrl,
@@ -59,6 +62,7 @@ export default function PhotoLocationCapture({
   const [error, setError] = useState("");
   const [penColor, setPenColor] = useState<string>("#1D4ED8"); // Blue default ink
   const [hasDrawnSignature, setHasDrawnSignature] = useState(false);
+  const [selfieWasLive, setSelfieWasLive] = useState(false);
 
   // Raw base selfie before signature overlay (with burned banner)
   const [baseSelfieUrl, setBaseSelfieUrl] = useState<string>("");
@@ -194,22 +198,15 @@ export default function PhotoLocationCapture({
   // Start front camera
   async function startCamera() {
     setError("");
-    // Trigger GPS acquisition and address resolution in parallel
-    void requestGps().then(async (coords) => {
-      if (coords) {
-        let addr = resolvedAddress;
-        if (!addr) {
-          addr = await reverseGeocodeCoords(coords.lat, coords.lng);
+    if (requireGps) {
+      void requestGps().then(async (coords) => {
+        if (coords) {
+          let addr = resolvedAddress;
+          if (!addr) addr = await reverseGeocodeCoords(coords.lat, coords.lng);
+          onChange({ photoDataUrl, latitude: coords.lat, longitude: coords.lng, locationLabel, locationAddress: addr });
         }
-        onChange({
-          photoDataUrl,
-          latitude: coords.lat,
-          longitude: coords.lng,
-          locationLabel,
-          locationAddress: addr,
-        });
-      }
-    });
+      });
+    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -368,7 +365,7 @@ export default function PhotoLocationCapture({
     let currentAddr = resolvedAddress;
 
     // Refresh GPS coordinates if not already present
-    if (currentLat == null || currentLng == null) {
+    if (requireGps && (currentLat == null || currentLng == null)) {
       const coords = await requestGps();
       if (coords) {
         currentLat = coords.lat;
@@ -376,7 +373,7 @@ export default function PhotoLocationCapture({
         currentAcc = coords.acc;
         currentAddr = await reverseGeocodeCoords(coords.lat, coords.lng);
       }
-    } else if (!currentAddr) {
+    } else if (!currentAddr && currentLat != null && currentLng != null) {
       currentAddr = await reverseGeocodeCoords(currentLat, currentLng);
     }
 
@@ -388,6 +385,7 @@ export default function PhotoLocationCapture({
     );
 
     stopCamera();
+    setSelfieWasLive(true);
     setBaseSelfieUrl(stampedDataUrl);
     setHasDrawnSignature(false);
     strokesRef.current = [];
@@ -395,6 +393,7 @@ export default function PhotoLocationCapture({
     // Notify parent
     onChange({
       photoDataUrl: stampedDataUrl,
+      liveSelfieCaptured: true,
       rawSignatureDataUrl: undefined,
       latitude: currentLat,
       longitude: currentLng,
@@ -408,7 +407,8 @@ export default function PhotoLocationCapture({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    void requestGps().then(async (coords) => {
+    const gpsRequest = requireGps ? requestGps() : Promise.resolve(null);
+    void gpsRequest.then(async (coords) => {
       const currentLat = coords?.lat ?? latitude;
       const currentLng = coords?.lng ?? longitude;
       const currentAcc = coords?.acc ?? accuracy;
@@ -430,11 +430,13 @@ export default function PhotoLocationCapture({
             );
 
             setBaseSelfieUrl(stamped);
+            setSelfieWasLive(false);
             setHasDrawnSignature(false);
             strokesRef.current = [];
 
             onChange({
               photoDataUrl: stamped,
+              liveSelfieCaptured: false,
               rawSignatureDataUrl: undefined,
               latitude: currentLat,
               longitude: currentLng,
@@ -498,6 +500,7 @@ export default function PhotoLocationCapture({
 
       onChange({
         photoDataUrl: compositeDataUrl,
+        liveSelfieCaptured: selfieWasLive,
         rawSignatureDataUrl,
         latitude,
         longitude,
@@ -506,7 +509,7 @@ export default function PhotoLocationCapture({
       });
     };
     baseImg.src = baseSelfieUrl;
-  }, [baseSelfieUrl, latitude, longitude, locationLabel, resolvedAddress, onChange]);
+  }, [baseSelfieUrl, latitude, longitude, locationLabel, resolvedAddress, onChange, selfieWasLive]);
 
   // Mouse / Touch Event Handlers for Signature Drawing
   function getCanvasCoords(e: React.MouseEvent | React.TouchEvent): Point | null {
@@ -614,7 +617,8 @@ export default function PhotoLocationCapture({
     }
   }, [baseSelfieUrl, redrawCanvas]);
 
-  const isVerifiedReady = Boolean(photoDataUrl && latitude != null && longitude != null);
+  const isVerifiedReady = (!requireSelfie || Boolean(photoDataUrl)) &&
+    (!requireGps || (latitude != null && longitude != null));
 
   return (
     <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -626,15 +630,15 @@ export default function PhotoLocationCapture({
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              Sign-on-Selfie + GPS Proof
-              {required ? (
+              Signer verification
+              {requireSelfie || requireGps ? (
                 <span className="text-red-700 text-xs font-semibold">*Required</span>
               ) : (
                 <span className="text-slate-400 font-normal text-xs">(Optional)</span>
               )}
             </h3>
             <p className="text-xs text-slate-500">
-              Captures live face + GPS coordinates + your drawn signature right on your selfie for MD audit verification.
+              {requireSelfie && requireGps ? "A live selfie and GPS coordinates are required before signing." : requireSelfie ? "A live selfie is required before signing. GPS is optional." : requireGps ? "GPS coordinates are required before signing. A selfie is optional." : "Selfie and GPS capture are optional for this document."}
             </p>
           </div>
         </div>
@@ -696,7 +700,7 @@ export default function PhotoLocationCapture({
                   type="button"
                   onClick={takeSnapshot}
                   disabled={!cameraReady}
-                  className="flex-1 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 disabled:bg-slate-400 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-400 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   {cameraReady ? (
                     <>
@@ -832,7 +836,7 @@ export default function PhotoLocationCapture({
                   Ready to verify your presence?
                 </p>
                 <p className="text-[11px] text-slate-500">
-                  Take a quick live selfie or select a photo from your gallery. GPS coordinates and live street address will be stamped automatically.
+                  {requireSelfie ? "Use the live front camera to capture your selfie before signing." : "Capture a selfie if you want to include one. GPS coordinates are collected only when you request location."}
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -844,17 +848,11 @@ export default function PhotoLocationCapture({
                   <Camera className="w-4 h-4" />
                   Open Live Camera
                 </button>
-                <label className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs cursor-pointer transition">
+                {!requireSelfie && <label className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs cursor-pointer transition">
                   <Upload className="w-4 h-4 text-slate-500" />
                   Phone Camera / Upload
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="user"
-                    onChange={handleFileInput}
-                    className="hidden"
-                  />
-                </label>
+                  <input type="file" accept="image/*" capture="user" onChange={handleFileInput} className="hidden" />
+                </label>}
               </div>
             </div>
           )}
@@ -885,7 +883,7 @@ export default function PhotoLocationCapture({
                 });
               }}
               disabled={locLoading}
-              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-red-700 hover:bg-red-800 disabled:opacity-60 text-white text-xs font-bold cursor-pointer transition shadow-xs"
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-60 text-white text-xs font-bold cursor-pointer transition shadow-xs"
             >
               <MapPin className="w-3.5 h-3.5" />
               <span>
@@ -1046,7 +1044,7 @@ export default function PhotoLocationCapture({
           </div>
 
           <div className="text-[10px] text-slate-400 bg-white p-2.5 rounded-lg border border-slate-200/80">
-            🔒 <strong>Legal Integrity:</strong> Stamping the selfie with GPS coordinates and drawing your signature directly onto the photo locks identity and location under Section 65B of the Indian Evidence Act.
+            🔒 <strong>Signing record:</strong> If you consent, the document can include your selfie and location with your signature. This does not verify your identity or guarantee legal status.
           </div>
         </div>
       </div>

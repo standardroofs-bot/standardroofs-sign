@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { DRIVE_PLANS } from "@/lib/types";
+import { canManageOrganization } from "@/lib/organization-access";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -62,10 +63,7 @@ export async function POST(req: Request) {
     },
   });
 
-  const isOwnerOrAdmin =
-    currentMembership?.role === "OWNER" ||
-    currentMembership?.role === "ADMIN" ||
-    user.role === "ADMIN";
+  const isOwnerOrAdmin = canManageOrganization(currentMembership?.role);
 
   if (body.action === "switch") {
     const orgId = String(body.organizationId || "");
@@ -125,7 +123,7 @@ export async function POST(req: Request) {
     const name = String(body.name || email.split("@")[0] || "Staff").trim();
     const role = body.role === "ADMIN" ? "ADMIN" : "MEMBER";
     const title = String(body.title || (role === "ADMIN" ? "Manager" : "Team Member")).trim();
-    const password = String(body.password || "Welcome@2026");
+    const password = String(body.password || "");
 
     if (!email || !email.includes("@")) {
       return NextResponse.json({ error: "Valid email address required." }, { status: 400 });
@@ -134,7 +132,10 @@ export async function POST(req: Request) {
     // Check if user already exists or create new
     let targetUser = await prisma.user.findUnique({ where: { email } });
     if (!targetUser) {
-      const passwordHash = await bcrypt.hash(password, 10);
+      if (Buffer.byteLength(password, "utf8") < 16) {
+        return NextResponse.json({ error: "Use a unique initial password of at least 16 bytes." }, { status: 400 });
+      }
+      const passwordHash = await bcrypt.hash(password, 12);
       targetUser = await prisma.user.create({
         data: {
           name,

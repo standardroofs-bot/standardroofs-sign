@@ -1,13 +1,14 @@
-export type PlanTier = "FREE" | "PRO" | "ENTERPRISE";
+export type PlanTier = "FREE" | "PRO" | "BUSINESS" | "BUSINESS_PRO" | "ENTERPRISE" | "PRIVATE_VAULT";
 
 export interface PlanConfig {
   id: PlanTier;
   name: string;
   badge: string;
-  monthlyDocLimit: number; // 10 for FREE, -1 for unlimited
+  monthlyDocLimit: number; // 10 for FREE; -1 is an uncapped legacy/custom limit
   storageLimitBytes: bigint;
   storageLabel: string;
-  priceInr: number;
+  priceInr: number | null;
+  contactOnly?: boolean;
   priceLabel: string;
   features: string[];
 }
@@ -15,7 +16,7 @@ export interface PlanConfig {
 export const PLANS: Record<PlanTier, PlanConfig> = {
   FREE: {
     id: "FREE",
-    name: "Starter Free",
+    name: "Personal Free",
     badge: "Free Forever",
     monthlyDocLimit: 10,
     storageLimitBytes: BigInt(1024 * 1024 * 1024), // 1 GB
@@ -25,59 +26,101 @@ export const PLANS: Record<PlanTier, PlanConfig> = {
     features: [
       "10 Documents / month limit",
       "1 GB Cloud Drive Storage",
-      "Sign-on-Selfie & GPS Verification",
-      "WhatsApp & SMS 1-Click Delivery",
+      "Optional selfie and location evidence",
+      "WhatsApp and SMS links when a provider is configured",
       "Standard PDF Download & Audit Certificate",
     ],
   },
   PRO: {
     id: "PRO",
-    name: "Business Pro",
-    badge: "Most Popular",
-    monthlyDocLimit: -1, // Unlimited
+    name: "Standard",
+    badge: "100 documents / month",
+    monthlyDocLimit: 100,
     storageLimitBytes: BigInt(100) * BigInt(1024 * 1024 * 1024), // 100 GB
     storageLabel: "100 GB",
-    priceInr: 1499,
-    priceLabel: "₹1,499 / month",
+    priceInr: 1500,
+    priceLabel: "₹1,500 / month",
     features: [
-      "Unlimited Documents & Signatures",
+      "100 Documents / month",
       "100 GB Cloud Drive Storage",
-      "Sign-on-Selfie + GPS Proof Stamping",
+      "Optional selfie and location evidence",
       "Full In-Browser PDF Editor & Merger",
       "Team Roles & Multi-User Access",
       "Custom Organization Branding",
     ],
   },
+  BUSINESS: {
+    id: "BUSINESS",
+    name: "Business",
+    badge: "Contact for pricing",
+    monthlyDocLimit: 500,
+    storageLimitBytes: BigInt(100) * BigInt(1024 * 1024 * 1024),
+    storageLabel: "Business storage",
+    priceInr: null,
+    priceLabel: "Contact for pricing",
+    contactOnly: true,
+    features: ["500 Documents / month", "Multi-user workspace", "Team permissions"],
+  },
+  BUSINESS_PRO: {
+    id: "BUSINESS_PRO",
+    name: "Business Pro",
+    badge: "Contact for pricing",
+    monthlyDocLimit: 1000,
+    storageLimitBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024),
+    storageLabel: "Business storage",
+    priceInr: null,
+    priceLabel: "Contact for pricing",
+    contactOnly: true,
+    features: ["1,000 Documents / month", "Advanced team workflows", "Priority onboarding"],
+  },
   ENTERPRISE: {
     id: "ENTERPRISE",
-    name: "Enterprise 1 TB",
-    badge: "Scale & Volume",
+    name: "Enterprise",
+    badge: "Custom pricing",
     monthlyDocLimit: -1, // Unlimited
-    storageLimitBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024), // 1099511627776 bytes (1 TB)
+    storageLimitBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024), // 1 TB
     storageLabel: "1 TB",
-    priceInr: 4999,
-    priceLabel: "₹4,999 / month",
+    priceInr: null,
+    priceLabel: "Custom pricing",
+    contactOnly: true,
     features: [
-      "Unlimited Documents & Signatures",
+      "Custom document limit",
       "1 TB (1,024 GB) Enterprise Drive",
-      "Custom SMTP & Custom Email Branding",
-      "Dedicated REST API & Webhooks",
-      "Audit Trail Retention Guarantee",
-      "24/7 Priority SLA Support",
+      "Custom document limit",
+      "Discuss workflows and integrations with the team",
+      "Custom support arrangements",
+    ],
+  },
+  PRIVATE_VAULT: {
+    id: "PRIVATE_VAULT",
+    name: "Private Vault",
+    badge: "Legacy plan",
+    monthlyDocLimit: -1, // Unlimited
+    storageLimitBytes: BigInt(5120) * BigInt(1024 * 1024 * 1024), // 5 TB
+    storageLabel: "5 TB Dedicated",
+    priceInr: null,
+    priceLabel: "Contact for pricing",
+    contactOnly: true,
+    features: [
+      "Legacy entitlement. Not available for new checkout.",
+      "Contact the team to review existing arrangements.",
     ],
   },
 };
 
 export function getPlanConfig(tier: string | null | undefined): PlanConfig {
   const normalized = (tier || "FREE").toUpperCase();
-  if (normalized === "PRO" || normalized === "PRO_100GB") return PLANS.PRO;
+  if (normalized === "PRO" || normalized === "PRO_100GB" || normalized === "STANDARD") return PLANS.PRO;
+  if (normalized === "BUSINESS") return PLANS.BUSINESS;
+  if (normalized === "BUSINESS_PRO") return PLANS.BUSINESS_PRO;
   if (normalized === "ENTERPRISE" || normalized === "ENTERPRISE_1TB") return PLANS.ENTERPRISE;
+  if (normalized === "PRIVATE_VAULT" || normalized === "VAULT_5TB") return PLANS.PRIVATE_VAULT;
   return PLANS.FREE;
 }
 
 export function isPlanEligibleForEditor(tier: string | null | undefined): boolean {
   const plan = getPlanConfig(tier);
-  return plan.id === "PRO" || plan.id === "ENTERPRISE";
+  return plan.id !== "FREE";
 }
 
 export function hasExceededMonthlyDocLimit(
@@ -99,4 +142,3 @@ export function hasExceededStorageLimit(
   const limit = BigInt(storageLimitBytes);
   return used + add > limit;
 }
-

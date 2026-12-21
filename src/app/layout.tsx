@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./auth-v3.css";
 
 export const metadata: Metadata = {
-  title: "Standard e-Sign | Enterprise Digital Signatures & Section 65B Audit Trail",
+  title: "Standard eSignature | Agreements that move business forward.",
   description:
-    "Enterprise-grade digital signature and document workflow platform with Aadhaar/PAN KYC, Section 65B court-admissible audit certificates, and biometric geo-verification.",
+    "Create, send, sign and manage your business documents from one secure, connected workspace.",
 };
 
 export default function RootLayout({
@@ -18,4 +19,3 @@ export default function RootLayout({
     </html>
   );
 }
-

@@ -135,41 +135,42 @@ export default function AppShell({ user, children }: AppShellProps) {
     <div className="min-h-screen flex flex-col bg-slate-50/70 antialiased font-sans">
       {/* Top Navbar */}
       <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 transition-all shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Left: Brand + Workspace Switcher */}
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
             {/* Logo */}
-            <Link href="/dashboard" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-slate-900 via-indigo-950 to-indigo-800 flex items-center justify-center shadow-sm shadow-indigo-900/20 group-hover:scale-105 transition-transform">
+            <Link href="/dashboard" className="flex items-center gap-2.5 group shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-slate-900 via-indigo-950 to-indigo-800 flex items-center justify-center shadow-sm shadow-indigo-900/20 group-hover:scale-105 transition-transform shrink-0">
                 <FileSignature className="w-5 h-5 text-indigo-200" />
               </div>
-              <div className="leading-tight hidden sm:block">
-                <div className="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-1.5">
-                  Standard <span className="text-indigo-600 font-black">e-Sign</span>
+              <div className="leading-tight hidden sm:block whitespace-nowrap">
+                <div className="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-1 whitespace-nowrap">
+                  <span>Standard</span>
+                  <span className="text-indigo-600 font-black">e-Sign</span>
                 </div>
-                <div className="text-[10px] text-slate-600 font-semibold tracking-wide">
+                <div className="text-[10px] text-slate-600 font-semibold tracking-wide whitespace-nowrap">
                   Enterprise Platform
                 </div>
               </div>
             </Link>
 
-            <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-5 w-px bg-slate-200 hidden sm:block shrink-0" />
 
             {/* Workspace Switcher */}
             {user.activeOrg && (
-              <div className="relative">
+              <div className="relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setOrgOpen((v) => !v)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100/90 hover:border-slate-300 text-xs font-semibold text-slate-800 transition-all cursor-pointer shadow-2xs"
+                  className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100/90 hover:border-slate-300 text-xs font-semibold text-slate-800 transition-all cursor-pointer shadow-2xs whitespace-nowrap"
                 >
-                  <div className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px]">
+                  <div className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-[10px] shrink-0">
                     {user.activeOrg.name[0]?.toUpperCase() || "O"}
                   </div>
-                  <span className="max-w-[130px] truncate text-slate-800 font-semibold">
+                  <span className="max-w-[110px] sm:max-w-[135px] truncate text-slate-800 font-semibold">
                     {user.activeOrg.name}
                   </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-600" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                 </button>
 
                 {orgOpen && (
@@ -234,22 +235,22 @@ export default function AppShell({ user, children }: AppShellProps) {
             {user.role === "SUPER_ADMIN" && (
               <Link
                 href="/admin"
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0 ${
                   pathname.startsWith("/admin")
                     ? "bg-slate-950 text-amber-300 border border-amber-400/40 shadow-xs"
                     : "bg-slate-900 hover:bg-slate-950 text-amber-300 border border-slate-800"
                 }`}
                 title="Super Admin Platform Command Center"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden md:inline">Command Center</span>
-                <span className="md:hidden">Admin</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="hidden 2xl:inline">Command Center</span>
+                <span className="2xl:hidden">Admin</span>
               </Link>
             )}
           </div>
 
-          {/* Center: Desktop Navigation Tabs */}
-          <nav className="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 shadow-inner">
+          {/* Center: Desktop Navigation Tabs (XL+ screens where horizontal space allows single-line layout) */}
+          <nav className="hidden xl:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 shadow-inner shrink-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active =
@@ -263,13 +264,13 @@ export default function AppShell({ user, children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
                     active
                       ? "bg-white text-slate-950 shadow-xs border border-slate-200/80 font-bold"
                       : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${active ? "text-indigo-600" : "text-slate-600"}`} />
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-indigo-600" : "text-slate-600"}`} />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -277,7 +278,7 @@ export default function AppShell({ user, children }: AppShellProps) {
           </nav>
 
           {/* Right: Notifications & User Profile */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Notification Bell */}
             <div className="relative">
               <button
@@ -352,15 +353,15 @@ export default function AppShell({ user, children }: AppShellProps) {
             </div>
 
             {/* User Profile Avatar & Details */}
-            <div className="flex items-center gap-2 pl-1 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-slate-900 to-indigo-900 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 shrink-0" title={`${user.name} (${user.title})`}>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-slate-900 to-indigo-900 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                 {initials}
               </div>
-              <div className="hidden sm:block text-left">
-                <div className="text-xs font-bold text-slate-900 leading-tight">
+              <div className="hidden md:block text-left whitespace-nowrap">
+                <div className="text-xs font-bold text-slate-900 leading-tight max-w-[125px] truncate">
                   {user.name}
                 </div>
-                <div className="text-[10px] text-slate-600 font-medium leading-none mt-0.5">
+                <div className="text-[10px] text-slate-600 font-medium leading-none mt-0.5 max-w-[125px] truncate">
                   {user.title}
                 </div>
               </div>
@@ -370,15 +371,15 @@ export default function AppShell({ user, children }: AppShellProps) {
             <button
               onClick={handleLogout}
               title="Sign Out"
-              className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 transition cursor-pointer"
+              className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 transition cursor-pointer shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Mobile / Tablet Horizontal Bar */}
-        <div className="lg:hidden border-t border-slate-200 px-3 py-2 flex items-center gap-1.5 overflow-x-auto bg-slate-50/90">
+        {/* Small Laptop / Tablet / Mobile Horizontal Bar (< 1280px) */}
+        <div className="xl:hidden border-t border-slate-200 px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto bg-slate-50/90">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active =

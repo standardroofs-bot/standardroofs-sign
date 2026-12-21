@@ -14,8 +14,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Webhook not configured" }, { status: 500 });
     }
 
-    if (!signature) {
-      return NextResponse.json({ error: "Missing x-razorpay-signature header" }, { status: 400 });
+    if (!signature || !/^[a-f0-9]{64}$/i.test(signature)) {
+      return NextResponse.json({ error: "Missing or malformed x-razorpay-signature header" }, { status: 400 });
     }
 
     // Verify HMAC SHA-256 signature
@@ -24,7 +24,12 @@ export async function POST(req: Request) {
       .update(rawBody)
       .digest("hex");
 
-    if (expectedSignature !== signature) {
+    const providedSignatureBytes = Buffer.from(signature, "hex");
+    const expectedSignatureBytes = Buffer.from(expectedSignature, "hex");
+    if (
+      providedSignatureBytes.length !== expectedSignatureBytes.length ||
+      !crypto.timingSafeEqual(providedSignatureBytes, expectedSignatureBytes)
+    ) {
       console.error("Razorpay webhook signature verification failed.");
       return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
     }
@@ -51,18 +56,65 @@ export async function POST(req: Request) {
         const resetDate = new Date();
         resetDate.setMonth(resetDate.getMonth() + 1);
 
-        await prisma.organization.update({
-          where: { id: orgId },
-          data: {
-            planTier: plan.id,
-            storageLimitBytes: plan.storageLimitBytes,
-            monthlyDocLimit: plan.monthlyDocLimit,
-            billingCycleResetAt: resetDate,
-            plan: plan.id === "ENTERPRISE" ? "ENTERPRISE_1TB" : "PRO_100GB",
-            storageQuotaBytes: plan.storageLimitBytes,
-            razorpayCustomerId: entity.customer_id || undefined,
-            razorpaySubscriptionId: entity.subscription_id || undefined,
-          },
+        const isRenewal = event === "subscription.charged";
+        const topUpCredits = Number(notes.creditAmount || 0);
+        const isTopUp = Number.isSafeInteger(topUpCredits) && topUpCredits > 0 && topUpCredits <= 500000;
+        const creditType = isTopUp ? "TOP_UP_PURCHASE" : isRenewal ? "SUBSCRIPTION_RENEWAL" : null;
+        const creditReference = String(entity.id || entity.payment_id || "");
+
+        await prisma.$transaction(async (tx) => {
+          await tx.organization.update({
+            where: { id: orgId },
+            data: {
+              planTier: plan.id,
+              storageLimitBytes: plan.storageLimitBytes,
+              monthlyDocLimit: plan.monthlyDocLimit,
+              billingCycleResetAt: resetDate,
+              plan:
+                plan.id === "PRIVATE_VAULT"
+                  ? "VAULT_5TB"
+                  : plan.id === "ENTERPRISE"
+                  ? "ENTERPRISE_1TB"
+                  : plan.id === "PRO"
+                  ? "PRO_100GB"
+                  : "STARTER_10GB",
+              storageQuotaBytes: plan.storageLimitBytes,
+              razorpayCustomerId: entity.customer_id || undefined,
+              razorpaySubscriptionId: entity.subscription_id || undefined,
+            },
+          });
+
+          if (creditType && creditReference) {
+            const previousCreditEvent = await tx.creditTransaction.findFirst({
+              where: { type: creditType, referenceId: creditReference },
+              select: { id: true },
+            });
+            if (!previousCreditEvent) {
+              const grantedCredits = isTopUp ? topUpCredits : Math.max(0, plan.monthlyDocLimit);
+              if (grantedCredits > 0) {
+                await tx.organization.update({
+                  where: { id: orgId },
+                  data: { creditBalance: { increment: grantedCredits } },
+                });
+              }
+              const updatedOrg = await tx.organization.findUniqueOrThrow({
+                where: { id: orgId },
+                select: { creditBalance: true },
+              });
+              await tx.creditTransaction.create({
+                data: {
+                  organizationId: orgId,
+                  type: creditType,
+                  amount: grantedCredits,
+                  balanceAfter: updatedOrg.creditBalance,
+                  referenceId: creditReference,
+                  description: isTopUp
+                    ? `Razorpay top-up purchase: ${grantedCredits} document credits`
+                    : `Razorpay subscription renewal for ${plan.name}`,
+                },
+              });
+            }
+          }
         });
 
         console.log(`Successfully upgraded Org ${orgId} to ${plan.name} via Razorpay event: ${event}`);

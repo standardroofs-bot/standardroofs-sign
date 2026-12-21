@@ -3,12 +3,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FileSignature, Lock, Mail, ArrowRight, ShieldCheck } from "lucide-react";
+import { Lock, Mail, ArrowRight, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { AuthFrame } from "@/components/AuthFrame";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 
 export default function LoginPage() {
+  return <Suspense fallback={<div className="auth-page"/>}><LoginForm /></Suspense>;
+}
+
+function LoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@standardroofs.in");
-  const [password, setPassword] = useState("StandardRoofs@2026");
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -37,25 +46,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
-        <div className="bg-slate-950 px-6 py-6 border-b-4 border-red-800 text-white">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-red-800 flex items-center justify-center">
-              <FileSignature className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">
-                Standard Roofs <span className="text-red-400">Sign</span>
-              </h1>
-              <p className="text-xs text-slate-400">
-                Document Signing &amp; Approval Portal
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+    <AuthFrame mode="login"><div className="auth-heading"><span className="auth-kicker">YOUR WORKSPACE</span><h2>Sign in to Standard eSignature</h2><p>Enter your business account details to continue.</p></div>
+      {searchParams.get("error") && <div className="auth-error" role="alert">{searchParams.get("error") === "google-link-required" ? "Sign in to your existing account, then link Google in Settings using the same email address." : "Google sign in could not be completed. Check your account or contact your administrator."}</div>}
+      <a className="auth-google" href="/api/auth/google/start"><svg aria-hidden="true" viewBox="0 0 48 48" width="19" height="19"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.7c3.9-3.6 6-8.8 6-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.7-5.1c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H5.9v5.2A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.8 27.7a12 12 0 0 1 0-7.4v-5.2H5.9a20 20 0 0 0 0 17.8l6.9-5.2Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9C34.1 6 29.5 4 24 4A20 20 0 0 0 5.9 15.1l6.9 5.2c1.6-4.7 6-8.2 11.2-8.2Z"/></svg>Continue with Google</a>
+      <div className="auth-divider"><span>or continue with email</span></div>
+      <form onSubmit={handleSubmit} className="auth-form">
           {error && (
             <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
               {error}
@@ -63,71 +58,56 @@ export default function LoginPage() {
           )}
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+            <label className="auth-label" htmlFor="login-email">
               Work Email
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
                 type="email"
+                id="login-email"
+                name="email"
+                autoComplete="username"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-600"
+                className="auth-input pl-10"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+            <div className="auth-label-row"><label className="auth-label" htmlFor="login-password">
               Password
-            </label>
+            </label><Link href="/forgot-password">Forgot password?</Link></div>
             <div className="relative">
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
               <input
-                type="password"
+                id="login-password"
+                name="password"
+                autoComplete="current-password"
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-600"
+                className="auth-input pl-10"
               />
+              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}><span className="sr-only">{showPassword ? "Hide password" : "Show password"}</span>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button>
             </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-orange-700 hover:bg-orange-800 disabled:opacity-60 text-white font-semibold text-sm cursor-pointer transition"
+            className="auth-submit"
           >
             <span>{loading ? "Signing in..." : "Sign In to Dashboard"}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
 
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1">
-            <div className="font-semibold text-slate-800">Initial Admin Login:</div>
-            <div>
-              Email: <code className="font-mono">admin@standardroofs.in</code>
-            </div>
-            <div>
-              Password: <code className="font-mono">StandardRoofs@2026</code>
-            </div>
-          </div>
-
-            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <Link href="/signup" className="text-red-800 hover:underline font-semibold">
-              + Create New Organization
-            </Link>
-            <Link
-              href="/verify"
-              className="flex items-center gap-1 text-slate-600 hover:underline font-medium"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Verify Signed PDF
-            </Link>
-          </div>
-        </form>
-      </div>
-    </div>
+          <div className="auth-links"><span>New to Standard eSignature? <Link href="/signup">Create your workspace</Link></span><Link href="/verify"><ShieldCheck size={14}/> Verify a signed PDF</Link></div>
+      </form>
+    </AuthFrame>
   );
 }
 

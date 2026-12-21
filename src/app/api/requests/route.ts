@@ -4,6 +4,11 @@ import { getSessionUser } from "@/lib/auth";
 import { generateSecureToken, readPdfBuffer, savePdfBuffer } from "@/lib/storage";
 import { dispatchInvite } from "@/lib/dispatch";
 import type { DocumentField } from "@/lib/types";
+import {
+  creditBalancesAfterRefund,
+  creditBalancesAfterSend,
+  hasEnoughDocumentCredits,
+} from "@/lib/credit-ledger";
 
 export async function GET(req: Request) {
   const user = await getSessionUser();
@@ -29,9 +34,8 @@ export async function GET(req: Request) {
     },
   });
 
-  return NextResponse.json({ requests });
+  return NextResponse.json({ requests, creditBalance: user.activeOrg.creditBalance });
 }
-
 interface IncomingSigner {
   role: string;
   name: string;
@@ -45,6 +49,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  let reservedCredits = 0;
+  let createdDocumentCount = 0;
   try {
     const body = await req.json();
     const templateId = body.templateId ? String(body.templateId) : null;
@@ -55,8 +61,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const template = await prisma.template.findUnique({
-      where: { id: templateId },
+    const template = await prisma.template.findFirst({
+      where: { id: templateId, organizationId: user.activeOrg.id },
     });
     if (!template) {
       return NextResponse.json({ error: "Template not found." }, { status: 404 });
@@ -77,32 +83,45 @@ export async function POST(req: Request) {
     }
 
     const mode = body.mode === "BULK" ? "BULK" : "SINGLE";
-    const requestsToCreateCount = mode === "BULK" && Array.isArray(body.bulkRecipients)
-      ? Math.max(1, body.bulkRecipients.length)
-      : 1;
+    const bulkRecipients = mode === "BULK" && Array.isArray(body.bulkRecipients)
+      ? (body.bulkRecipients as IncomingSigner[]).filter((recipient) =>
+          String(recipient.name || "").trim() &&
+          (String(recipient.email || "").trim() || String(recipient.phone || "").trim())
+        )
+      : [];
+    const signersInput = mode === "SINGLE" && Array.isArray(body.signers)
+      ? (body.signers as IncomingSigner[])
+      : [];
+    if (mode === "BULK" && bulkRecipients.length === 0) {
+      return NextResponse.json({ error: "Add a valid recipient with a name and email or phone." }, { status: 400 });
+    }
+    if (mode === "SINGLE") {
+      if (signersInput.length === 0) {
+        return NextResponse.json({ error: "At least one recipient is required." }, { status: 400 });
+      }
+      for (const signer of signersInput) {
+        if (!String(signer.name || "").trim() || (!String(signer.email || "").trim() && !String(signer.phone || "").trim())) {
+          return NextResponse.json({ error: `Enter Name and Email or Phone for ${signer.role || "Recipient"}.` }, { status: 400 });
+        }
+      }
+    }
+    const requestsToCreateCount = mode === "BULK" ? bulkRecipients.length : 1;
+    if (!hasEnoughDocumentCredits(org.creditBalance, requestsToCreateCount)) {
+      return NextResponse.json(
+        { error: "You’re out of document credits. Upgrade your plan or purchase a credit top-up to send documents.", code: "NO_CREDITS", creditBalance: org.creditBalance },
+        { status: 403 }
+      );
+    }
 
-    // Check & Enforce Monthly Document Limits (Free Tier = 10 docs/mo)
+    // Reset the legacy usage counter for reporting; credits are the send entitlement.
     const now = new Date();
-    let currentDocsSent = org.docsSentThisMonth ?? 0;
     if (org.billingCycleResetAt && now > org.billingCycleResetAt) {
-      currentDocsSent = 0;
       const nextMonth = new Date(now);
       nextMonth.setMonth(nextMonth.getMonth() + 1);
       await prisma.organization.update({
         where: { id: org.id },
         data: { docsSentThisMonth: 0, billingCycleResetAt: nextMonth },
       });
-    }
-
-    const monthlyCap = org.monthlyDocLimit ?? 10;
-    if (monthlyCap !== -1 && currentDocsSent + requestsToCreateCount > monthlyCap) {
-      return NextResponse.json(
-        {
-          error: `Monthly limit reached (${currentDocsSent}/${monthlyCap} documents used). Upgrade to Business Pro for unlimited documents.`,
-          code: "DOC_LIMIT_EXCEEDED",
-        },
-        { status: 403 }
-      );
     }
 
     // Check & Enforce Storage Quotas
@@ -119,6 +138,38 @@ export async function POST(req: Request) {
       );
     }
 
+    const creditBatchId = generateSecureToken();
+    const reservation = await prisma.$transaction(async (tx) => {
+      const changed = await tx.organization.updateMany({
+        where: { id: org.id, creditBalance: { gte: requestsToCreateCount } },
+        data: {
+          creditBalance: { decrement: requestsToCreateCount },
+          docsSentThisMonth: { increment: requestsToCreateCount },
+        },
+      });
+      if (changed.count !== 1) return null;
+      const after = await tx.organization.findUniqueOrThrow({ where: { id: org.id }, select: { creditBalance: true } });
+      const ledgerBalances = creditBalancesAfterSend(after.creditBalance, requestsToCreateCount);
+      await tx.creditTransaction.createMany({
+        data: ledgerBalances.map((balanceAfter, index) => ({
+          organizationId: org.id,
+          type: "DOCUMENT_SEND",
+          amount: -1,
+          balanceAfter,
+          referenceId: `${creditBatchId}:${index + 1}`,
+          description: `Credit reserved for document send (${index + 1} of ${requestsToCreateCount})`,
+        })),
+      });
+      return after.creditBalance;
+    });
+    if (reservation === null) {
+      return NextResponse.json(
+        { error: "You’re out of document credits. Upgrade your plan or purchase a credit top-up to send documents.", code: "NO_CREDITS", creditBalance: org.creditBalance },
+        { status: 403 }
+      );
+    }
+    reservedCredits = requestsToCreateCount;
+
     const title = String(body.title || template.name).trim();
     const projectName = String(body.projectName || "").trim();
     const category = String(body.category || template.category || "GENERAL");
@@ -133,10 +184,11 @@ export async function POST(req: Request) {
       where: { id: "default" },
     });
 
-    const requirePhotoLocation =
-      body.requirePhotoLocation !== undefined
-        ? Boolean(body.requirePhotoLocation)
-        : template.requirePhotoLocation;
+    const requireSelfie = body.requireSelfie !== undefined ? Boolean(body.requireSelfie) : true;
+    const requireGps = body.requireGps !== undefined
+      ? Boolean(body.requireGps)
+      : Boolean(body.requirePhotoLocation ?? template.requirePhotoLocation);
+    const requirePhotoLocation = requireSelfie || requireGps;
 
     const isConfidential = Boolean(body.isConfidential);
     const accessPasscode = body.accessPasscode ? String(body.accessPasscode).trim() : null;
@@ -163,16 +215,6 @@ export async function POST(req: Request) {
     const createdRequests = [];
 
     if (mode === "BULK") {
-      const bulkRecipients = Array.isArray(body.bulkRecipients)
-        ? (body.bulkRecipients as IncomingSigner[])
-        : [];
-      if (bulkRecipients.length === 0) {
-        return NextResponse.json(
-          { error: "Add at least one recipient for Bulk Send." },
-          { status: 400 }
-        );
-      }
-
       const defaultRole =
         fields[0]?.role ||
         (JSON.parse(template.rolesJson || "[]")[0]?.name as string) ||
@@ -195,9 +237,11 @@ export async function POST(req: Request) {
             projectName,
             category,
             message,
-            status: "PENDING",
+            status: "SENT",
             signingOrder: "SEQUENTIAL",
             requirePhotoLocation,
+            requireSelfie,
+            requireGps,
             isConfidential,
             accessPasscode,
             requiredAttachmentsJson,
@@ -234,6 +278,8 @@ export async function POST(req: Request) {
           include: { signers: true },
         });
 
+        createdDocumentCount += 1;
+
         const signer = created.signers[0];
         const signUrl = `${baseUrl}/s/${signer.token}`;
         const dispatch = await dispatchInvite({
@@ -250,6 +296,11 @@ export async function POST(req: Request) {
           organization: org,
         });
 
+        if (dispatch.email.sent || dispatch.whatsapp.autoSent || dispatch.sms.autoSent) {
+          await prisma.signatureRequest.update({ where: { id: created.id }, data: { status: "DELIVERED" } });
+          created.status = "DELIVERED";
+        }
+
         createdRequests.push({
           request: created,
           signUrl,
@@ -257,19 +308,11 @@ export async function POST(req: Request) {
         });
       }
 
-      if (createdRequests.length === 0) {
-        return NextResponse.json(
-          { error: "Each recipient needs a Name and either Email or Phone." },
-          { status: 400 }
-        );
-      }
-
       // Update Organization quota tracking
       const totalBytes = createdRequests.reduce((acc, curr) => acc + (curr.request.fileSizeBytes || 0), 0);
       await prisma.organization.update({
         where: { id: org.id },
         data: {
-          docsSentThisMonth: { increment: createdRequests.length },
           storageUsedBytes: { increment: totalBytes },
         },
       });
@@ -286,25 +329,6 @@ export async function POST(req: Request) {
     }
 
     // SINGLE / MULTI-PARTY MODE
-    const signersInput = Array.isArray(body.signers)
-      ? (body.signers as IncomingSigner[])
-      : [];
-    if (signersInput.length === 0) {
-      return NextResponse.json(
-        { error: "At least one recipient is required." },
-        { status: 400 }
-      );
-    }
-
-    for (const s of signersInput) {
-      if (!String(s.name || "").trim() || (!String(s.email || "").trim() && !String(s.phone || "").trim())) {
-        return NextResponse.json(
-          { error: `Enter Name and Email or Phone for ${s.role || "Recipient"}.` },
-          { status: 400 }
-        );
-      }
-    }
-
     const copiedPdf = await savePdfBuffer("uploads", title, originalBuffer);
 
     const created = await prisma.signatureRequest.create({
@@ -314,9 +338,11 @@ export async function POST(req: Request) {
         projectName,
         category,
         message,
-        status: "PENDING",
+        status: "SENT",
         signingOrder,
         requirePhotoLocation,
+        requireSelfie,
+        requireGps,
         isConfidential,
         accessPasscode,
         requiredAttachmentsJson,
@@ -352,6 +378,8 @@ export async function POST(req: Request) {
       include: { signers: { orderBy: { orderIndex: "asc" } } },
     });
 
+    createdDocumentCount = 1;
+
     const dispatchResults = [];
     for (const signer of created.signers) {
       if (signer.status !== "PENDING") continue;
@@ -369,6 +397,11 @@ export async function POST(req: Request) {
         signUrl,
         organization: org,
       });
+
+      if (dispatch.email.sent || dispatch.whatsapp.autoSent || dispatch.sms.autoSent) {
+        await prisma.signatureRequest.update({ where: { id: created.id }, data: { status: "DELIVERED" } });
+        created.status = "DELIVERED";
+      }
 
       if (dispatch.email.sent || dispatch.whatsapp.autoSent || dispatch.sms.autoSent) {
         await prisma.auditEvent.create({
@@ -400,7 +433,6 @@ export async function POST(req: Request) {
     await prisma.organization.update({
       where: { id: org.id },
       data: {
-        docsSentThisMonth: { increment: 1 },
         storageUsedBytes: { increment: created.fileSizeBytes || 0 },
       },
     });
@@ -411,6 +443,28 @@ export async function POST(req: Request) {
     );
   } catch (err) {
     console.error("Create request error:", err);
+    const refundAmount = reservedCredits - createdDocumentCount;
+    if (refundAmount > 0) {
+      try {
+        await prisma.$transaction(async (tx) => {
+          await tx.organization.update({ where: { id: user.activeOrg!.id }, data: { creditBalance: { increment: refundAmount } } });
+          const after = await tx.organization.findUniqueOrThrow({ where: { id: user.activeOrg!.id }, select: { creditBalance: true } });
+          const ledgerBalances = creditBalancesAfterRefund(after.creditBalance, refundAmount);
+          await tx.creditTransaction.createMany({
+            data: ledgerBalances.map((balanceAfter, index) => ({
+              organizationId: user.activeOrg!.id,
+              type: "CREDIT_REFUND",
+              amount: 1,
+              balanceAfter,
+              referenceId: `${generateSecureToken()}:${index + 1}`,
+              description: "Credit returned because document request creation failed",
+            })),
+          });
+        });
+      } catch (refundError) {
+        console.error("Credit reservation refund failed:", refundError);
+      }
+    }
     return NextResponse.json(
       { error: "Failed to create signature request." },
       { status: 500 }

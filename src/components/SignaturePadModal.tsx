@@ -224,7 +224,7 @@ export default function SignaturePadModal({
                 <button
                   type="button"
                   onClick={clearCanvas}
-                  className="flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-orange-700 cursor-pointer"
+                  className="flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-brand-700 cursor-pointer"
                 >
                   <Eraser className="w-3.5 h-3.5" />
                   Clear
@@ -242,7 +242,7 @@ export default function SignaturePadModal({
                 placeholder={
                   isStamp ? "e.g. STANDARD ROOFS APPROVED" : "Type your full name"
                 }
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-600"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
               />
               <div className="h-32 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-center p-4">
                 {typedText ? (
@@ -264,7 +264,7 @@ export default function SignaturePadModal({
 
           {tab === "upload" && (
             <div className="space-y-3">
-              <label className="block border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-orange-600 bg-slate-50">
+              <label className="block border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:border-brand-600 bg-slate-50">
                 <input
                   type="file"
                   accept="image/png,image/jpeg"
@@ -303,7 +303,7 @@ export default function SignaturePadModal({
             <button
               type="button"
               onClick={handleApply}
-              className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-orange-700 hover:bg-orange-800 text-white text-sm font-semibold cursor-pointer"
+              className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold cursor-pointer"
             >
               <Check className="w-4 h-4" />
               Apply

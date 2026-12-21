@@ -12,7 +12,7 @@ export default async function SettingsPage() {
     redirect("/login");
   }
 
-  const [settings, memberships] = await Promise.all([
+  const [globalSettings, memberships, account, organization] = await Promise.all([
     prisma.companySettings.findUnique({ where: { id: "default" } }),
     prisma.membership.findMany({
       where: { organizationId: user.activeOrg.id },
@@ -21,7 +21,10 @@ export default async function SettingsPage() {
       },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { googleSubject: true } }),
+    prisma.organization.findUnique({ where: { id: user.activeOrg.id } }),
   ]);
+  const settings = user.role === "SUPER_ADMIN" ? globalSettings : null;
 
   const currentMembership = memberships.find((m) => m.userId === user.id);
   const activeRole = currentMembership?.role || user.role;
@@ -36,27 +39,35 @@ export default async function SettingsPage() {
 
   return (
     <AppShell user={user}>
-      <SettingsClient
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="text-lg font-semibold text-slate-900">Google sign in</h2>
+        <p className="mt-1 text-sm text-slate-600">{account?.googleSubject ? "Google is linked to this account." : "Link a Google account with the same email to enable Google sign in."}</p>
+        {!account?.googleSubject && <a className="mt-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white" href="/api/auth/google/start?link=1">Link Google account</a>}
+      </section>
+      {["OWNER", "ADMIN"].includes(activeRole) && <SettingsClient
         initialSettings={{
-          companyName: user.activeOrg.name || settings?.companyName || "Standard Roofs",
-          tagline: user.activeOrg.tagline || settings?.tagline || "Document Signing & Approvals",
-          website: user.activeOrg.website || settings?.website || "https://www.standardroofs.in",
-          email: user.activeOrg.email || settings?.email || "info@standardroofs.in",
-          phone: user.activeOrg.phone || settings?.phone || "+91-86084-75787",
-          address: user.activeOrg.address || settings?.address || "Erode, Tamil Nadu, India",
-          publicBaseUrl: user.activeOrg.publicBaseUrl || settings?.publicBaseUrl || "",
-          smtpHost: user.activeOrg.smtpHost || settings?.smtpHost || "",
-          smtpPort: user.activeOrg.smtpPort || settings?.smtpPort || 587,
-          smtpUser: user.activeOrg.smtpUser || settings?.smtpUser || "",
-          smtpPass: (user.activeOrg.smtpPass || settings?.smtpPass) ? "••••••••" : "",
-          smtpFrom: user.activeOrg.smtpFrom || settings?.smtpFrom || "Standard Roofs <info@standardroofs.in>",
-          whatsappWebhookUrl: user.activeOrg.whatsappWebhookUrl || settings?.whatsappWebhookUrl || "",
-          smsWebhookUrl: user.activeOrg.smsWebhookUrl || settings?.smsWebhookUrl || "",
-          fast2smsApiKey: user.activeOrg.fast2smsApiKey || settings?.fast2smsApiKey || "",
+          companyName: organization?.name || settings?.companyName || "Standard eSignature",
+          tagline: organization?.tagline || settings?.tagline || "Document Signing & Approvals",
+          website: organization?.website || settings?.website || "",
+          email: organization?.email || settings?.email || "",
+          phone: organization?.phone || settings?.phone || "",
+          address: organization?.address || settings?.address || "",
+          publicBaseUrl: organization?.publicBaseUrl || settings?.publicBaseUrl || "",
+          smtpHost: organization?.smtpHost || settings?.smtpHost || "",
+          smtpPort: organization?.smtpPort || settings?.smtpPort || 587,
+          smtpUser: organization?.smtpUser || settings?.smtpUser || "",
+          smtpPass: (organization?.smtpPass || settings?.smtpPass) ? "••••••••" : "",
+          smtpFrom: organization?.smtpFrom || settings?.smtpFrom || "",
+          whatsappWebhookUrl: organization?.whatsappWebhookUrl || settings?.whatsappWebhookUrl || "",
+          whatsappPhoneNumberId: organization?.whatsappPhoneNumberId || "",
+          whatsappBusinessAccountId: organization?.whatsappBusinessAccountId || "",
+          whatsappApiToken: organization?.whatsappApiToken ? "••••••••" : "",
+          smsWebhookUrl: organization?.smsWebhookUrl || settings?.smsWebhookUrl || "",
+          fast2smsApiKey: (organization?.fast2smsApiKey || settings?.fast2smsApiKey) ? "••••••••" : "",
         }}
         initialUsers={users}
         currentUserRole={activeRole}
-      />
+      />}
     </AppShell>
   );
 }

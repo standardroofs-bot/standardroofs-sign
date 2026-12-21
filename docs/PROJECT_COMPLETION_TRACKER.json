@@ -1,0 +1,428 @@
+{
+  "asOf": "2026-12-16",
+  "method": "Weighted estimates by module scope. Implementation and verification percentages are separate; each reflects current local source and test evidence, with production acceptance excluded unless explicitly performed.",
+  "scope": "Observed repository baseline from source files and checks recorded in this workspace. No production or end-to-end customer workflow is treated as verified.",
+  "creativeRedesign": {
+    "status": "Fresh desktop/mobile runtime evidence captured; owner creative approval and broader accessibility review pending",
+    "scopeNote": "This is a separate creative-quality measure. The existing 100% website route implementation figure means the planned public route set exists; it does not mean the new visual direction is complete or approved.",
+    "implementationPercent": 64,
+    "verificationPercent": 58,
+    "designApproval": "Pending owner review",
+    "milestones": [
+      {
+        "id": "CR-01",
+        "name": "Brand, palette and type foundation",
+        "status": "Implemented; visual review pending",
+        "evidence": [
+          "src/app/(marketing)/premium-v2.css",
+          "src/app/(marketing)/layout.tsx",
+          "src/app/(marketing)/marketing-shell.tsx"
+        ]
+      },
+      {
+        "id": "CR-02",
+        "name": "Cinematic interactive homepage hero",
+        "status": "Procedural agreement, pen, phone and certificate scene; WebGL and static fallback verified in local Chrome; owner review pending",
+        "evidence": [
+          "src/app/(marketing)/hero-scene.tsx",
+          "src/app/(marketing)/hero-experience.tsx",
+          "artifacts/visual-qa/release-candidate-2026-12-16/home-hero--desktop.png",
+          "artifacts/visual-qa/release-candidate-2026-12-16/home-hero--mobile.png"
+        ]
+      },
+      {
+        "id": "CR-03",
+        "name": "Agreement lifecycle story",
+        "status": "Six-stage journey with GSAP/ScrollTrigger movement; text remains visible before animation; local desktop/mobile smoke passed",
+        "evidence": [
+          "src/app/(marketing)/agreement-journey.tsx",
+          "src/app/(marketing)/premium-v2.css",
+          "artifacts/visual-qa/release-candidate-2026-12-16/home-journey--desktop.png"
+        ]
+      },
+      {
+        "id": "CR-04",
+        "name": "Product, solutions and resource page visual refresh",
+        "status": "Product and solution routes exist; distinct visual refresh and owner review pending",
+        "evidence": [
+          "src/app/(marketing)/marketing-shell.tsx"
+        ]
+      },
+      {
+        "id": "CR-05",
+        "name": "Cross-device, reduced-motion and accessibility review",
+        "status": "Desktop/mobile, WebGL fallback and keyboard smoke verified; broader accessibility review pending",
+        "evidence": [
+          "artifacts/visual-qa/release-candidate-2026-12-16/preview-report.json",
+          "scripts/capture-preview.mjs"
+        ]
+      },
+      {
+        "id": "CR-06",
+        "name": "Owner creative approval",
+        "status": "Pending",
+        "evidence": []
+      }
+    ]
+  },
+  "requirements": [
+    {
+      "id": "WEB-001",
+      "module": "Public website",
+      "weight": 12,
+      "implementation": 100,
+      "verification": 90,
+      "status": "Implemented; app-integrated route verified by runner HTTP; desktop browser review blocked",
+      "evidence": [
+        "src/app/(marketing)/page.tsx",
+        "src/app/(marketing)/marketing-shell.tsx",
+        "src/app/(marketing)/products/[slug]/page.tsx",
+        "src/app/(marketing)/hero-scene.tsx",
+        "Local HTTP: /, /login, /signup, /forgot-password, /products/electronic-signatures, /pricing return 200",
+        "Marketing navigation exposes Log in, Register, Open workspace (/dashboard), and Get started (/signup)",
+        "Local HTTP: /dashboard redirects 307 to authentication; /api/health returns 200",
+        "Local browser: Open workspace and Get started link to /login and /signup",
+        "Local browser: WebGL canvas present; no homepage console errors"
+      ],
+      "remaining": "Run browser screenshots, responsive/reduced-motion/accessibility review and full product-route link sweep.",
+      "blocker": "Final build browser capture passed on desktop/mobile for homepage, login, signup and recovery; all 8 route/view checks returned 200, no mobile overflow, navigation/auth smoke checks passed. Broad marketing route/accessibility audit and owner design acceptance remain pending."
+    },
+    {
+      "id": "AUTH-001",
+      "module": "Authentication",
+      "weight": 8,
+      "implementation": 75,
+      "verification": 78,
+      "status": "Local password and recovery workflow verified; real Google identity pending",
+      "evidence": [
+        "src/app/api/auth/google/start/route.ts",
+        "src/app/api/auth/google/callback/route.ts",
+        "src/app/api/auth/recovery/request/route.ts",
+        "src/app/api/auth/recovery/verify/route.ts",
+        "src/app/api/auth/recovery/reset/route.ts",
+        "src/lib/auth-security.ts",
+        "src/lib/session-token.ts",
+        "deploy/migrations/postgresql/20261215_auth_security.sql",
+        "Local OAuth redirect validated against localhost:3032 callback; bad state rejected",
+        "Local registration exposes Google workspace entry point",
+        "Google client ID/secret presence verified locally without reading values to output",
+        "Google authorization redirect reaches Google sign-in and callback URI matches localhost:3032",
+        "Invalid OAuth state rejected",
+        "Registration page offers Google create/open workspace action",
+        "Local SQLite additive auth migration applied; 10-credit personal workspace provisioning implemented",
+        "scripts/test-auth-workflow.mjs: isolated signup, login, dashboard, local SMTP, rate limiting, reset replay and session revocation passed",
+        "tests/security/google-link-policy.test.mjs: explicit signed-in account linking policy passed",
+        "scripts/verify-local-auth-config.mjs: local configured Google redirect, callback, state cookie, invalid state and dashboard protection passed"
+      ],
+      "remaining": "Verify real Google new registration and existing-account linking with an owner test account; verify external SMTP delivery.",
+      "blocker": "Owner Google browser round trip and external SMTP configuration required."
+    },
+    {
+      "id": "SIGN-001",
+      "module": "Core signing engine",
+      "weight": 12,
+      "implementation": 50,
+      "verification": 60,
+      "status": "Synthetic request, signing and completed PDF verified locally",
+      "evidence": [
+        "src/app/api/sign/[token]/route.ts",
+        "src/lib/signing-state.ts",
+        "src/lib/pdf.ts",
+        "src/app/(marketing)/signing-demo.tsx",
+        "scripts/test-auth-workflow.mjs: synthetic request, signature, completed PDF and cross-workspace denial passed"
+      ],
+      "remaining": "Test PDF failure recovery, multi-signer and production signing links.",
+      "blocker": "Production acceptance and failure-path coverage pending."
+    },
+    {
+      "id": "EDIT-001",
+      "module": "Document editor",
+      "weight": 6,
+      "implementation": 50,
+      "verification": 0,
+      "status": "In progress",
+      "evidence": [
+        "src/components/PdfEditorClient.tsx",
+        "src/components/PdfCanvasViewer.tsx",
+        "src/lib/types.ts"
+      ],
+      "remaining": "Page-size placement and editor workflow acceptance tests.",
+      "blocker": "No fixture-backed browser run."
+    },
+    {
+      "id": "DOC-001",
+      "module": "Document management",
+      "weight": 5,
+      "implementation": 50,
+      "verification": 0,
+      "status": "In progress",
+      "evidence": [
+        "src/app/dashboard/page.tsx",
+        "src/components/DashboardClient.tsx",
+        "src/app/drive/page.tsx"
+      ],
+      "remaining": "Search, retention, archive/trash and authorization acceptance tests.",
+      "blocker": "Isolated database test blocked."
+    },
+    {
+      "id": "TPL-001",
+      "module": "Templates",
+      "weight": 4,
+      "implementation": 50,
+      "verification": 25,
+      "status": "Synthetic template creation and tenant isolation verified",
+      "evidence": [
+        "src/app/templates/page.tsx",
+        "src/components/TemplateBuilderClient.tsx",
+        "src/app/api/templates/route.ts",
+        "src/app/api/requests/route.ts: template lookup scoped to active organization",
+        "scripts/test-auth-workflow.mjs: cross-workspace template request rejected"
+      ],
+      "remaining": "Verify template versioning, editing and CSV workflows.",
+      "blocker": "Broader template workflow coverage pending."
+    },
+    {
+      "id": "BULK-001",
+      "module": "Bulk send and web forms",
+      "weight": 4,
+      "implementation": 50,
+      "verification": 0,
+      "status": "Partially verified",
+      "evidence": [
+        "src/app/api/requests/route.ts",
+        "src/components/NewRequestClient.tsx",
+        "src/app/(marketing)/products/[slug]/page.tsx"
+      ],
+      "remaining": "CSV error handling, abuse controls and public forms.",
+      "blocker": "Public web forms are roadmap; bulk provider workflow untested."
+    },
+    {
+      "id": "BILL-001",
+      "module": "Billing and subscriptions",
+      "weight": 6,
+      "implementation": 50,
+      "verification": 0,
+      "status": "In progress",
+      "evidence": [
+        "src/app/api/billing/create-subscription/route.ts",
+        "src/app/api/webhooks/razorpay/route.ts",
+        "src/lib/credit-ledger.ts"
+      ],
+      "remaining": "Sandbox, duplicate webhook, entitlement and catalog reconciliation.",
+      "blocker": "No provider sandbox run; legacy plan catalog differs."
+    },
+    {
+      "id": "ORG-001",
+      "module": "Organization management",
+      "weight": 4,
+      "implementation": 50,
+      "verification": 0,
+      "status": "In progress",
+      "evidence": [
+        "prisma/schema.prisma",
+        "src/app/api/organizations/route.ts",
+        "src/app/settings/page.tsx"
+      ],
+      "remaining": "Role matrix, invitation and tenant regression tests.",
+      "blocker": "Database test unavailable."
+    },
+    {
+      "id": "SEC-001",
+      "module": "Security",
+      "weight": 8,
+      "implementation": 75,
+      "verification": 72,
+      "status": "Local session and settings protections verified; production remediation pending",
+      "evidence": [
+        "src/lib/session-token.ts",
+        "src/lib/auth-security.ts",
+        "src/lib/storage-path.ts",
+        "src/lib/organization-access.ts",
+        "tests/security/session-token.test.mjs",
+        "SessionVersion claim and production APP_SECRET fail-closed tests pass",
+        "Google OAuth callback rejects invalid state",
+        "src/lib/google-link-policy.ts",
+        "src/lib/auth.ts: session organization data restricted to public fields",
+        "scripts/test-auth-workflow.mjs: secret masking and old-session rejection verified",
+        "scripts/test-auth-workflow.mjs: cross-workspace template and request access denied"
+      ],
+      "remaining": "Review production security and rotate the exposed administrator credential with targeted session revocation after authorization.",
+      "blocker": "Live credential incident remains unresolved; production session mechanism unknown."
+    },
+    {
+      "id": "INT-001",
+      "module": "Integrations",
+      "weight": 4,
+      "implementation": 50,
+      "verification": 0,
+      "status": "Partially verified",
+      "evidence": [
+        "src/app/(marketing)/integrations/marketplace.tsx",
+        "src/lib/dispatch.ts",
+        "src/app/settings/page.tsx"
+      ],
+      "remaining": "Verify configured SMTP/WhatsApp provider; planned connectors remain unimplemented.",
+      "blocker": "External credentials/sandbox unavailable."
+    },
+    {
+      "id": "API-001",
+      "module": "Developer API",
+      "weight": 3,
+      "implementation": 0,
+      "verification": 0,
+      "status": "Deferred",
+      "evidence": [
+        "src/app/(marketing)/developers/page.tsx",
+        "src/app/(marketing)/api-docs/page.tsx"
+      ],
+      "remaining": "Versioned API, credentials, webhooks, SDK and sandbox.",
+      "blocker": "Not implemented; marketing pages identify roadmap state."
+    },
+    {
+      "id": "ENT-001",
+      "module": "Enterprise capabilities",
+      "weight": 3,
+      "implementation": 25,
+      "verification": 0,
+      "status": "In progress",
+      "evidence": [
+        "src/app/(marketing)/enterprise/page.tsx",
+        "prisma/schema.prisma"
+      ],
+      "remaining": "SSO, SCIM, governance, retention, support and deployment controls.",
+      "blocker": "Advanced controls are roadmap."
+    },
+    {
+      "id": "CLM-001",
+      "module": "CLM and AI",
+      "weight": 3,
+      "implementation": 0,
+      "verification": 0,
+      "status": "Deferred",
+      "evidence": [
+        "docs/MASTER_ROADMAP.md"
+      ],
+      "remaining": "Repository lifecycle and AI features.",
+      "blocker": "Not implemented."
+    },
+    {
+      "id": "TEST-001",
+      "module": "Testing",
+      "weight": 6,
+      "implementation": 75,
+      "verification": 82,
+      "status": "Partially verified",
+      "evidence": [
+        "tests/unit/auth-security.test.mjs: 2 checks plus 5 existing unit checks passed",
+        "tests/security/session-token.test.mjs: 2 checks passed, including sessionVersion",
+        "npx tsc --noEmit passes",
+        "npx next build --no-lint passes after OAuth registration implementation",
+        "Same-process local HTTP: login/signup/recovery/home/product/pricing and /api/health return 200; protected dashboard redirects 307",
+        "Local browser: OAuth callback target and invalid-state rejection verified",
+        "npm run test:integration fails at Prisma schema-engine setup"
+      ],
+      "remaining": "Run OAuth sign-in and account creation with an owner-authenticated Google browser, exercise OTP delivery/reset, and resolve the Prisma integration harness (schema engine setup error).",
+      "blocker": "Build (92 pages), TypeScript, Prisma validation, unit/security, isolated SQLite integration and final desktop/mobile browser smoke pass. Real OAuth identity, SMTP and production restore/staging tests remain pending."
+    },
+    {
+      "id": "OPS-001",
+      "module": "Deployment infrastructure",
+      "weight": 4,
+      "implementation": 60,
+      "verification": 32,
+      "status": "Owner confirmed infrastructure; backup and staging execution pending",
+      "evidence": [
+        "deploy/hostinger-targeted-discovery.ps1: password-only SSH with host-key checking; no PM2 daemon start",
+        "docs/HOSTINGER_RELEASE_PROCEDURE.md",
+        "docs/AUTH_RELEASE_SECURITY.md",
+        "artifacts/release-candidates/standard-esign-20261216T062123192Z/source-manifest.json: 146 source hashes verified; no environment files or database/storage included",
+        "deploy/hostinger-postgres-discovery.ps1 and .cjs: read-only schema and client checks",
+        "deploy/hostinger-release-ops.cjs: guarded backup, isolated restore, staging, cutover and rollback",
+        "docs/HOSTINGER_EXECUTION_2026-12-16.md: owner commands",
+        "artifacts/release-packages/standard-esign-20261216T065030247Z.tar.gz: SHA256 5a13709456207b437d80d3a068949b7c6c9762091eb6a9b59d4c88f7ecea9356"
+      ],
+      "remaining": "Run focused discovery, authorize dedicated database backup and isolated restore, review staging and approve cutover separately.",
+      "blocker": "Production schema, backup and restore unverified. Owner execution and approval required."
+    },
+    {
+      "id": "COMM-001",
+      "module": "Commercial readiness",
+      "weight": 4,
+      "implementation": 25,
+      "verification": 0,
+      "status": "Blocked",
+      "evidence": [
+        "docs/COMMERCIAL_READINESS.md",
+        "src/lib/plans.ts",
+        "src/app/(marketing)/pricing/page.tsx"
+      ],
+      "remaining": "Align entitlements, legal review, sandbox billing, backups and P0 release gates.",
+      "blocker": "Not production-ready."
+    },
+    {
+      "id": "VIS-001",
+      "module": "Visual QA and motion",
+      "weight": 4,
+      "implementation": 100,
+      "verification": 78,
+      "status": "Fresh desktop/mobile Chrome checks passed; owner design approval pending",
+      "evidence": [
+        "src/app/(marketing)/hero-scene.tsx",
+        "src/app/(marketing)/hero-experience.tsx",
+        "src/app/(marketing)/signing-demo.tsx",
+        "src/app/globals.css",
+        "Local browser: homepage WebGL canvas present with no page errors; product page loads",
+        "artifacts/visual-qa/release-candidate-2026-12-16/preview-report.json"
+      ],
+      "remaining": "Owner visual approval and broader accessibility/device review.",
+      "blocker": "Windows desktop preview remains unverified; runner could not bind ::1:3032."
+    }
+  ],
+  "summary": {
+    "weightedImplementationPercent": 59.1,
+    "weightedVerificationPercent": 40.3,
+    "websiteImplementationPercent": 100,
+    "websiteVerificationPercent": 90,
+    "websiteCreativeRedesignImplementationPercent": 64,
+    "websiteCreativeRedesignVerificationPercent": 58,
+    "localUrl": "http://localhost:3032 is the intended Windows preview; runner bind failed EADDRINUSE on ::1. Browser QA passed on temporary 127.0.0.1:3037, now stopped.",
+    "marketingToApplicationIntegration": "Source is integrated in the same Next.js application: public marketing root, /login and /signup, and protected existing application routes. Browser smoke verified /dashboard redirects to /login and Google auth start redirects to accounts.google.com with state cookie. No production release; actual account sign-in remains pending.",
+    "productionRootRouteObserved": "Read-only browser opened / and landed at /login; repository baseline root page redirects signed-out users to /login.",
+    "hostingerDiscoveryStatus": "Owner confirmed PM2 on 3030, PostgreSQL, local storage and Nginx. Focused read-only PostgreSQL check is ready; database compatibility and backups remain unverified.",
+    "repositoryDeploymentTemplates": "Docker Compose defines a standard-esign service at port 3030 with ./storage:/app/storage; Nginx template proxies to 127.0.0.1:3030 but uses a placeholder domain; PM2 config is an alternative. These describe repository templates, not verified live infrastructure.",
+    "productionCredentialIncident": "Reported live public credential panel remains unresolved. Values omitted; owner must authorize targeted rotation and session revocation.",
+    "currentLocalProcessStatus": "No persistent Windows preview verified. Run scripts/serve-built-preview.ps1 -Port 3032 on the desktop. Runner-only browser tests do not establish desktop accessibility.",
+    "localHttpRouteResults": {
+      "/": 200,
+      "/login": 200,
+      "/signup": 200,
+      "/forgot-password": 200,
+      "/dashboard": "redirects to /login (final 200)",
+      "/admin": "redirects through protected dashboard to /login",
+      "/api/auth/google/start": "307 to accounts.google.com; OAuth state cookie issued"
+    },
+    "localDataIsolation": "Checked configuration metadata only: .env.local sets localhost:3032 and has no DB URL override; .env uses a local file: SQLite URL. Production template uses PostgreSQL and port 3030.",
+    "googleLiveIdentityVerification": "Provider redirect/state verified. Existing-account linking requires an authenticated matching account and explicit Settings link; real Google callbacks remain unverified.",
+    "otpEmailVerification": "Local SMTP sink and synthetic reset/revocation, replay rejection and request limit passed. External SMTP delivery remains unverified.",
+    "latestBuildStatus": "Fresh isolated build passed, 92/92 static pages. ESLint unavailable in installed dependencies.",
+    "latestTypeScriptStatus": "Passed npx tsc --noEmit and Next build type check.",
+    "latestPrismaValidationStatus": "Passed: npx prisma validate.",
+    "unitTests": "7 passed, 0 failed (2026-12-16).",
+    "securityTests": "5 passed, 0 failed",
+    "integrationTests": "Passed isolated SQLite integration: tenant-scoped records, nine statuses, verification flags, guarded credit debit, and ledger reconciliation. Production DB was not used.",
+    "gitDiffCheck": "Passed after the current auth, preview, discovery and UX changes; Git only emitted LF/CRLF normalization warnings.",
+    "productionDeployment": "No production changes made. Guarded owner-run tooling prepared. Backup, restore, migration and live acceptance remain unverified.",
+    "latestSprint": "Scoped template access to the active organization. Synthetic auth, OTP, session revocation, tenant isolation and signed PDF tests passed. Prepared isolated Hostinger release operations and separate visual lab.",
+    "loginRegistrationUi": "Premium shared AuthFrame on login/signup; browser smoke verified password visibility, signup business fields, auth navigation, recovery page, and Google auth links. Actual login/registration with real accounts remains unverified.",
+    "seo": "Sitemap/robots routes and canonical/JSON-LD remain implemented; robots now disallows protected application and auth routes.",
+    "authOtpVerification": "Serializable issuance enforces three requests per email per hour; new codes invalidate old ones. Local SMTP sink, reset single use and session revocation passed. External email remains unverified.",
+    "estimateNote": "Signing verification increased from 50 to 60 for the local synthetic PDF workflow. Template verification increased from 0 to 25 for creation and tenant isolation. Other scores remain unchanged.",
+    "latestTestStatus": "npm test passed 7 unit tests, isolated SQLite integration and 5 security tests. npm run test:auth passed synthetic authentication, recovery, tenant isolation and signed PDF retrieval."
+  },
+  "creativeLab": {
+    "status": "Separate production-built visual prototype; Chrome desktop and mobile checks passed with no unresolved assets or page errors. Owner approval pending.",
+    "source": "artifacts/creative-lab/standard-esign-visual-v3",
+    "evidence": "artifacts/visual-qa/visual-v3b-production-20261216/preview-report.json",
+    "remaining": "Owner design approval and broader accessibility review."
+  }
+}
