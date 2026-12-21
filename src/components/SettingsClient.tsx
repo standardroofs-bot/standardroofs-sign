@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Save, UserPlus, CheckCircle2, Shield, UserX, AlertCircle, Building, Mail, Phone, Globe, MapPin } from "lucide-react";
+import BillingPanel from "@/components/BillingPanel";
 
 interface SettingsClientProps {
   initialSettings: {
@@ -453,6 +454,8 @@ export default function SettingsClient({
           </form>
         )}
       </div>
+
+      <BillingPanel canManageBilling={canManageTeam} />
     </div>
   );
 }
