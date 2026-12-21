@@ -15,6 +15,17 @@ export function canSignerSubmit(status: string, requestStatus: string): boolean 
     ACTIVE_SIGNING_STATUSES.includes(requestStatus as RequestStatus);
 }
 
+export function needsSigningPdfRecovery(
+  signedSignerCount: number,
+  finalizedSignerCount: number,
+  requestStatus: string
+): boolean {
+  return requestStatus !== "COMPLETED" &&
+    Number.isSafeInteger(signedSignerCount) && signedSignerCount > 0 &&
+    Number.isSafeInteger(finalizedSignerCount) && finalizedSignerCount >= 0 &&
+    signedSignerCount > finalizedSignerCount;
+}
+
 export function canAccessSignerDocument(signerStatus: string, requestStatus: string, expiresAt: Date | null, now = Date.now()): boolean {
   if (requestStatus === "COMPLETED" && signerStatus === "SIGNED") return true;
   if (expiresAt && expiresAt.getTime() <= now) return false;

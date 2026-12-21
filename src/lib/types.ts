@@ -59,21 +59,21 @@ export const DRIVE_PLANS = {
   },
   PRO_100GB: {
     id: "PRO_100GB",
-    label: "Business Pro — 100 GB Drive",
+    label: "Standard — 100 GB Drive",
     quotaBytes: BigInt(100) * BigInt(1024 * 1024 * 1024),
-    priceLabel: "₹499 / mo",
+    priceLabel: "₹1,500 / mo",
   },
   ENTERPRISE_1TB: {
     id: "ENTERPRISE_1TB",
     label: "Enterprise — 1 TB Drive",
     quotaBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024),
-    priceLabel: "₹1,499 / mo",
+    priceLabel: "Custom pricing",
   },
   VAULT_5TB: {
     id: "VAULT_5TB",
     label: "Private Vault — 5 TB Dedicated",
     quotaBytes: BigInt(5120) * BigInt(1024 * 1024 * 1024),
-    priceLabel: "₹4,999 / mo",
+    priceLabel: "Custom pricing",
   },
 } as const;
 

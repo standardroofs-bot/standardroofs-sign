@@ -45,7 +45,7 @@ export default async function AdminPage() {
 
   let totalStorageBytes = BigInt(0);
   let estimatedMRR = 0;
-  const tierCount = { FREE: 0, PRO: 0, ENTERPRISE: 0, PRIVATE_VAULT: 0 };
+  const tierCount = { FREE: 0, PRO: 0, BUSINESS: 0, BUSINESS_PRO: 0, ENTERPRISE: 0, PRIVATE_VAULT: 0 };
 
   const serializedOrgs = organizations.map((org) => {
     const usedBytes = org.storageUsedBytes ?? BigInt(0);
@@ -53,13 +53,17 @@ export default async function AdminPage() {
 
     const tier = (org.planTier || "FREE").toUpperCase() as PlanTier;
     if (tier === "PRO") {
-      estimatedMRR += PLANS.PRO.priceInr;
+      estimatedMRR += PLANS.PRO.priceInr ?? 0;
       tierCount.PRO++;
+    } else if (tier === "BUSINESS") {
+      tierCount.BUSINESS++;
+    } else if (tier === "BUSINESS_PRO") {
+      tierCount.BUSINESS_PRO++;
     } else if (tier === "ENTERPRISE") {
-      estimatedMRR += PLANS.ENTERPRISE.priceInr;
+      estimatedMRR += PLANS.ENTERPRISE.priceInr ?? 0;
       tierCount.ENTERPRISE++;
     } else if (tier === "PRIVATE_VAULT") {
-      estimatedMRR += PLANS.PRIVATE_VAULT.priceInr;
+      estimatedMRR += PLANS.PRIVATE_VAULT.priceInr ?? 0;
       tierCount.PRIVATE_VAULT++;
     } else {
       tierCount.FREE++;
@@ -82,8 +86,6 @@ export default async function AdminPage() {
       storageUsedBytes: usedBytes.toString(),
       storageLimitBytes: (org.storageLimitBytes ?? BigInt(1073741824)).toString(),
       isEnterpriseDedicated: org.isEnterpriseDedicated ?? false,
-      customDatabaseUrl: org.customDatabaseUrl || "",
-      customStorageBucket: org.customStorageBucket || "",
       adminNotes: org.adminNotes || "",
       totalRequests: org._count.requests,
       totalTemplates: org._count.templates,

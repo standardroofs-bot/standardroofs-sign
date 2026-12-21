@@ -45,7 +45,7 @@ Request explicit owner approval after the backup, restore, staging, authenticati
 .\deploy\invoke-hostinger-release.ps1 -Action Cutover -ApproveProductionCutover -ConfirmStageAccepted -ConfirmBackupCurrent -ConfirmAuthenticationAccepted
 ```
 
-The cutover applies the additive migration, starts a new PM2 process on loopback port 3039 and validates and reloads only the Nginx configuration for Standard eSign. The old process remains on 3030. Check the public homepage, HTTPS, login, registration, dashboard, existing signing links, Google consent, SMTP recovery and health. Verify PM2 boot persistence with the operator.
+The cutover validates the current Standard eSignature loopback upstream, applies the additive migration, starts a new PM2 process on loopback port 3040 and validates and reloads only the Nginx configuration for Standard eSign. The previous process and Nginx config remain available for rollback. Check the public homepage, HTTPS, login, registration, dashboard, existing signing links, Google consent, SMTP recovery and health. Verify PM2 boot persistence with the operator.
 
 If acceptance fails and rollback is approved
 

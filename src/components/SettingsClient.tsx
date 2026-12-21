@@ -53,7 +53,7 @@ export default function SettingsClient({
     email: "",
     role: "MEMBER",
     title: "Project Coordinator",
-    password: "Welcome@2026",
+    password: "",
   });
 
   const canManageTeam =
@@ -112,13 +112,13 @@ export default function SettingsClient({
         },
       ]);
 
-      setInviteSuccess(`Invited ${data.member.name} (${data.member.email}) successfully! Default password: ${newMember.password}`);
+      setInviteSuccess(`Added ${data.member.name} (${data.member.email}). Share the unique initial password securely and ask them to reset it after signing in.`);
       setNewMember({
         name: "",
         email: "",
         role: "MEMBER",
         title: "Project Coordinator",
-        password: "Welcome@2026",
+        password: "",
       });
     } catch {
       setInviteError("Network error inviting member.");
@@ -393,7 +393,7 @@ export default function SettingsClient({
               Invite Staff / Team Member
             </div>
 
-            <div className="grid sm:grid-cols-4 gap-2.5 text-xs">
+            <div className="grid sm:grid-cols-5 gap-2.5 text-xs">
               <input
                 type="text"
                 required
@@ -417,6 +417,16 @@ export default function SettingsClient({
                 onChange={(e) => setNewMember({ ...newMember, title: e.target.value })}
                 className="px-3 py-2 border border-slate-300 rounded-xl"
               />
+              <input
+                type="password"
+                required
+                minLength={16}
+                autoComplete="new-password"
+                placeholder="Unique initial password (16+ chars) *"
+                value={newMember.password}
+                onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
+                className="px-3 py-2 border border-slate-300 rounded-xl"
+              />
               <select
                 value={newMember.role}
                 onChange={(e) => setNewMember({ ...newMember, role: e.target.value })}
@@ -429,7 +439,7 @@ export default function SettingsClient({
 
             <div className="flex justify-between items-center pt-1">
               <p className="text-[11px] text-slate-500">
-                A temporary password (<code>{newMember.password}</code>) will be assigned for their first login.
+                Set a unique 16+ character password and share it securely. Ask the member to reset it after signing in.
               </p>
               <button
                 type="submit"

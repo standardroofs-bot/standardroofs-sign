@@ -172,7 +172,80 @@ async function main() {
     say("Archive listing and checksums passed. Isolated restore is still required.");
     return;
   }
+  if (mode === "stop-stage") {
+    requireFlag("--stop-owned-stage");
+    const listener = command("Stage port ownership lookup", "ss", ["-H", "-ltnp", "sport = :3038"]);
+    const pids = [...listener.matchAll(/pid=(\d+)/g)].map((match) => Number(match[1]));
+    const listing = command("Stage process lookup", "pm2", ["jlist"]);
+    let apps;
+    try { apps = JSON.parse(listing); } catch { throw new Error("Stage process list unavailable"); }
+    const stages = apps.filter((app) => /^standard-esign-stage-\d{8}t\d{9}z$/.test(app.name || "") &&
+      String(app.pm2_env?.pm_cwd || "").startsWith(RELEASES + "/"));
+    const owners = stages.filter((app) => pids.includes(Number(app.pid)));
+    if (owners.length === 1) {
+      const { name, pm2_env: env } = owners[0];
+      const id = name.slice("standard-esign-stage-".length);
+      if (path.resolve(env?.pm_cwd || "") !== path.resolve(RELEASES + "/" + id))
+        throw new Error("Stage process directory did not match its managed name");
+      command("Stop verified isolated stage", "pm2", ["stop", name]);
+      const remaining = command("Stage port release check", "ss", ["-H", "-ltn", "sport = :3038"]);
+      if (remaining.trim()) throw new Error("Port 3038 remains occupied after stopping the isolated stage");
+      say("Stopped only the verified Standard eSignature staging process " + id + ". It can be restarted with PM2 if needed.");
+    } else if (!listener.trim()) say("Port 3038 is already free; no running stage process needed to be stopped.");
+    else throw new Error("Port 3038 is occupied but not uniquely owned by a managed Standard eSignature stage");
+    return;
+  }
   const backup = safeDir(BACKUPS, option("--backup"));
+  if (mode === "repair-stage") {
+    requireFlag("--repair-verified-stage");
+    const state = readJson(backup + "/stage-state.json");
+    if (!/^\d{8}t\d{9}z$/.test(state.id || "") || state.name !== "standard-esign-stage-" + state.id ||
+        state.database !== "standard_esign_stage_" + state.id || !fs.existsSync(backup + "/stage-verified.json") ||
+        readJson(backup + "/stage-verified.json").id !== state.id)
+      throw new Error("Verified staging state is incomplete");
+    const release = safeDir(RELEASES, state.release);
+    if (path.resolve(release) !== path.resolve(RELEASES + "/" + state.id) ||
+        !fs.existsSync(release + "/.next/BUILD_ID") || !fs.existsSync(release + "/source-manifest.json"))
+      throw new Error("Verified staging release is unavailable");
+    const storage = fs.realpathSync(state.storage);
+    if (!storage.startsWith(backup + "/stage-storage-" + state.id)) throw new Error("Verified staging storage is out of scope");
+    const { live, url, schema } = liveConfig();
+    const manifest = readJson(backup + "/backup-manifest.json");
+    if (hash(backup + "/production-config.json") !== manifest.hashes["production-config.json"] ||
+        JSON.stringify(readJson(backup + "/production-config.json")) !== JSON.stringify(live))
+      throw new Error("Production configuration changed since backup");
+    const listener = command("Stage port inspection", "ss", ["-H", "-ltnp", "sport = :3038"]);
+    if (listener.trim()) {
+      const pids = [...listener.matchAll(/pid=(\d+)/g)].map((match) => Number(match[1]));
+      const apps = JSON.parse(command("Stage process inspection", "pm2", ["jlist"]));
+      const owner = apps.filter((app) => /^standard-esign-stage-\d{8}t\d{9}z$/.test(app.name || "") &&
+        pids.includes(Number(app.pid)) && String(app.pm2_env?.pm_cwd || "").startsWith(RELEASES + "/"));
+      if (owner.length !== 1) throw new Error("Port 3038 is not uniquely owned by a managed Standard eSignature stage");
+      command("Stop prior isolated stage", "pm2", ["stop", owner[0].name]);
+      if (command("Stage port release check", "ss", ["-H", "-ltn", "sport = :3038"]).trim())
+        throw new Error("Port 3038 remains occupied");
+    }
+    const apps = JSON.parse(command("Stage process lookup", "pm2", ["jlist"]));
+    const prior = apps.filter((app) => app.name === state.name);
+    if (prior.length > 1 || (prior.length === 1 && path.resolve(prior[0].pm2_env?.pm_cwd || "") !== path.resolve(release)))
+      throw new Error("Existing stage process name is not uniquely scoped to the verified release");
+    if (prior.length === 1) command("Remove stale stage process entry", "pm2", ["delete", state.name]);
+    const stageUrl = new URL(url);
+    stageUrl.pathname = "/" + state.database;
+    const env = { ...baseEnv(), NODE_ENV: "production", DATABASE_URL: stageUrl.toString(), DIRECT_URL: stageUrl.toString(),
+      APP_SECRET: crypto.randomBytes(48).toString("hex"), NEXT_PUBLIC_APP_URL: "https://standardesignature.com",
+      STORAGE_DRIVER: "local", STORAGE_DIR: storage, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "",
+      SMTP_HOST: "", SMTP_USER: "", SMTP_PASS: "", SMTP_FROM: "", R2_ACCOUNT_ID: "", R2_ACCESS_KEY_ID: "",
+      R2_SECRET_ACCESS_KEY: "", RAZORPAY_KEY_ID: "", RAZORPAY_KEY_SECRET: "", WHATSAPP_API_TOKEN: "",
+      WHATSAPP_CLOUD_API_TOKEN: "", MSG91_AUTH_KEY: "", ENABLE_DEMO_BILLING: "false" };
+    command("Restart verified stage process", "pm2", ["start", release + "/node_modules/next/dist/bin/next", "--name", state.name,
+      "--cwd", release, "--output", backup + "/stage-output.log", "--error", backup + "/stage-error.log",
+      "--", "start", "--hostname", "127.0.0.1", "--port", "3038"], { env });
+    const health = ` (async()=>{let ready=false;for(let i=0;i<30;i++){try{const r=await fetch("http://127.0.0.1:3038/api/health");if(r.ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,1000))}if(!ready)throw Error();for(const p of ["/","/login","/signup"]){if(!(await fetch("http://127.0.0.1:3038"+p)).ok)throw Error()}})().catch(()=>{process.exitCode=1})`;
+    command("Verified stage health", "node", ["-e", health], { env, cwd: release });
+    say("Verified stage preview is running at http://127.0.0.1:3038");
+    return;
+  }
   const manifest = readJson(backup + "/backup-manifest.json");
   const requiredBackups = ["database.dump", "storage.tar.gz", "application.tar.gz", "production-config.json", "nginx.conf"];
   if (requiredBackups.some((name) => !manifest.hashes[name])) throw new Error("Incomplete backup manifest");
@@ -350,29 +423,52 @@ async function main() {
       say("Note: GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET not configured in live env; email/password login will be active.");
     if (fs.existsSync(backup + "/cutover-state.json")) throw new Error("Cutover state already exists");
     spawnSync("pm2", ["delete", "standard-esign-release-" + state.id], { env: baseEnv(), stdio: "ignore" });
-    command("Production port check", "sh", ["-c", 'test -z "$(ss -H -ltn sport = :3039)"']);
+    // Keep the currently routed release online and select a fresh loopback port
+    // for this candidate. Later cutovers must not assume 3040 is free.
+    let productionPort = 0;
+    for (let port = 3040; port <= 3050; port++) {
+      const listeners = command("Production port check", "ss", ["-H", "-ltnp", "sport = :" + port]);
+      if (!listeners.trim()) { productionPort = port; break; }
+    }
+    if (!productionPort) throw new Error("No free Standard eSign production port is available in 3040-3050");
     const nginxFile = fs.realpathSync(NGINX);
     if (!["/etc/nginx/sites-available/standardesignature.com", NGINX].includes(nginxFile)) throw new Error("Unexpected Nginx configuration location");
     const original = fs.readFileSync(nginxFile, "utf8");
-    const matches = original.match(/proxy_pass\s+http:\/\/127\.0\.0\.1:3030\s*;/g) || [];
-    if (matches.length !== 1) throw new Error("Nginx upstream is not uniquely identified");
-    const updated = original.replace(/proxy_pass\s+http:\/\/127\.0\.0\.1:3030\s*;/, "proxy_pass http://127.0.0.1:3039;");
+    const routes = [...original.matchAll(/proxy_pass\s+([^;]+);/g)].map((match) => match[1].trim());
+    if (routes.length !== 1) throw new Error("Nginx proxy_pass_count=" + routes.length + "; exactly one route is required");
+    let currentUpstream;
+    try { currentUpstream = new URL(routes[0]); } catch { throw new Error("Nginx upstream is not a direct loopback HTTP URL"); }
+    if (currentUpstream.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(currentUpstream.hostname) ||
+        currentUpstream.username || currentUpstream.password || currentUpstream.search || currentUpstream.hash ||
+        !["", "/"].includes(currentUpstream.pathname))
+      throw new Error("Nginx upstream is not a direct loopback HTTP endpoint");
+    const previousHealth = spawnSync("curl", ["-fsS", "--max-time", "10", currentUpstream.origin + "/api/health"],
+      { env: baseEnv(), encoding: "utf8", timeout: 12000 });
+    let previousHealthBody;
+    try { previousHealthBody = JSON.parse(previousHealth.stdout || "{}"); } catch { previousHealthBody = {}; }
+    if (previousHealth.status !== 0 || previousHealthBody.database !== "connected")
+      throw new Error("Current Nginx loopback upstream did not pass the Standard eSignature database health check");
+    const oldDirective = "proxy_pass " + routes[0] + ";";
+    const updated = original.replace(oldDirective, "proxy_pass http://127.0.0.1:" + productionPort + ";");
+    if (updated === original) throw new Error("Verified Nginx upstream directive was not updated");
     if (!fs.existsSync(backup + "/nginx-before-cutover.conf")) privateWrite(backup + "/nginx-before-cutover.conf", original);
     migrate("Additive production migration", state.release, pgEnv(url, schema));
     runLogged("production-db-push", "npx", ["--no-install", "prisma", "db", "push", "--schema=prisma/schema.prisma", "--skip-generate"], { ...baseEnv(), ...live }, state.release, backup);
     const name = "standard-esign-release-" + state.id;
-    const env = { ...baseEnv(), ...live, NODE_ENV: "production", PORT: "3039",
+    const env = { ...baseEnv(), ...live, NODE_ENV: "production", PORT: String(productionPort),
       NEXT_PUBLIC_APP_URL: "https://standardesignature.com", STORAGE_DIR: APP + "/storage" };
     command("Release process start", "pm2", ["start", state.release + "/node_modules/next/dist/bin/next", "--name", name, "--cwd", state.release,
       "--output", backup + "/release-output.log", "--error", backup + "/release-error.log",
-      "--", "start", "--hostname", "127.0.0.1", "--port", "3039"], { env });
-    const health = spawnSync("curl", ["-fsS", "--retry", "10", "--retry-delay", "1", "--retry-connrefused", "http://127.0.0.1:3039/api/health"], { env: baseEnv(), stdio: "ignore" });
+      "--", "start", "--hostname", "127.0.0.1", "--port", String(productionPort)], { env });
+    const productionBase = "http://127.0.0.1:" + productionPort;
+    const health = spawnSync("curl", ["-fsS", "--retry", "10", "--retry-delay", "1", "--retry-connrefused", productionBase + "/api/health"], { env: baseEnv(), stdio: "ignore" });
     if (health.status !== 0) throw new Error("New process health check failed. Original proxy remains active.");
     for (const route of ["/", "/login", "/signup"]) {
-      const probe = spawnSync("curl", ["-fsS", "--max-time", "15", "http://127.0.0.1:3039" + route], { env: baseEnv(), stdio: "ignore" });
+      const probe = spawnSync("curl", ["-fsS", "--max-time", "15", productionBase + route], { env: baseEnv(), stdio: "ignore" });
       if (probe.status !== 0) throw new Error("New process public route check failed. Original proxy remains active.");
     }
-    writeJson(backup + "/cutover-state.json", { nginxFile, name, updatedHash: crypto.createHash("sha256").update(updated).digest("hex") });
+    writeJson(backup + "/cutover-state.json", { nginxFile, name, port: productionPort,
+      updatedHash: crypto.createHash("sha256").update(updated).digest("hex") });
     replaceConfig(nginxFile, updated);
     try {
       command("Nginx configuration validation", "nginx", ["-t"]);
@@ -396,7 +492,7 @@ async function main() {
       command("Nginx validation", "nginx", ["-t"]);
       command("Nginx reload", "systemctl", ["reload", "nginx"]);
     } catch (error) { replaceConfig(nginxFile, current); throw error; }
-    say("Proxy restored to port 3030. Additive schema and both PM2 processes remain intact.");
+    say("Proxy restored to its pre-cutover upstream. Additive schema and PM2 processes remain intact.");
     return;
   }
   throw new Error("Unknown operation");

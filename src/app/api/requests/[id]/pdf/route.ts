@@ -28,7 +28,7 @@ export async function GET(
 
   const safeName = request.title.replace(/[^a-zA-Z0-9_-]/g, "_");
 
-  // Variant: Download Section 65B Audit Certificate & Annexures only
+  // Variant: Download the signing record and supporting documents only
   if (variant === "certificate" && request.signedPdfPath) {
     try {
       const fullBuffer = await readPdfBuffer(request.signedPdfPath);

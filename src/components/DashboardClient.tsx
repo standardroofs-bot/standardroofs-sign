@@ -210,13 +210,13 @@ export default function DashboardClient({
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-xs font-bold tracking-wide uppercase mb-2.5">
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
-            Legally Binding • Section 65B Compliant
+            Document signing workspace
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             Documents &amp; Signatures
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-            Send, track, and execute court-admissible contracts with biometric selfies, doorstep GPS geocoding, and tamper-evident SHA-256 seals.
+            Prepare, send, sign and track documents. Selfie and location checks can be requested with signer consent.
           </p>
         </div>
 
@@ -370,7 +370,7 @@ export default function DashboardClient({
             </div>
             <div className="text-xs font-semibold text-emerald-800/80 mt-1 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Section 65B Audit Trail
+              Completed documents
             </div>
           </div>
         </div>
@@ -486,7 +486,7 @@ export default function DashboardClient({
             </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto leading-relaxed">
               {requests.length === 0
-                ? "Upload a document template or start your first signature request to begin collecting legally binding signatures."
+                ? "Upload a document template or start your first signature request to begin collecting electronic signatures."
                 : "Try selecting All Categories or clearing your search and status filter."}
             </p>
             {requests.length === 0 && (
@@ -614,7 +614,7 @@ export default function DashboardClient({
                           <a
                             href={`/api/requests/${req.id}/pdf?variant=signed&download=1`}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
-                            title="Download Signed PDF + Section 65B Certificate"
+                            title="Download signed PDF and signing record"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>Signed PDF</span>

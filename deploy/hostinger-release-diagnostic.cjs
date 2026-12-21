@@ -5,8 +5,8 @@ const crypto = require("node:crypto");
 const { spawnSync } = require("node:child_process");
 const backups = "/var/backups/standard-esign";
 const releases = "/var/www/standard-esign-releases";
-const upload = "/root/standard-esign-pg18-client-20261216/upload-20261216T065030247Z";
-const expected = "5a13709456207b437d80d3a068949b7c6c9762091eb6a9b59d4c88f7ecea9356";
+const upload = "/root/standard-esign-pg18-client-20261216/upload-20261221T073808320Z";
+const expected = "405b668b2210e064a56cf212847e1db8c7d766c0a68e8b3c60ec3798b63473f2";
 const say = (key, value) => console.log(key + "=" + value);
 const exists = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
 const entries = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }); } catch { return []; } };
@@ -34,6 +34,9 @@ function classify(file) {
       ["dependency_install", /npm ERR!|npm error|ERESOLVE|EUSAGE|EAI_AGAIN/i],
       ["typescript", /error TS\d{4}/],
       ["build", /build failed|failed to compile|next build.*failed/i],
+      ["port_bind", /EADDRINUSE|address already in use|listen EACCES/i],
+      ["stage_process_exit", /app crashed|exited with code|unstable restarts|process.*exited/i],
+      ["stage_server_start", /Error occurred|failed to start|ready in/i],
       ["archive", /unexpected end of file|not in gzip format|tar:.*error/i],
       ["container", /cannot connect to the docker daemon|error response from daemon/i]
     ];
@@ -42,8 +45,8 @@ function classify(file) {
   finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 async function main() {
-  say("archive_integrity", exists(upload + "/standard-esign-20261216T065030247Z.tar.gz") &&
-    await hash(upload + "/standard-esign-20261216T065030247Z.tar.gz") === expected ? "verified" : "review_required");
+  say("archive_integrity", exists(upload + "/standard-esign-20261221T103750909Z.tar.gz") &&
+    await hash(upload + "/standard-esign-20261221T103750909Z.tar.gz") === expected ? "verified" : "review_required");
   try {
     const r = await fetch("http://127.0.0.1:3030/api/health", { signal: AbortSignal.timeout(10000) });
     say("production_health_http", r.status);
@@ -52,6 +55,20 @@ async function main() {
       say("production_database_healthy", body.database === "connected" ? Boolean(r.ok && body.ok) : "unknown");
     } catch { say("production_database_healthy", "unknown"); }
   } catch { say("production_health", "unavailable"); }
+  try {
+    const siteFile = fs.realpathSync("/etc/nginx/sites-enabled/standardesignature.com");
+    const allowed = ["/etc/nginx/sites-available/standardesignature.com", "/etc/nginx/sites-enabled/standardesignature.com"];
+    if (!allowed.includes(siteFile)) throw Error();
+    const config = fs.readFileSync(siteFile, "utf8");
+    const routes = [...config.matchAll(/proxy_pass\s+([^;]+);/g)].map((match) => match[1].trim());
+    say("nginx_site_config_syntax", spawnSync("nginx", ["-t", "-q"], { encoding: "utf8", timeout: 10000 }).status === 0 ? "valid" : "review_required");
+    say("nginx_proxy_pass_count", routes.length);
+    say("nginx_upstream_shape", routes.length !== 1 ? "multiple_or_missing" :
+      /^http:\/\/127\.0\.0\.1:3030$/.test(routes[0]) ? "loopback_3030" :
+      /^http:\/\/127\.0\.0\.1:3039$/.test(routes[0]) ? "loopback_3039" :
+      /^http:\/\/127\.0\.0\.1:3040$/.test(routes[0]) ? "loopback_3040" :
+      /^https?:\/\//.test(routes[0]) ? "other_http_upstream" : "named_or_other_upstream");
+  } catch { say("nginx_site_config_syntax", "review_required"); say("nginx_upstream_shape", "unavailable"); }
   try {
     const p = "/var/www/standard-esign/storage";
     if (!fs.statSync(p).isDirectory()) throw Error();
@@ -175,8 +192,48 @@ async function main() {
   } else if (releaseIds[0]) {
     say("release_after_latest_backup", false);
   }
-  const listener = spawnSync("ss", ["-H", "-ltn", "sport = :3038"], { encoding: "utf8", timeout: 5000 });
+  const listener = spawnSync("ss", ["-H", "-ltnp", "sport = :3038"], { encoding: "utf8", timeout: 5000 });
   say("stage_port_listening", listener.status === 0 ? Boolean(listener.stdout.trim()) : "unknown");
+  const cutoverListener = spawnSync("ss", ["-H", "-ltnp", "sport = :3039"], { encoding: "utf8", timeout: 5000 });
+  say("cutover_port_3039_listening", cutoverListener.status === 0 ? Boolean(cutoverListener.stdout.trim()) : "unknown");
+  const managed = spawnSync("pm2", ["jlist"], { encoding: "utf8", timeout: 10000, maxBuffer: 1024 * 1024 });
+  if (managed.status === 0) {
+    try {
+      const apps = JSON.parse(managed.stdout);
+      const releasesRunning = apps.filter((app) => /^standard-esign-release-\d{8}t\d{9}z$/.test(app.name || "") &&
+        String(app.pm2_env?.pm_cwd || "").startsWith(releases + "/"));
+      say("managed_standard_esign_release_count", releasesRunning.length);
+      const cutoverPids = [...(cutoverListener.stdout || "").matchAll(/pid=(\d+)/g)].map((match) => Number(match[1]));
+      const releaseOwners = releasesRunning.filter((app) => cutoverPids.includes(Number(app.pid)));
+      say("cutover_port_3039_owner", !cutoverListener.stdout?.trim() ? "none" :
+        cutoverListener.status !== 0 ? "unknown" : releaseOwners.length === 1 ? "managed_standard_esign_release" : "other_or_unmanaged");
+      if (releaseOwners.length === 1) say("managed_standard_esign_release_id", releaseOwners[0].name.slice("standard-esign-release-".length));
+      const stages = apps.filter((app) => /^standard-esign-stage-\d{8}t\d{9}z$/.test(app.name || "") &&
+        String(app.pm2_env?.pm_cwd || "").startsWith(releases + "/"));
+      say("managed_standard_esign_stage_count", stages.length);
+      if (stages.length) {
+        const ids = stages.map((app) => app.name.slice("standard-esign-stage-".length)).sort().reverse();
+        say("managed_standard_esign_stage_ids", ids.join(","));
+        const listenerPids = [...(listener.stdout || "").matchAll(/pid=(\d+)/g)].map((match) => Number(match[1]));
+        say("managed_stage_owns_3038", listenerPids.length
+          ? stages.some((app) => listenerPids.includes(Number(app.pid))) : "unknown");
+      }
+      const currentBackup = dirs[0] && path.join(backups, dirs[0]);
+      if (currentBackup && exists(path.join(currentBackup, "stage-state.json"))) {
+        try {
+          const state = JSON.parse(fs.readFileSync(path.join(currentBackup, "stage-state.json"), "utf8"));
+          if (/^standard-esign-stage-\d{8}t\d{9}z$/.test(state.name || "") && /^\d{8}t\d{9}z$/.test(state.id || "")) {
+            const app = apps.find((item) => item.name === state.name);
+            say("latest_stage_pm2_status", app ? String(app.pm2_env?.status || "unknown") : "missing");
+            say("latest_stage_pm2_release_match", app
+              ? path.resolve(app.pm2_env?.pm_cwd || "") === path.resolve(state.release || "") : false);
+            say("latest_stage_pm2_owns_3038", app && listener.stdout
+              ? [...listener.stdout.matchAll(/pid=(\d+)/g)].some((match) => Number(match[1]) === Number(app.pid)) : false);
+          }
+        } catch { say("latest_stage_pm2_status", "unknown"); }
+      }
+    } catch { say("managed_standard_esign_stage", "unknown"); }
+  } else say("managed_standard_esign_stage", "unavailable");
   say("failure_detail", "prior_helper_did_not_persist_raw_command_exit_codes_or_stderr");
 }
 main().catch(() => { say("diagnostic", "review_required"); process.exitCode = 1; });

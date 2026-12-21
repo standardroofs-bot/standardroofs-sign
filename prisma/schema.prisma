@@ -182,6 +182,7 @@ model SignatureRequest {
   fileSizeBytes        Int          @default(0)
   originalHash         String
   signedHash           String?
+  finalizedSignerCount Int          @default(0)
   fieldsJson           String       @default("[]")
   templateId           String?
   template             Template?    @relation(fields: [templateId], references: [id])

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   HardDrive,
   Download,
@@ -135,9 +136,7 @@ export default function DriveClient({
         message: data.message || `Upgraded to ${tier} successfully!`,
       });
       setCurrentTier(tier);
-      if (tier === "PRO" || tier === "ENTERPRISE") {
-        setDocLimit(-1);
-      }
+      setDocLimit(PLANS[tier].monthlyDocLimit);
       router.refresh();
     } catch {
       setNotification({
@@ -186,7 +185,7 @@ export default function DriveClient({
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Real-time storage metering for all templates, uploaded contracts, and cryptographically sealed Section 65B audit PDFs.
+                Real-time storage metering for templates, uploaded contracts and signed document records.
               </p>
             </div>
           </div>
@@ -204,7 +203,7 @@ export default function DriveClient({
               <div className="text-xs font-bold text-slate-900">
                 {docLimit === -1 ? (
                   <span className="text-emerald-700 font-extrabold flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5" /> Unlimited Documents
+                    <Sparkles className="w-3.5 h-3.5" /> Custom Document Limit
                   </span>
                 ) : (
                   <span>
@@ -261,20 +260,20 @@ export default function DriveClient({
           </div>
         </div>
 
-        {/* Pricing Tiers: Free / Pro (₹499) / Enterprise (₹1,499) / Private Vault (₹4,999) */}
+        {/* Product plan limits and configured upgrade paths */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-indigo-600" />
-              Available Commercial Tiers &amp; Drive Quotas
+              Plans &amp; Document Limits
             </h2>
             <span className="text-xs text-slate-500">
-              Upgrade instantly via Razorpay Checkout
+              Unpriced plans require a pricing discussion
             </span>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Object.values(PLANS).map((p) => {
+            {Object.values(PLANS).filter((p) => p.id !== "PRIVATE_VAULT").map((p) => {
               const isCurrent = currentTier === p.id;
               const isPro = p.id === "PRO";
               const isEnt = p.id === "ENTERPRISE";
@@ -314,7 +313,7 @@ export default function DriveClient({
                     <div>
                       <div className="text-lg font-black text-slate-900">{p.priceLabel}</div>
                       <div className="text-xs text-indigo-700 font-semibold mt-0.5">
-                        {p.storageLabel} Storage • {p.monthlyDocLimit === -1 ? "Unlimited Docs" : "10 Docs/mo"}
+                        {p.storageLabel} • {p.monthlyDocLimit === -1 ? "Custom document limit" : `${p.monthlyDocLimit} docs/month`}
                       </div>
                     </div>
 
@@ -338,6 +337,14 @@ export default function DriveClient({
                         <CheckCircle2 className="w-4 h-4 text-indigo-600" />
                         Current Plan
                       </button>
+                    ) : p.contactOnly ? (
+                      <Link
+                        href="/contact"
+                        className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                      >
+                        Contact sales
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     ) : (
                       <button
                         type="button"
