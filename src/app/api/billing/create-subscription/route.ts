@@ -3,6 +3,15 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLANS, type PlanTier } from "@/lib/plans";
 
+const TOP_UP_PACKS = {
+  PACK_50: { credits: 50, priceInr: 850, label: "50 Document Credits" },
+  PACK_100: { credits: 100, priceInr: 1500, label: "100 Document Credits" },
+  PACK_250: { credits: 250, priceInr: 3400, label: "250 Document Credits" },
+  PACK_500: { credits: 500, priceInr: 6250, label: "500 Document Credits" },
+} as const;
+
+type TopUpPackId = keyof typeof TOP_UP_PACKS;
+
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
@@ -17,13 +26,58 @@ export async function POST(req: Request) {
     if (!membership || !["OWNER", "ADMIN"].includes(membership.role)) {
       return NextResponse.json({ error: "Only organization owners and admins can manage billing." }, { status: 403 });
     }
-    const rawTier = String(body.planTier || "PRO").toUpperCase();
-    if (!Object.hasOwn(PLANS, rawTier)) {
-      return NextResponse.json({ error: "Select a valid plan." }, { status: 400 });
+
+    const action = String(body.action || "subscribe").toLowerCase();
+    const billingCycle = body.billingCycle === "yearly" ? "yearly" : "monthly";
+
+    // Allow self-serve downgrade to Personal Free
+    if (action === "downgrade" || String(body.planTier || "").toUpperCase() === "FREE") {
+      const freePlan = PLANS.FREE;
+      await prisma.organization.update({
+        where: { id: user.activeOrg.id },
+        data: {
+          planTier: freePlan.id,
+          storageLimitBytes: freePlan.storageLimitBytes,
+          monthlyDocLimit: freePlan.monthlyDocLimit,
+          storageQuotaBytes: freePlan.storageLimitBytes,
+          plan: "STARTER_10GB",
+          razorpaySubscriptionId: null,
+        },
+      });
+      return NextResponse.json({
+        success: true,
+        planTier: freePlan.id,
+        planName: freePlan.name,
+        message: "Your workspace has been moved to the Personal Free plan. Existing remaining credits are preserved.",
+      });
     }
-    const targetPlan = PLANS[rawTier as PlanTier];
-    if (targetPlan.contactOnly || targetPlan.priceInr === null || targetPlan.priceInr <= 0) {
-      return NextResponse.json({ error: "This plan requires a pricing discussion and cannot be checked out online." }, { status: 400 });
+
+    const isTopUp = action === "topup";
+    let amountInr = 0;
+    let label = "";
+    let targetPlan = PLANS.PRO;
+    let topUpCredits = 0;
+
+    if (isTopUp) {
+      const packId = String(body.creditPack || "").toUpperCase() as TopUpPackId;
+      if (!Object.hasOwn(TOP_UP_PACKS, packId)) {
+        return NextResponse.json({ error: "Select a valid credit top-up pack." }, { status: 400 });
+      }
+      const pack = TOP_UP_PACKS[packId];
+      amountInr = pack.priceInr;
+      label = pack.label;
+      topUpCredits = pack.credits;
+    } else {
+      const rawTier = String(body.planTier || "PRO").toUpperCase();
+      if (!Object.hasOwn(PLANS, rawTier)) {
+        return NextResponse.json({ error: "Select a valid plan." }, { status: 400 });
+      }
+      targetPlan = PLANS[rawTier as PlanTier];
+      if (targetPlan.contactOnly || targetPlan.priceInr === null || targetPlan.priceInr <= 0) {
+        return NextResponse.json({ error: "This plan requires a pricing discussion and cannot be checked out online." }, { status: 400 });
+      }
+      amountInr = billingCycle === "yearly" ? targetPlan.priceInr * 12 : targetPlan.priceInr;
+      label = `${targetPlan.name} (${billingCycle === "yearly" ? "Annual" : "Monthly"})`;
     }
 
     const rzpKeyId = process.env.RAZORPAY_KEY_ID;
@@ -48,14 +102,7 @@ export async function POST(req: Request) {
     }
 
     if (hasConfiguredRazorpay) {
-      if (isLiveConfiguration) {
-        return NextResponse.json(
-          { error: "Live recurring subscriptions are not available until renewal and cancellation handling are verified." },
-          { status: 503 }
-        );
-      }
-      // Test mode only: create a one-time Razorpay order while subscription lifecycle support is incomplete.
-      const amountPaise = targetPlan.priceInr * 100;
+      const amountPaise = amountInr * 100;
       const authHeader = `Basic ${Buffer.from(`${rzpKeyId}:${rzpSecret}`).toString("base64")}`;
 
       const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
@@ -71,6 +118,9 @@ export async function POST(req: Request) {
           notes: {
             organizationId: user.activeOrg.id,
             planTier: targetPlan.id,
+            billingCycle,
+            creditAmount: isTopUp ? String(topUpCredits) : String(billingCycle === "yearly" ? targetPlan.monthlyDocLimit * 12 : targetPlan.monthlyDocLimit),
+            purchaseType: isTopUp ? "TOP_UP" : "SUBSCRIPTION",
             userId: user.id,
           },
         }),
@@ -91,8 +141,11 @@ export async function POST(req: Request) {
         orderId: orderData.id,
         amount: amountPaise,
         currency: "INR",
+        billingCycle,
+        purchaseType: isTopUp ? "TOP_UP" : "SUBSCRIPTION",
         planTier: targetPlan.id,
-        planName: targetPlan.name,
+        planName: label,
+        creditAmount: isTopUp ? topUpCredits : (billingCycle === "yearly" ? targetPlan.monthlyDocLimit * 12 : targetPlan.monthlyDocLimit),
         orgName: user.activeOrg.name,
         userEmail: user.email,
         userName: user.name,
@@ -102,35 +155,62 @@ export async function POST(req: Request) {
     // Local-only demo upgrades must be explicitly enabled and can never run in production.
     if (process.env.NODE_ENV === "production" || process.env.ENABLE_DEMO_BILLING !== "true") {
       return NextResponse.json(
-        { error: "Payment checkout is not configured. No plan changes were made." },
+        { error: "Payment checkout is not configured yet. Please add Razorpay keys to enable online payments." },
         { status: 503 }
       );
     }
 
-    await prisma.organization.update({
-      where: { id: user.activeOrg.id },
-      data: {
-        planTier: targetPlan.id,
-        storageLimitBytes: targetPlan.storageLimitBytes,
-        monthlyDocLimit: targetPlan.monthlyDocLimit,
-        plan:
-          targetPlan.id === "PRIVATE_VAULT"
-            ? "VAULT_5TB"
-            : targetPlan.id === "ENTERPRISE"
-            ? "ENTERPRISE_1TB"
-            : targetPlan.id === "PRO"
-            ? "PRO_100GB"
-            : "STARTER_10GB",
-        storageQuotaBytes: targetPlan.storageLimitBytes,
-      },
+    const grantedCredits = isTopUp
+      ? topUpCredits
+      : Math.max(0, billingCycle === "yearly" ? targetPlan.monthlyDocLimit * 12 : targetPlan.monthlyDocLimit);
+    const resetDate = new Date();
+    resetDate.setMonth(resetDate.getMonth() + (billingCycle === "yearly" ? 12 : 1));
+
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.organization.update({
+        where: { id: user.activeOrg!.id },
+        data: {
+          ...(isTopUp
+            ? {}
+            : {
+                planTier: targetPlan.id,
+                storageLimitBytes: targetPlan.storageLimitBytes,
+                monthlyDocLimit: targetPlan.monthlyDocLimit,
+                billingCycleResetAt: resetDate,
+                plan:
+                  targetPlan.id === "PRIVATE_VAULT"
+                    ? "VAULT_5TB"
+                    : targetPlan.id === "ENTERPRISE"
+                    ? "ENTERPRISE_1TB"
+                    : targetPlan.id === "PRO"
+                    ? "PRO_100GB"
+                    : "STARTER_10GB",
+                storageQuotaBytes: targetPlan.storageLimitBytes,
+              }),
+          creditBalance: { increment: grantedCredits },
+        },
+        select: { creditBalance: true },
+      });
+
+      await tx.creditTransaction.create({
+        data: {
+          organizationId: user.activeOrg!.id,
+          type: isTopUp ? "TOP_UP_PURCHASE" : "SUBSCRIPTION_RENEWAL",
+          amount: grantedCredits,
+          balanceAfter: updated.creditBalance,
+          referenceId: `demo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          description: `Demo ${label} — ${grantedCredits} document credits added (₹${amountInr.toLocaleString("en-IN")})`,
+        },
+      });
     });
 
     return NextResponse.json({
       live: false,
       demoMode: true,
       planTier: targetPlan.id,
-      planName: targetPlan.name,
-      message: `Successfully upgraded ${user.activeOrg.name} to ${targetPlan.name} (${targetPlan.storageLabel}, ${targetPlan.monthlyDocLimit === -1 ? "custom document limit" : `${targetPlan.monthlyDocLimit} documents per month`}).`,
+      planName: label,
+      grantedCredits,
+      message: `Successfully activated ${label} (+${grantedCredits} credits) for ${user.activeOrg.name}.`,
     });
   } catch (err) {
     console.error("Create subscription error:", err);

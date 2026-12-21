@@ -51,46 +51,50 @@ export async function POST(req: Request) {
       const orgId = notes.organizationId;
       const targetTier = (notes.planTier || "PRO").toUpperCase() as PlanTier;
       const plan = PLANS[targetTier] || PLANS.PRO;
+      const billingCycle = notes.billingCycle === "yearly" ? "yearly" : "monthly";
+      const purchaseType = String(notes.purchaseType || "").toUpperCase();
 
       if (orgId) {
         const resetDate = new Date();
-        resetDate.setMonth(resetDate.getMonth() + 1);
+        resetDate.setMonth(resetDate.getMonth() + (billingCycle === "yearly" ? 12 : 1));
 
-        const isRenewal = event === "subscription.charged";
         const topUpCredits = Number(notes.creditAmount || 0);
-        const isTopUp = Number.isSafeInteger(topUpCredits) && topUpCredits > 0 && topUpCredits <= 500000;
-        const creditType = isTopUp ? "TOP_UP_PURCHASE" : isRenewal ? "SUBSCRIPTION_RENEWAL" : null;
+        const isTopUp = purchaseType === "TOP_UP" && Number.isSafeInteger(topUpCredits) && topUpCredits > 0 && topUpCredits <= 500000;
+        const creditType = isTopUp ? "TOP_UP_PURCHASE" : "SUBSCRIPTION_RENEWAL";
         const creditReference = String(entity.id || entity.payment_id || "");
 
         await prisma.$transaction(async (tx) => {
-          await tx.organization.update({
-            where: { id: orgId },
-            data: {
-              planTier: plan.id,
-              storageLimitBytes: plan.storageLimitBytes,
-              monthlyDocLimit: plan.monthlyDocLimit,
-              billingCycleResetAt: resetDate,
-              plan:
-                plan.id === "PRIVATE_VAULT"
-                  ? "VAULT_5TB"
-                  : plan.id === "ENTERPRISE"
-                  ? "ENTERPRISE_1TB"
-                  : plan.id === "PRO"
-                  ? "PRO_100GB"
-                  : "STARTER_10GB",
-              storageQuotaBytes: plan.storageLimitBytes,
-              razorpayCustomerId: entity.customer_id || undefined,
-              razorpaySubscriptionId: entity.subscription_id || undefined,
-            },
-          });
+          if (!isTopUp) {
+            await tx.organization.update({
+              where: { id: orgId },
+              data: {
+                planTier: plan.id,
+                storageLimitBytes: plan.storageLimitBytes,
+                monthlyDocLimit: plan.monthlyDocLimit,
+                billingCycleResetAt: resetDate,
+                plan:
+                  plan.id === "PRIVATE_VAULT"
+                    ? "VAULT_5TB"
+                    : plan.id === "ENTERPRISE"
+                    ? "ENTERPRISE_1TB"
+                    : plan.id === "PRO"
+                    ? "PRO_100GB"
+                    : "STARTER_10GB",
+                storageQuotaBytes: plan.storageLimitBytes,
+                razorpayCustomerId: entity.customer_id || undefined,
+                razorpaySubscriptionId: entity.subscription_id || undefined,
+              },
+            });
+          }
 
-          if (creditType && creditReference) {
+          if (creditReference) {
             const previousCreditEvent = await tx.creditTransaction.findFirst({
               where: { type: creditType, referenceId: creditReference },
               select: { id: true },
             });
             if (!previousCreditEvent) {
-              const grantedCredits = isTopUp ? topUpCredits : Math.max(0, plan.monthlyDocLimit);
+              const planCredits = billingCycle === "yearly" ? Math.max(0, plan.monthlyDocLimit * 12) : Math.max(0, plan.monthlyDocLimit);
+              const grantedCredits = isTopUp ? topUpCredits : planCredits;
               if (grantedCredits > 0) {
                 await tx.organization.update({
                   where: { id: orgId },
@@ -110,14 +114,36 @@ export async function POST(req: Request) {
                   referenceId: creditReference,
                   description: isTopUp
                     ? `Razorpay top-up purchase: ${grantedCredits} document credits`
-                    : `Razorpay subscription renewal for ${plan.name}`,
+                    : `Razorpay ${billingCycle} subscription (${plan.name}): +${grantedCredits} credits`,
                 },
               });
             }
           }
         });
 
-        console.log(`Successfully upgraded Org ${orgId} to ${plan.name} via Razorpay event: ${event}`);
+        console.log(`Processed Razorpay event ${event} for Org ${orgId} (${isTopUp ? "top-up" : plan.name})`);
+      }
+    } else if (
+      event === "subscription.cancelled" ||
+      event === "subscription.halted" ||
+      event === "subscription.paused"
+    ) {
+      const entity = payload.payload?.subscription?.entity;
+      const orgId = entity?.notes?.organizationId;
+      if (orgId) {
+        const freePlan = PLANS.FREE;
+        await prisma.organization.update({
+          where: { id: orgId },
+          data: {
+            planTier: freePlan.id,
+            storageLimitBytes: freePlan.storageLimitBytes,
+            monthlyDocLimit: freePlan.monthlyDocLimit,
+            storageQuotaBytes: freePlan.storageLimitBytes,
+            plan: "STARTER_10GB",
+            razorpaySubscriptionId: null,
+          },
+        });
+        console.log(`Moved Org ${orgId} to FREE after Razorpay event: ${event}`);
       }
     }
 
