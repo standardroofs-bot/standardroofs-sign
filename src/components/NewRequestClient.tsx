@@ -223,7 +223,7 @@ export default function NewRequestClient({
         </p>
         <Link
           href="/templates"
-          className="inline-block mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 shadow-xs transition"
+          className="inline-block mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-xs transition"
         >
           Upload Document →
         </Link>
@@ -244,7 +244,7 @@ export default function NewRequestClient({
             </p>
           </div>
           <Link
-            href="/"
+            href="/dashboard"
             className="px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold"
           >
             View All Submissions
@@ -316,7 +316,7 @@ export default function NewRequestClient({
     <div className="max-w-2xl mx-auto space-y-4">
       <div className="flex items-center gap-3">
         <Link
-          href="/"
+          href="/dashboard"
           className="p-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-600"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -408,7 +408,7 @@ export default function NewRequestClient({
                 key={`${signer.role}-${idx}`}
                 className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
               >
-                <div className="text-xs font-bold text-indigo-700 uppercase">
+                <div className="text-xs font-bold text-blue-700 uppercase">
                   {signer.role}
                 </div>
                 <div className="grid sm:grid-cols-3 gap-2.5">
@@ -495,7 +495,7 @@ export default function NewRequestClient({
                 id: "EMAIL",
                 label: "Email",
                 icon: Mail,
-                activeCls: "bg-indigo-50 border-indigo-600 text-indigo-900",
+                activeCls: "bg-blue-50 border-blue-600 text-blue-900",
               },
               {
                 id: "SMS",
@@ -526,15 +526,15 @@ export default function NewRequestClient({
         </div>
 
         {/* Security, confidentiality and supporting document options */}
-        <div className="p-4 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50/20 space-y-3.5">
+        <div className="p-4 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-blue-50/20 space-y-3.5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Lock className="w-4 h-4 text-indigo-700" />
+              <Lock className="w-4 h-4 text-blue-700" />
               <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
                 Security, Confidentiality &amp; Supporting Documents
               </span>
             </div>
-            <span className="text-[10px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">
               Access controls
             </span>
           </div>
@@ -549,7 +549,7 @@ export default function NewRequestClient({
                   setIsConfidential(e.target.checked);
                   if (!e.target.checked) setAccessPasscode("");
                 }}
-                className="mt-0.5 accent-indigo-700 rounded"
+                className="mt-0.5 accent-blue-700 rounded"
               />
               <div>
                 <span>Lock Document with Access Passcode / PIN</span>
@@ -567,7 +567,7 @@ export default function NewRequestClient({
                   value={accessPasscode}
                   onChange={(e) => setAccessPasscode(e.target.value)}
                   placeholder="Enter 4-6 digit PIN or secret word (e.g. 5824)"
-                  className="w-full px-3 py-1.5 border border-indigo-300 rounded-lg text-xs font-mono bg-white shadow-2xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden"
+                  className="w-full px-3 py-1.5 border border-blue-300 rounded-lg text-xs font-mono bg-white shadow-2xs focus:ring-2 focus:ring-blue-500 focus:outline-hidden"
                 />
               </div>
             )}
@@ -576,11 +576,11 @@ export default function NewRequestClient({
           {/* Per-document verification requirements */}
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
-              <input type="checkbox" checked={requireSelfie} onChange={(e) => setRequireSelfie(e.target.checked)} className="mt-0.5 accent-indigo-700 rounded" />
+              <input type="checkbox" checked={requireSelfie} onChange={(e) => setRequireSelfie(e.target.checked)} className="mt-0.5 accent-blue-700 rounded" />
               <div><span>Require Selfie</span><p className="text-[11px] font-normal text-slate-500">Signer must capture and submit a selfie before signing. This is not a liveness or identity check.</p></div>
             </label>
             <label className="flex items-start gap-2.5 cursor-pointer text-xs font-semibold text-slate-800">
-              <input type="checkbox" checked={requireGps} onChange={(e) => setRequireGps(e.target.checked)} className="mt-0.5 accent-indigo-700 rounded" />
+              <input type="checkbox" checked={requireGps} onChange={(e) => setRequireGps(e.target.checked)} className="mt-0.5 accent-blue-700 rounded" />
               <div><span>Require GPS Location</span><p className="text-[11px] font-normal text-slate-500">Signer must grant location permission and submit coordinates.</p></div>
             </label>
           </div>
@@ -596,7 +596,7 @@ export default function NewRequestClient({
                   if (!e.target.checked) setSelectedAttachments([]);
                   else if (selectedAttachments.length === 0) setSelectedAttachments(["pan"]);
                 }}
-                className="mt-0.5 accent-indigo-700 rounded"
+                className="mt-0.5 accent-blue-700 rounded"
               />
               <div>
                 <span>Require supporting documents</span>
@@ -623,7 +623,7 @@ export default function NewRequestClient({
                       }
                       className={`p-2.5 rounded-lg border text-left transition cursor-pointer flex items-start gap-2 ${
                         checked
-                          ? "bg-indigo-50/80 border-indigo-400 text-indigo-950 shadow-2xs"
+                          ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-2xs"
                           : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
                       }`}
                     >
@@ -631,7 +631,7 @@ export default function NewRequestClient({
                         type="checkbox"
                         checked={checked}
                         readOnly
-                        className="mt-0.5 accent-indigo-700 pointer-events-none"
+                        className="mt-0.5 accent-blue-700 pointer-events-none"
                       />
                       <div>
                         <div className="text-xs font-bold">{att.label}</div>
@@ -736,7 +736,7 @@ export default function NewRequestClient({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-sm cursor-pointer shadow-md shadow-indigo-600/20 transition"
+          className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm cursor-pointer shadow-md shadow-blue-600/20 transition"
         >
           {submitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />

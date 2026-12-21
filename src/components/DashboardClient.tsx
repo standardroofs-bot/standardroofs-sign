@@ -60,13 +60,18 @@ interface DashboardClientProps {
   requests: DashboardRequestItem[];
   templateCount: number;
   creditBalance: number;
+  userName?: string;
 }
 
 export default function DashboardClient({
   requests: initialRequests,
   templateCount,
   creditBalance,
+  userName,
 }: DashboardClientProps) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = (userName || "").trim().split(" ")[0] || "there";
   const router = useRouter();
   const [requests, setRequests] = useState<DashboardRequestItem[]>(initialRequests);
   const [availableCredits, setAvailableCredits] = useState(creditBalance);
@@ -201,22 +206,22 @@ export default function DashboardClient({
         ) : (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-xs text-amber-900">You’re out of document credits. Upgrade or contact sales to continue sending.</p>
-            <Link href="/pricing" className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">View plans</Link>
+            <Link href="/pricing" className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700">View plans</Link>
           </div>
         )}
       </div>
       {/* Executive SaaS Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-xs font-bold tracking-wide uppercase mb-2.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100/80 text-blue-700 text-xs font-bold tracking-wide uppercase mb-2.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
             Document signing workspace
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Documents &amp; Signatures
+            {greeting}, {firstName}
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-            Prepare, send, sign and track documents. Selfie and location checks can be requested with signer consent.
+            Welcome back to your workspace. Prepare, send, sign and track agreements with optional selfie and GPS verification.
           </p>
         </div>
 
@@ -231,7 +236,7 @@ export default function DashboardClient({
           </Link>
           <Link
             href="/requests/new"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20 transition-all hover:scale-[1.02]"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02]"
           >
             <Plus className="w-4 h-4" />
             <span>Send for Signature</span>
@@ -241,11 +246,11 @@ export default function DashboardClient({
 
       {/* Modern Collapsible Quickstart Guide */}
       {showQuickstart && (
-        <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 rounded-3xl text-white shadow-lg border border-slate-800 relative overflow-hidden transition-all">
+        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-6 rounded-3xl text-white shadow-lg border border-slate-800 relative overflow-hidden transition-all">
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div className="flex items-center gap-2.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-200">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-blue-200">
                 Quickstart 3-Step Execution Workflow
               </h2>
             </div>
@@ -262,12 +267,12 @@ export default function DashboardClient({
           <div className="grid sm:grid-cols-3 gap-4 pt-4">
             <Link
               href="/templates"
-              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-indigo-400/40 transition group"
+              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group"
             >
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-xs mb-2">
+              <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs mb-2">
                 1
               </div>
-              <div className="font-bold text-white text-sm group-hover:text-indigo-200 flex items-center gap-1.5">
+              <div className="font-bold text-white text-sm group-hover:text-blue-200 flex items-center gap-1.5">
                 Upload Agreement
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
@@ -278,12 +283,12 @@ export default function DashboardClient({
 
             <Link
               href="/templates"
-              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-indigo-400/40 transition group"
+              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group"
             >
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-xs mb-2">
+              <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs mb-2">
                 2
               </div>
-              <div className="font-bold text-white text-sm group-hover:text-indigo-200 flex items-center gap-1.5">
+              <div className="font-bold text-white text-sm group-hover:text-blue-200 flex items-center gap-1.5">
                 Place Signature Boxes
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
@@ -294,12 +299,12 @@ export default function DashboardClient({
 
             <Link
               href="/requests/new"
-              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-indigo-400/40 transition group"
+              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group"
             >
-              <div className="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center font-bold text-xs mb-2">
+              <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs mb-2">
                 3
               </div>
-              <div className="font-bold text-white text-sm group-hover:text-indigo-200 flex items-center gap-1.5">
+              <div className="font-bold text-white text-sm group-hover:text-blue-200 flex items-center gap-1.5">
                 Send via WhatsApp &amp; Email
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </div>
@@ -381,7 +386,7 @@ export default function DashboardClient({
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Contract Templates
             </span>
-            <div className="w-10 h-10 rounded-2xl bg-indigo-50 border border-indigo-200/60 text-indigo-700 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200/60 text-blue-700 flex items-center justify-center">
               <Files className="w-5 h-5" />
             </div>
           </div>
@@ -389,7 +394,7 @@ export default function DashboardClient({
             <div className="text-3xl font-black text-slate-900 tracking-tight">
               {templateCount}
             </div>
-            <div className="text-xs font-semibold text-indigo-600 mt-1">
+            <div className="text-xs font-semibold text-blue-600 mt-1">
               Reusable contract forms
             </div>
           </div>
@@ -409,7 +414,7 @@ export default function DashboardClient({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search agreement, signer name, phone, or email..."
-                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent transition shadow-2xs"
+                className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition shadow-2xs"
               />
             </div>
 
@@ -463,7 +468,7 @@ export default function DashboardClient({
                 onClick={() => setFilterCat(key)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition ${
                   filterCat === key
-                    ? "bg-indigo-600 text-white shadow-xs"
+                    ? "bg-blue-600 text-white shadow-xs"
                     : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
                 }`}
               >
@@ -476,7 +481,7 @@ export default function DashboardClient({
         {/* Requests Table */}
         {filtered.length === 0 ? (
           <div className="text-center py-16 px-4">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3.5 shadow-2xs">
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center mx-auto mb-3.5 shadow-2xs">
               <FileText className="w-7 h-7" />
             </div>
             <h3 className="font-bold text-slate-900 text-base">
@@ -493,7 +498,7 @@ export default function DashboardClient({
               <div className="mt-5 flex justify-center gap-3">
                 <Link
                   href="/requests/new"
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition"
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-md shadow-blue-600/20 transition"
                 >
                   Send First Agreement
                 </Link>
@@ -519,7 +524,7 @@ export default function DashboardClient({
                     <td className="py-4 px-5">
                       <Link
                         href={`/requests/${req.id}`}
-                        className="font-bold text-slate-900 text-sm hover:text-indigo-600 transition flex items-center gap-1.5"
+                        className="font-bold text-slate-900 text-sm hover:text-blue-600 transition flex items-center gap-1.5"
                       >
                         <span>{req.title}</span>
                       </Link>
@@ -604,7 +609,7 @@ export default function DashboardClient({
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition"
                               title={`Sign as ${nextActive.name} (${nextActive.role})`}
                             >
-                              <PenTool className="w-3.5 h-3.5 text-indigo-300" />
+                              <PenTool className="w-3.5 h-3.5 text-blue-300" />
                               <span>Sign Now</span>
                             </Link>
                           ) : null;

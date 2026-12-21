@@ -400,3 +400,36 @@ html,body,.v5-home,.marketing-site,.v4-site,.v3-site{font-family:var(--font-inte
   .v5-home .cta-orb{animation:none!important}
   .v5-home .faq-toggle{transition:none!important}
 }
+
+/* =====================================================================
+   BRIGHTENED GLOBAL BRAND PALETTE & DARK-CARD CONTRAST GUARANTEE
+   ===================================================================== */
+:root{
+  --blue:#0B57FF;
+  --blue-dark:#0844D4;
+  --v4-blue:#0B57FF;
+  --v4-blue-bright:#1463FF;
+  --v4-navy:#041029;
+  --v3-blue:#0B57FF;
+  --v3-navy:#041029;
+  --paper:#FFFFFF;
+}
+.v5-home{--blue:#0B57FF;--blue-dark:#0844D4;background:#FFFFFF!important}
+.v5-home .hero,.v5-home .product,.v5-home footer{background:#FFFFFF!important}
+.v5-home .btn.primary{background:#0B57FF!important;box-shadow:0 10px 24px rgba(11,87,255,.28)!important}
+.v5-home .btn.primary:hover{background:#1463FF!important;box-shadow:0 14px 30px rgba(11,87,255,.36)!important}
+.v5-home .trust-section{background:linear-gradient(145deg,#041029 0%,#08204F 60%,#041029 100%)!important;color:#FFFFFF!important}
+.v5-home .trust-copy h2,.v5-home .trust-copy li,.v5-home .trust-copy p{color:#F8FAFC!important}
+.v5-home .trust-copy .quiet{color:#B6C9E8!important}
+.v5-home .wa-flow{background:linear-gradient(145deg,#041029 0%,#092254 55%,#041029 100%)!important}
+/* Ensure dark preview panels on /how-it-works & subpages stay sharp & legible */
+.v3-wf-visualizer .v3-wf-stage,.v3-wf-preview,.v3-wf-card,.v3-wf-detail{color:#F8FAFC!important}
+.v3-wf-visualizer .v3-wf-stage h3,.v3-wf-visualizer .v3-wf-stage b,.v3-wf-visualizer .v3-wf-stage strong{color:#FFFFFF!important}
+.v3-wf-visualizer .v3-wf-stage p,.v3-wf-visualizer .v3-wf-stage small,.v3-wf-visualizer .v3-wf-stage span{color:#D6E4FA!important}
+.v3-pricing .v3-price-copy h2,.v3-pricing .v3-price-copy p,.v3-workflow h2,.v3-workflow p,.v3-tour h2,.v3-tour p{color:#F8FAFC!important}
+.v4-business-card,.v4-dark-card,.v3-dark-card{background:linear-gradient(145deg,#041029 0%,#0A2253 100%)!important;color:#F8FAFC!important}
+.v4-business-card h2,.v4-business-card h3,.v4-business-card b,.v4-dark-card h2,.v4-dark-card h3,.v4-dark-card b,.v3-dark-card h2,.v3-dark-card h3,.v3-dark-card b{color:#FFFFFF!important}
+.v4-business-card p,.v4-business-card li,.v4-business-card small,.v4-dark-card p,.v4-dark-card li,.v4-dark-card small,.v3-dark-card p,.v3-dark-card li,.v3-dark-card small{color:#D6E4FA!important}
+/* Subtle 3D lift hover on subpage cards */
+.v3-solution-card,.v3-price-card,.v4-price-card,.v4-feature-card{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .22s ease}
+.v3-solution-card:hover,.v4-price-card:hover,.v4-feature-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(11,87,255,.12);border-color:#9EC2FF}

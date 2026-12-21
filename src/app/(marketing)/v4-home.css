@@ -1435,7 +1435,7 @@
   color: #ffffff;
 }
 .v4-signer-avatar.is-blue { background: #2563eb; }
-.v4-signer-avatar.is-indigo { background: #6366f1; }
+.v4-signer-avatar.is-indigo { background: #0B57FF; }
 .v4-signer-avatar.is-teal { background: #0ea5e9; }
 .v4-mock-record {
   display: flex;
@@ -1664,7 +1664,7 @@
 }
 .v4-channel-icon.is-green { background: #dcfce7; color: #16a34a; }
 .v4-channel-icon.is-blue { background: #dbeafe; color: #2563eb; }
-.v4-channel-icon.is-indigo { background: #e0e7ff; color: #4f46e5; }
+.v4-channel-icon.is-indigo { background: #EBF2FF; color: #0B57FF; }
 .v4-channel-icon.is-slate { background: #f1f5f9; color: #64748b; }
 .v4-channel-card b {
   display: block;

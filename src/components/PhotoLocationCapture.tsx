@@ -667,7 +667,7 @@ export default function PhotoLocationCapture({
               1. Live Selfie &amp; Sign-on-Photo
             </span>
             {baseSelfieUrl && !cameraActive && (
-              <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-md border border-indigo-200">
+              <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200">
                 ✍️ Draw signature on photo
               </span>
             )}

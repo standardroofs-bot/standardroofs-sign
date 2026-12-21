@@ -30,14 +30,14 @@ const steps = [
   {
     id: "share",
     num: "02",
-    title: "WhatsApp / Link Share",
+    title: "SMS, Email & WhatsApp",
     subtitle: "Zero-app mobile delivery",
     description:
-      "Send a secure, expiring signing link via WhatsApp Business or email. Signers open it directly in their browser.",
+      "Send a secure, expiring signing link via SMS, Email, or WhatsApp. Signers open it directly in their browser.",
     icon: MessageCircle,
     badge: "Link Dispatched",
-    detailTitle: "WhatsApp Signing Invite",
-    detailMeta: "Sent to +91 98*** **410 · Expires in 7 days",
+    detailTitle: "Multi-Channel Signing Invite",
+    detailMeta: "Sent via SMS, Email & WhatsApp · Expires in 7 days",
   },
   {
     id: "verify",

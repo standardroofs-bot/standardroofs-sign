@@ -214,7 +214,7 @@ export default function RequestDetailClient({
       method: "DELETE",
     });
     if (res.ok) {
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     }
   }
@@ -224,7 +224,7 @@ export default function RequestDetailClient({
       <div className="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-start gap-3">
           <Link
-            href="/"
+            href="/dashboard"
             className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 mt-0.5"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -276,10 +276,10 @@ export default function RequestDetailClient({
             <>
               <a
                 href={`/api/requests/${request.id}/pdf?variant=certificate&download=1`}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold"
                 title="Download the signing record and supporting documents"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                 Certificate Only
               </a>
               <a

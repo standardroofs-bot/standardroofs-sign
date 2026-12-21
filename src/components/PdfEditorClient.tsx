@@ -1047,7 +1047,7 @@ export default function PdfEditorClient() {
                 <span className="text-red-700 font-semibold">• {deletedCount} line(s) removed</span>
               )}
               {customElements.length > 0 && (
-                <span className="text-purple-700 font-semibold">• {customElements.length} element(s)</span>
+                <span className="text-blue-700 font-semibold">• {customElements.length} element(s)</span>
               )}
             </div>
           </div>
@@ -1074,7 +1074,7 @@ export default function PdfEditorClient() {
             onClick={() => setActiveTool("add-text")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               activeTool === "add-text"
-                ? "bg-indigo-600 text-white shadow-xs"
+                ? "bg-blue-600 text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
             title="Click anywhere to add brand new text"
@@ -1119,7 +1119,7 @@ export default function PdfEditorClient() {
             onClick={() => setActiveTool("stamp")}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               activeTool === "stamp"
-                ? "bg-purple-600 text-white shadow-xs"
+                ? "bg-blue-600 text-white shadow-xs"
                 : "text-slate-600 hover:text-slate-900"
             }`}
             title="Place Approval or Confidential Stamp"

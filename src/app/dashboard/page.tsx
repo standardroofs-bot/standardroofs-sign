@@ -54,6 +54,7 @@ export default async function DashboardPage() {
         requests={serialized}
         templateCount={templateCount}
         creditBalance={user.activeOrg.creditBalance}
+        userName={user.name}
       />
     </AppShell>
   );

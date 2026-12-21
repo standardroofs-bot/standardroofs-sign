@@ -18,7 +18,7 @@ function setupFallback(){
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>fallback.addEventListener(ev,()=>{down=false}));
  fallback.addEventListener('pointerleave',()=>{object.style.removeProperty('--fallback-hover-x');object.style.removeProperty('--fallback-hover-y')});
  fallback.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')y-=8;if(e.key==='ArrowRight')y+=8;if(e.key==='ArrowUp')x-=8;if(e.key==='ArrowDown')x+=8;x=Math.max(-65,Math.min(65,x));y=Math.max(-85,Math.min(85,y));rotate()}});
- document.getElementById('canvas-reset').addEventListener('click',()=>{x=-8;y=-18;rotate()});
+ const canvasResetBtn=document.getElementById('canvas-reset');if(canvasResetBtn)canvasResetBtn.addEventListener('click',()=>{x=-8;y=-18;rotate()});
 }
 let gl;try{gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false})}catch(e){console.warn('WebGL unavailable',e)}
 if(!gl){setupFallback();return}
@@ -60,7 +60,7 @@ const resizeObserver=new ResizeObserver(size);resizeObserver.observe(canvas);siz
 canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(!drag){if(e.pointerType==='mouse'){const r=canvas.getBoundingClientRect();aimX=((e.clientY-r.top)/r.height-.5)*.22;aimY=((e.clientX-r.left)/r.width-.5)*.3}return}goalY+=(e.clientX-lastX)*.008;goalX+=(e.clientY-lastY)*.008;goalX=Math.max(-1.15,Math.min(1.15,goalX));lastX=e.clientX;lastY=e.clientY});
 canvas.addEventListener('pointerleave',()=>{aimX=0;aimY=0});
-['pointerup','pointercancel','lostpointercapture'].forEach(x=>canvas.addEventListener(x,()=>{drag=false}));document.getElementById('canvas-reset').addEventListener('click',()=>{goalX=-.12;goalY=-.32});
+['pointerup','pointercancel','lostpointercapture'].forEach(x=>canvas.addEventListener(x,()=>{drag=false}));const canvasResetGl=document.getElementById('canvas-reset');if(canvasResetGl)canvasResetGl.addEventListener('click',()=>{goalX=-.12;goalY=-.32});
 canvas.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')goalY-=.12;if(e.key==='ArrowRight')goalY+=.12;if(e.key==='ArrowUp')goalX-=.12;if(e.key==='ArrowDown')goalX+=.12}});
 let intersectionObserver;if('IntersectionObserver' in window){intersectionObserver=new IntersectionObserver(es=>{visible=es[0].isIntersecting},{threshold:.01});intersectionObserver.observe(canvas)}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

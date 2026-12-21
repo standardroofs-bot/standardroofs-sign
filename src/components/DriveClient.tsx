@@ -172,7 +172,7 @@ export default function DriveClient({
       <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-700 border border-indigo-100 flex items-center justify-center shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 border border-blue-100 flex items-center justify-center shadow-xs">
               <HardDrive className="w-6 h-6" />
             </div>
             <div>
@@ -180,7 +180,7 @@ export default function DriveClient({
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
                   {orgName} — Cloud Storage &amp; Usage
                 </h1>
-                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/60 uppercase tracking-wide">
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60 uppercase tracking-wide">
                   {currentTier}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export default function DriveClient({
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                <FileText className="w-4 h-4 text-indigo-600" />
+                <FileText className="w-4 h-4 text-blue-600" />
                 Monthly Documents Quota
               </div>
               <div className="text-xs font-bold text-slate-900">
@@ -220,7 +220,7 @@ export default function DriveClient({
                     ? "bg-emerald-600 w-full"
                     : docPct >= 90
                     ? "bg-rose-600"
-                    : "bg-indigo-600"
+                    : "bg-blue-600"
                 }`}
                 style={{ width: docLimit === -1 ? "100%" : `${Math.max(docPct, docsSent > 0 ? 5 : 0)}%` }}
               />
@@ -228,7 +228,7 @@ export default function DriveClient({
 
             <div className="text-[11px] text-slate-500 flex justify-between">
               <span>{docLimit === -1 ? "Business Pro tier active" : `${Math.max(0, docLimit - docsSent)} free documents remaining`}</span>
-              {docLimit !== -1 && <span className="font-semibold text-indigo-700">{docLimit} docs/month cap</span>}
+              {docLimit !== -1 && <span className="font-semibold text-blue-700">{docLimit} docs/month cap</span>}
             </div>
           </div>
 
@@ -236,7 +236,7 @@ export default function DriveClient({
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                <HardDrive className="w-4 h-4 text-indigo-600" />
+                <HardDrive className="w-4 h-4 text-blue-600" />
                 Cloud Drive Storage
               </div>
               <div className="text-xs font-bold text-slate-900">
@@ -247,7 +247,7 @@ export default function DriveClient({
             <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all ${
-                  storagePct >= 90 ? "bg-rose-600" : "bg-indigo-600"
+                  storagePct >= 90 ? "bg-rose-600" : "bg-blue-600"
                 }`}
                 style={{ width: `${Math.max(storagePct, used > 0 ? 3 : 0)}%` }}
               />
@@ -264,7 +264,7 @@ export default function DriveClient({
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <Zap className="w-4 h-4 text-indigo-600" />
+              <Zap className="w-4 h-4 text-blue-600" />
               Plans &amp; Document Limits
             </h2>
             <span className="text-xs text-slate-500">
@@ -284,9 +284,9 @@ export default function DriveClient({
                   key={p.id}
                   className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                     isCurrent
-                      ? "border-indigo-600 bg-indigo-50/40 shadow-xs ring-1 ring-indigo-600/20"
+                      ? "border-blue-600 bg-blue-50/40 shadow-xs ring-1 ring-blue-600/20"
                       : isPro
-                      ? "border-indigo-200 hover:border-indigo-300 bg-white"
+                      ? "border-blue-200 hover:border-blue-300 bg-white"
                       : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
                 >
@@ -296,11 +296,11 @@ export default function DriveClient({
                       <span
                         className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                           isCurrent
-                            ? "bg-indigo-600 text-white"
+                            ? "bg-blue-600 text-white"
                             : isPro
-                            ? "bg-indigo-100 text-indigo-800"
+                            ? "bg-blue-100 text-blue-800"
                             : isEnt
-                            ? "bg-purple-100 text-purple-800"
+                            ? "bg-blue-100 text-blue-800"
                             : isVault
                             ? "bg-amber-100 text-amber-900"
                             : "bg-slate-100 text-slate-600"
@@ -312,7 +312,7 @@ export default function DriveClient({
 
                     <div>
                       <div className="text-lg font-black text-slate-900">{p.priceLabel}</div>
-                      <div className="text-xs text-indigo-700 font-semibold mt-0.5">
+                      <div className="text-xs text-blue-700 font-semibold mt-0.5">
                         {p.storageLabel} • {p.monthlyDocLimit === -1 ? "Custom document limit" : `${p.monthlyDocLimit} docs/month`}
                       </div>
                     </div>
@@ -332,9 +332,9 @@ export default function DriveClient({
                       <button
                         type="button"
                         disabled
-                        className="w-full py-2.5 rounded-xl bg-indigo-100 text-indigo-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-default"
+                        className="w-full py-2.5 rounded-xl bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center gap-1.5 cursor-default"
                       >
-                        <CheckCircle2 className="w-4 h-4 text-indigo-600" />
+                        <CheckCircle2 className="w-4 h-4 text-blue-600" />
                         Current Plan
                       </button>
                     ) : p.contactOnly ? (
@@ -352,9 +352,9 @@ export default function DriveClient({
                         disabled={upgradingTier !== null}
                         className={`w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
                           isPro
-                            ? "bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm shadow-indigo-600/20"
+                            ? "bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-600/20"
                             : isEnt
-                            ? "bg-purple-700 hover:bg-purple-800 text-white shadow-sm shadow-purple-700/20"
+                            ? "bg-blue-700 hover:bg-blue-800 text-white shadow-sm shadow-blue-700/20"
                             : isVault
                             ? "bg-amber-700 hover:bg-amber-800 text-white shadow-sm shadow-amber-700/20"
                             : "bg-slate-900 hover:bg-slate-800 text-white shadow-xs"
@@ -382,7 +382,7 @@ export default function DriveClient({
       <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
         <div className="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
           <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-600" />
+            <Layers className="w-4 h-4 text-blue-600" />
             Stored Cloud Documents ({filtered.length})
           </div>
           <div className="relative max-w-xs w-full">
@@ -392,7 +392,7 @@ export default function DriveClient({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search files in Drive..."
-              className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600/20 shadow-2xs"
+              className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 shadow-2xs"
             />
           </div>
         </div>
@@ -409,7 +409,7 @@ export default function DriveClient({
                 className="p-4 flex items-center justify-between gap-3 hover:bg-slate-50 transition"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100/80 text-indigo-700 flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100/80 text-blue-700 flex items-center justify-center shrink-0">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
@@ -417,7 +417,7 @@ export default function DriveClient({
                       {f.name}
                     </div>
                     <div className="text-xs text-slate-500 flex gap-2">
-                      <span className="font-semibold text-indigo-700">{f.kind}</span>
+                      <span className="font-semibold text-blue-700">{f.kind}</span>
                       {f.sizeBytes > 0 && <span>• {formatBytes(f.sizeBytes)}</span>}
                       <span>• {new Date(f.createdAt).toLocaleDateString()}</span>
                     </div>

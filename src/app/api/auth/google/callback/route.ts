@@ -6,12 +6,14 @@ import { PLANS } from "@/lib/plans";
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { canUseGoogleIdentity } from "@/lib/google-link-policy";
+import { getPublicOrigin } from "@/lib/public-origin";
 
 type GoogleProfile = { sub?: string; email?: string; email_verified?: boolean; name?: string; aud?: string; iss?: string };
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, url.origin));
+  const publicOrigin = getPublicOrigin(req);
+  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, publicOrigin));
   try {
     const jar = await cookies();
     const state = url.searchParams.get("state");
@@ -23,7 +25,7 @@ export async function GET(req: Request) {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
     if (!code || !clientId || !clientSecret) return fail("google-unconfigured");
-    const redirectUri = new URL("/api/auth/google/callback", process.env.NEXT_PUBLIC_APP_URL || url.origin).toString();
+    const redirectUri = new URL("/api/auth/google/callback", publicOrigin).toString();
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: "authorization_code" }), cache: "no-store" });
     if (!tokenResponse.ok) return fail("google-failed");
     const token = await tokenResponse.json() as { id_token?: string };
@@ -89,7 +91,7 @@ export async function GET(req: Request) {
     }
     const session = createSessionToken({ userId: user.id, email: user.email, role: user.role, sessionVersion: user.sessionVersion });
     await setSessionCookie(session);
-    const response = NextResponse.redirect(new URL(linking ? "/settings?google=linked" : "/dashboard", process.env.NEXT_PUBLIC_APP_URL || url.origin));
+    const response = NextResponse.redirect(new URL(linking ? "/settings?google=linked" : "/dashboard", publicOrigin));
     for (const name of ["sr_google_state", "sr_google_link"]) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
   } catch { return fail("google-failed"); }
