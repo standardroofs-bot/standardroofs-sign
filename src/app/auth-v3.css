@@ -57,6 +57,26 @@
 .auth-page .auth-return{margin-top:17px;font-size:9px}
 .auth-page .auth-footer{max-width:1210px;color:#8996a5;font-size:8px}
 .auth-page :focus-visible{outline:2px solid #5593e8;outline-offset:3px}
+/* Match the site typography and keep account setup comfortable to read. */
+.auth-page{font-family:"Segoe UI Variable","Segoe UI",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;text-rendering:optimizeLegibility;font-kerning:normal}
+.auth-page .auth-top-nav a{font-size:12px}
+.auth-page .auth-kicker{font-size:10px;letter-spacing:.08em}
+.auth-page .auth-aside h1{font-family:inherit;font-weight:650;letter-spacing:-.045em}
+.auth-page .auth-aside-content>p{font-size:14px;line-height:1.7}
+.auth-page .auth-assurances{font-size:11px;line-height:1.5}
+.auth-page .auth-aside-foot{font-size:10px}
+.auth-page .auth-heading h2{font-family:inherit;font-size:32px;font-weight:650;letter-spacing:-.045em;line-height:1.1}
+.auth-page .auth-heading p{font-size:13px;line-height:1.6}
+.auth-page .auth-google,.auth-page .auth-submit,.auth-page .auth-secondary{font-size:13px}
+.auth-page .auth-divider{font-size:11px}
+.auth-page .auth-label,.auth-page .auth-label-row{font-size:12px}
+.auth-page .auth-label-row a{font-size:12px}
+.auth-page .auth-input,.auth-page .auth-form input,.auth-page .auth-form select,.auth-page .auth-form textarea{font-size:14px}
+.auth-page .auth-account-type button{font-size:12px}
+.auth-page .auth-links{font-size:11px;line-height:1.5}
+.auth-page .auth-return{font-size:12px}
+.auth-page .auth-legal{font-size:10px;line-height:1.6}
+.auth-page .auth-footer{font-size:10px}
 @media(max-width:780px){
  .auth-page{padding:15px 14px 12px}
  .auth-page .auth-top{margin-bottom:13px}
@@ -88,3 +108,47 @@
  .auth-page .auth-footer>span:last-child{max-width:145px;text-align:right}
 }
 @media(prefers-reduced-motion:reduce){.auth-page *,.auth-page *:before,.auth-page *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* === V4 Auth Surface Polish === */
+.auth-page {
+  background: radial-gradient(ellipse at 18% 12%, #e0ecff 0%, #f1f5f9 45%, #f8fafc 100%);
+}
+.auth-page .auth-layout {
+  border-radius: 16px;
+  overflow: hidden;
+  border-color: rgba(203, 213, 225, 0.85);
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.1);
+}
+.auth-page .auth-top-nav .auth-back {
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+}
+.auth-page .auth-google,
+.auth-page .auth-submit,
+.auth-page .auth-secondary,
+.auth-page .auth-input,
+.auth-page .auth-form input,
+.auth-page .auth-form select,
+.auth-page .auth-form textarea {
+  border-radius: 8px;
+}
+.auth-page .auth-submit {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: rgba(147, 197, 253, 0.4);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.auth-page .auth-submit:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 14px 28px rgba(59, 130, 246, 0.36);
+}
+.auth-page .auth-account-type {
+  border-radius: 10px;
+}
+.auth-page .auth-account-type button {
+  border-radius: 7px;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}

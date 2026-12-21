@@ -33,7 +33,8 @@
     "**/*.tsx",
     ".next-preview-3032/types/**/*.ts",
     ".next/types/**/*.ts",
-    "next-env.d.ts"
+    "next-env.d.ts",
+    ".next-preview-v5/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

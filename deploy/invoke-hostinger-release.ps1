@@ -14,9 +14,9 @@ $ErrorActionPreference = 'Stop'
 $state = Get-Content -LiteralPath (Join-Path $PSScriptRoot '.hostinger-release-state.json') -Raw | ConvertFrom-Json
 $base = '/root/standard-esign-pg18-client-20261216'
 if ($state.backup -notmatch '^/var/backups/standard-esign/[0-9]{8}T[0-9]{9}Z$' -or
-    $state.ops -ne "$base/upload-20261216T065030247Z/hostinger-release-ops.cjs" -or
+    $state.ops -ne "$base/upload-20261221T073808320Z/hostinger-release-ops.cjs" -or
     $state.runner -ne "$base/bin/run-release" -or
-    $state.archiveSha256 -ne '5a13709456207b437d80d3a068949b7c6c9762091eb6a9b59d4c88f7ecea9356') {
+    $state.archiveSha256 -ne '405b668b2210e064a56cf212847e1db8c7d766c0a68e8b3c60ec3798b63473f2') {
   throw 'Unexpected release state. Review it privately.'
 }
 $prefix = "$($state.runner) $($state.ops)"
@@ -39,6 +39,10 @@ switch ($Action) {
   }
 }
 $sshOptions = @('-o','StrictHostKeyChecking=ask','-o','PubkeyAuthentication=no','-o','PreferredAuthentications=password','-o','NumberOfPasswordPrompts=1')
+if ($Action -eq 'Cutover') {
+  & scp @sshOptions -P 22 (Join-Path $PSScriptRoot 'hostinger-release-ops.cjs') "root@200.97.178.87:$($state.ops)"
+  if ($LASTEXITCODE -ne 0) { throw 'Could not upload the cutover helper. The live site was not changed.' }
+}
 if ($Action -eq 'RotateAdmin') {
   & ssh @sshOptions -t -p 22 root@200.97.178.87 $remote
 } else {

@@ -18,9 +18,9 @@ async function collect(relative, extensions) {
     else if (entry.isFile() && extensions.has(path.extname(entry.name).toLowerCase())) files.push(name);
   }
 }
-await collect("src", new Set([".ts", ".tsx", ".css", ".svg", ".json"]));
+await collect("src", new Set([".ts", ".tsx", ".css", ".svg", ".json", ".html"]));
 await collect("tests", new Set([".ts", ".mjs"]));
-await collect("public", new Set([".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".pdf", ".mjs", ".woff", ".woff2"]));
+await collect("public", new Set([".svg", ".png", ".jpg", ".jpeg", ".webp", ".ico", ".pdf", ".js", ".mjs", ".css", ".gif", ".woff", ".woff2"]));
 await collect("deploy/migrations", new Set([".sql"]));
 await mkdir(target, { recursive: true });
 const manifest = [];

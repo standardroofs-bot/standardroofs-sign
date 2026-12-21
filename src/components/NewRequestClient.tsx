@@ -87,7 +87,7 @@ export default function NewRequestClient({
     "EMAIL",
     "SMS",
   ]);
-  const [requireSelfie, setRequireSelfie] = useState(true);
+  const [requireSelfie, setRequireSelfie] = useState(false);
   const [requireGps, setRequireGps] = useState(false);
   const [isConfidential, setIsConfidential] = useState(false);
   const [accessPasscode, setAccessPasscode] = useState("");

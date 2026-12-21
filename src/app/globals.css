@@ -143,3 +143,11 @@
 .signup-form{gap:13px}.auth-account-type{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid #e0e7f0;border-radius:10px;background:#f5f8fc}.auth-account-type button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:39px;border:1px solid transparent;border-radius:7px;background:transparent;color:#6b7c92;font-size:11px;font-weight:650;cursor:pointer}.auth-account-type button.is-active{border-color:#d8e3f1;background:white;color:#22599f;box-shadow:0 2px 5px #18365a0d}.auth-signup-name-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}.auth-field{position:relative}.auth-field>svg{position:absolute;left:13px;top:14px;color:#8797ac}.auth-field>input{padding-left:39px;padding-right:40px}.auth-field>input::placeholder{color:#a6b2c2}.auth-field .auth-password-toggle{right:8px}.auth-label span{color:#96a2b1;font-size:9px;font-weight:450}.auth-credit-note{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px;border-radius:8px;background:#f2f7ff;color:#55729a;font-size:10px}.auth-credit-note svg{flex:none;color:#3471bd}.auth-signin-prompt{margin:8px 0 0;text-align:center;color:#77879a;font-size:11px}.auth-signin-prompt a{color:#2d66ae;font-weight:650;text-decoration:none}.auth-signin-prompt a:hover,.auth-top-nav>a:hover{text-decoration:underline}
 @media(max-width:780px){.auth-top{align-items:flex-start}.auth-top-nav{gap:1px}.auth-top-nav>a{padding:8px 7px;font-size:10px}.auth-top-nav .auth-back{display:none}.auth-signup-name-row{gap:8px}}
 @media(max-width:440px){.auth-page{padding-inline:12px}.auth-top{gap:8px}.auth-brand{font-size:14px}.auth-brand>span{width:30px;height:30px}.auth-top-nav>a{padding:7px 6px;font-size:9px}.auth-panel-wrap{padding:25px 15px}.auth-signup-name-row{grid-template-columns:1fr}.auth-signup-name-row>div+div{margin-top:11px}}
+:root {
+  --font-inter: Arial, Helvetica, sans-serif;
+  --font-jakarta: Arial, Helvetica, sans-serif;
+}
+
+
+/* Use native UI fonts with proper kerning for smoother, less compressed interface text. */
+:root{--font-sans:"Segoe UI Variable","Segoe UI",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-kerning:normal;font-optical-sizing:auto;text-rendering:optimizeLegibility}
