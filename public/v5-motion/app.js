@@ -57,7 +57,7 @@ const faqs=[
 ['How are completed documents verified?','Every completed document stores the final signed PDF, SHA-256 cryptographic hash, completion certificate, QR verification code, IP/device metadata, and tamper-evident event history.'],
 ['Is this UIDAI Aadhaar eSign?','No. Standard eSignature supports standard electronic signature workflows (designed with the IT Act, 2000 in mind). Selfie verification and GPS capture are optional evidence layers and do not constitute regulated UIDAI Aadhaar eSign, which can be integrated via an authorized provider in a future phase.']
 ];
-$('#faq-list').innerHTML=faqs.map(([q,a],i)=>`<details${i===0?' open':''}><summary><strong class="faq-q">${q}</strong><i class="faq-toggle" aria-hidden="true"></i></summary><div class="faq-answer"><p>${a}</p></div></details>`).join('');
+$('#faq-list').innerHTML=faqs.map(([q,a])=>`<details class="faq-mockup-item"><summary class="faq-mockup-q">${q}</summary><p class="faq-mockup-a">${a}</p></details>`).join('');
 const v5AuthController=new AbortController();window.addEventListener('v5dispose',()=>v5AuthController.abort(),{once:true});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-auth]');if(a){e.preventDefault();const routes={login:'/login',signup:'/signup',contact:'/contact',recover:'/forgot-password'};window.location.assign(routes[a.dataset.auth]||'/signup');}},{signal:v5AuthController.signal});
 $$('[data-integration]').forEach(b=>b.addEventListener('click',()=>window.location.assign('/integrations')));

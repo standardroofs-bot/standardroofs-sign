@@ -6,7 +6,7 @@ const { spawnSync } = require("node:child_process");
 const backups = "/var/backups/standard-esign";
 const releases = "/var/www/standard-esign-releases";
 const upload = "/root/standard-esign-pg18-client-20261216/upload-20261221T073808320Z";
-const expected = "d29ce72283d80c44b046b4ce6908df1d6ec5613602cfb44853b3a9c4c714c11c";
+const expected = "748a5141274ceeb964385ef5506c1da86cc73ae6ee899500c15a6a42efc90d1c";
 const say = (key, value) => console.log(key + "=" + value);
 const exists = (p) => { try { return fs.statSync(p).isFile(); } catch { return false; } };
 const entries = (p) => { try { return fs.readdirSync(p, { withFileTypes: true }); } catch { return []; } };
@@ -45,8 +45,8 @@ function classify(file) {
   finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 async function main() {
-  say("archive_integrity", exists(upload + "/standard-esign-20261221T113713828Z.tar.gz") &&
-    await hash(upload + "/standard-esign-20261221T113713828Z.tar.gz") === expected ? "verified" : "review_required");
+  say("archive_integrity", exists(upload + "/standard-esign-20261221T121704273Z.tar.gz") &&
+    await hash(upload + "/standard-esign-20261221T121704273Z.tar.gz") === expected ? "verified" : "review_required");
   try {
     const r = await fetch("http://127.0.0.1:3030/api/health", { signal: AbortSignal.timeout(10000) });
     say("production_health_http", r.status);
