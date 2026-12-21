@@ -75,17 +75,19 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           <Link
             className="v4-brand"
             href="/"
+            aria-label="Standard eSignature Home"
             onClick={() => {
               setOpen(null);
               setMobileOpen(false);
             }}
           >
-            <span className="v4-brand-mark">
-              <FileSignature size={16} />
+            <span className="v4-brand-mark" aria-hidden="true">
+              <FileSignature size={20} strokeWidth={2.2} />
             </span>
-            <b>
-              standard<span>esignature</span>
-            </b>
+            <span className="v4-brand-text">
+              <strong className="v4-brand-primary">Standard</strong>
+              <strong className="v4-brand-accent">eSignature</strong>
+            </span>
           </Link>
 
           <nav className="v4-nav-main" aria-label="Main navigation">
@@ -93,13 +95,15 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               <button
                 key={label}
                 type="button"
+                className={open === label ? "is-open" : ""}
                 aria-expanded={open === label}
                 aria-controls="v4-mega-menu"
+                onMouseEnter={() => setOpen(label)}
                 onClick={() => setOpen(open === label ? null : label)}
               >
                 {label}
                 <ChevronDown
-                  size={13}
+                  size={14}
                   style={{
                     transform: open === label ? "rotate(180deg)" : "rotate(0deg)",
                     transition: "transform 0.2s ease",
@@ -107,9 +111,18 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
                 />
               </button>
             ))}
-            <Link href="/integrations">Integrations</Link>
-            <Link href="/pricing">Pricing</Link>
-            <Link href="/enterprise">Enterprise</Link>
+            <Link href="/integrations" className={pathname === "/integrations" ? "is-active" : ""}>
+              Integrations
+            </Link>
+            <Link href="/pricing" className={pathname === "/pricing" ? "is-active" : ""}>
+              Pricing
+            </Link>
+            <Link href="/security" className={pathname === "/security" ? "is-active" : ""}>
+              Security
+            </Link>
+            <Link href="/enterprise" className={pathname === "/enterprise" ? "is-active" : ""}>
+              Enterprise
+            </Link>
           </nav>
 
           <div className="v4-nav-actions">
@@ -117,7 +130,8 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               Log in
             </Link>
             <Link className="v4-nav-cta" href="/signup">
-              Start free
+              <span>Start free</span>
+              <ArrowUpRight size={15} strokeWidth={2.4} />
             </Link>
           </div>
 
