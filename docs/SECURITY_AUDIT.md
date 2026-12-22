@@ -37,6 +37,35 @@ This is an initial source/configuration and dependency review of the current wor
 
 Before production launch, configure a unique `APP_SECRET` of at least 32 bytes, set Razorpay mode and matching credentials, disable demo billing, verify persistent private object storage, rotate any previously exposed production credentials, verify the formerly rendered bootstrap account is rotated/revoked, and rerun both npm audits when registry connectivity is available.
 
+## Focused application review — 19 December 2026
+
+### Fixes made in source
+
+- Request deletion is now limited to organization owners/admins and draft requests. Sent/completed records cannot be deleted through this endpoint, and the deletion is conditional on the request remaining a draft.
+- Signer PDF downloads reject rejected/expired requests and elapsed signing links (completed records remain available to their signer link).
+- Public document verification no longer returns signer names or project/document titles. Uploaded verification PDFs are capped at 10 MiB.
+- WhatsApp delivery receipts are matched to an organization configured with the event's phone-number ID and applied only when exactly one active signer matches in that organization. Ambiguous receipts are ignored.
+- Explicit R2 mode now fails closed when document operations fail; it no longer writes or reads a second local copy silently.
+- Public account signup requires a 12-character password and hashes it with bcrypt cost 12. This does not affect existing password accounts or Google sign-in.
+- Added standard browser security headers, including HSTS, frame protection, MIME sniffing protection, referrer policy, and a camera/geolocation permissions policy. A Content Security Policy has not been added because current third-party/app script requirements have not yet been mapped.
+- Corrected the FAQ grid so its columns plus gap fit the available width. Removed the illustrative API/roadmap section and link from the homepage and removed the duplicate eight-step signing list.
+- The real-estate page now says this workflow is not for sale deeds or conveyance of immovable property.
+
+### Remaining security and privacy work
+
+- Login, signup, OTP, geocoding, upload, and webhook endpoints need a production-grade distributed rate limiter and abuse monitoring. No shared limiter was found in this repository review.
+- Public signup does not require email verification. Decide the account-verification and abuse controls before scaling public access.
+- Request/template mutation authorization needs a full role matrix review. Several existing routes authorize any organization member for template edits/deletes; this review did not change those semantics because the UI/workflow permissions are not fully specified.
+- Signer tokens are bearer credentials. Their confidentiality, revocation behavior, logs/referrer exposure, and controls for completed-document links need a dedicated review.
+- Selfie/GPS evidence is stored on signer records and may be embedded in PDFs. Production retention, deletion, staff access logs, encryption-at-rest, processor locations, and consent/withdrawal behavior remain unverified. The `liveSelfieCaptured` flag is client supplied and is not liveness or identity proof.
+- The Privacy and Terms pages remain explicitly marked drafts. Company identity, processors/subprocessors, cross-border transfer posture, data retention/deletion schedule, support/privacy contact, billing/refund rules, and governing-law clauses require operator confirmation and legal review before publication. Do not present them as finalized.
+- Current deployment state, database backup integrity, production headers, object-storage policies, secrets rotation, and live endpoint behavior have not been verified in this source-only pass.
+- `npm run test:security` passed (5 tests), `npm run test:unit` passed (12 tests), and `tsc --noEmit` passed. `npm run lint` could not run because ESLint is not installed in the current workspace (`eslint` command unavailable). `npm run build` was attempted and failed because Next.js could not fetch Inter from Google Fonts (`ENOTFOUND fonts.googleapis.com`). Route-level integration tests have not been run for this change set.
+
+### India scope note
+
+The DPDP Act commencement notification (G.S.R. 843(E), 13 November 2025) schedules the main operational provisions 18 months after publication, i.e. 13 May 2027. The DPDP Rules notification (G.S.R. 846(E), same date) schedules Rules 3, 5–16, 22 and 23 on the same 18-month timetable. Treat the date as a readiness deadline, not as permission to defer transparent handling of personal data. The IT Act First Schedule excludes contracts for sale/conveyance of immovable property (and interests in such property) from the Act; obtain Indian counsel advice for document-specific registration and signature requirements.
+
 ## Phase A+/B follow-up — 14 December 2026
 
 - Session token signing/verification is extracted to `src/lib/session-token.ts` and tested for valid round-trip, tampering, malformed extra segments, expiration and production fail-closed behavior. The HMAC comparison remains constant-time. Unit tests pass.

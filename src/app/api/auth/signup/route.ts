@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
@@ -19,9 +20,9 @@ export async function POST(req: Request) {
       companyName = `${name || "Personal"} (Workspace)`;
     }
 
-    if (!name || !email || password.length < 6) {
+    if (!name || !email || password.length < 12) {
       return NextResponse.json(
-        { error: "Your Name, Email, and Password (min 6 chars) are required." },
+        { error: "Your name, email, and a password of at least 12 characters are required." },
         { status: 400 }
       );
     }
@@ -54,9 +55,9 @@ export async function POST(req: Request) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "")
         .slice(0, 32) || "workspace";
-    const slug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+    const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     const freePlan = PLANS.FREE;
 
     // Reset date 1 month from now

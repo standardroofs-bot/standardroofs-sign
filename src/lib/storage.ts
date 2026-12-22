@@ -71,7 +71,7 @@ export function isCloudflareR2Active(): boolean {
 }
 
 // -----------------------------------------------------------------------------
-// Core Save & Read Operations with Seamless Fallback
+// Core Save & Read Operations
 // -----------------------------------------------------------------------------
 export async function savePdfBuffer(
   subdir: "uploads" | "signed",
@@ -87,7 +87,8 @@ export async function savePdfBuffer(
   const s3 = getS3Client();
   const bucket = process.env.R2_BUCKET_NAME || "standard-esign-documents";
 
-  if (s3 && process.env.STORAGE_DRIVER === "r2") {
+  if (process.env.STORAGE_DRIVER === "r2") {
+    if (!s3) throw new Error("R2 storage is configured but its client is unavailable.");
     try {
       await s3.send(
         new PutObjectCommand({
@@ -103,7 +104,8 @@ export async function savePdfBuffer(
       );
       return { relativePath, hash, sizeBytes };
     } catch (err) {
-      console.error("Cloudflare R2 PutObject failed, falling back to local storage:", err);
+      console.error("Cloudflare R2 PutObject failed:", err);
+      throw new Error("Document storage is temporarily unavailable.");
     }
   }
 
@@ -123,7 +125,8 @@ export async function readPdfBuffer(relativePath: string): Promise<Buffer> {
   const s3 = getS3Client();
   const bucket = process.env.R2_BUCKET_NAME || "standard-esign-documents";
 
-  if (s3 && process.env.STORAGE_DRIVER === "r2") {
+  if (process.env.STORAGE_DRIVER === "r2") {
+    if (!s3) throw new Error("R2 storage is configured but its client is unavailable.");
     try {
       const response = await s3.send(
         new GetObjectCommand({
@@ -136,8 +139,10 @@ export async function readPdfBuffer(relativePath: string): Promise<Buffer> {
         return Buffer.from(bytes);
       }
     } catch (err) {
-      console.warn("Could not read from Cloudflare R2, falling back to local file:", err);
+      console.error("Could not read document from Cloudflare R2:", err);
+      throw new Error("Document storage is temporarily unavailable.");
     }
+    throw new Error("Document was not found in configured R2 storage.");
   }
 
   // Fallback / Default: Local File
@@ -149,7 +154,8 @@ export async function deletePdfBuffer(relativePath: string): Promise<void> {
   const s3 = getS3Client();
   const bucket = process.env.R2_BUCKET_NAME || "standard-esign-documents";
 
-  if (s3 && process.env.STORAGE_DRIVER === "r2") {
+  if (process.env.STORAGE_DRIVER === "r2") {
+    if (!s3) throw new Error("R2 storage is configured but its client is unavailable.");
     try {
       await s3.send(
         new DeleteObjectCommand({
@@ -157,9 +163,11 @@ export async function deletePdfBuffer(relativePath: string): Promise<void> {
           Key: relativePath,
         })
       );
-    } catch {
-      // Ignore deletion errors on remote
+    } catch (err) {
+      console.error("Could not delete document from Cloudflare R2:", err);
+      throw new Error("Document storage is temporarily unavailable.");
     }
+    return;
   }
 
   try {

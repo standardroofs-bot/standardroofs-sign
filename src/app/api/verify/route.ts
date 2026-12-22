@@ -5,10 +5,10 @@ import { matchesSha256 } from "@/lib/document-verification";
 
 async function verifyDocument(hashToFind: string, idToFind: string) {
   const match = idToFind
-    ? await prisma.signatureRequest.findUnique({ where: { id: idToFind }, include: { signers: { orderBy: { orderIndex: "asc" }, select: { role: true, name: true, status: true, signedAt: true } } } })
+    ? await prisma.signatureRequest.findUnique({ where: { id: idToFind }, include: { signers: { orderBy: { orderIndex: "asc" }, select: { role: true, status: true, signedAt: true } } } })
     : await prisma.signatureRequest.findFirst({
         where: { OR: [{ signedHash: hashToFind }, { originalHash: hashToFind }] },
-        include: { signers: { orderBy: { orderIndex: "asc" }, select: { role: true, name: true, status: true, signedAt: true } } },
+        include: { signers: { orderBy: { orderIndex: "asc" }, select: { role: true, status: true, signedAt: true } } },
       });
 
   if (!match) return { verified: false, hash: hashToFind || undefined };
@@ -41,9 +41,6 @@ async function verifyDocument(hashToFind: string, idToFind: string) {
     integrity: verified ? "MATCH" : "MISMATCH",
     request: {
       id: match.id,
-      title: match.title,
-      projectName: match.projectName,
-      category: match.category,
       status: match.status,
       completedAt: match.completedAt,
       originalHash: match.originalHash,
@@ -72,9 +69,14 @@ export async function POST(req: Request) {
     let hashToFind = "";
     let idToFind = "";
     if (contentType.includes("multipart/form-data")) {
+      const contentLength = Number(req.headers.get("content-length") || 0);
+      if (contentLength > 12 * 1024 * 1024) return NextResponse.json({ error: "PDF must be 10 MB or smaller." }, { status: 413 });
       const formData = await req.formData();
       const file = formData.get("file");
-      if (file instanceof File) hashToFind = sha256Buffer(Buffer.from(await file.arrayBuffer()));
+      if (file instanceof File) {
+        if (file.size > 10 * 1024 * 1024) return NextResponse.json({ error: "PDF must be 10 MB or smaller." }, { status: 413 });
+        hashToFind = sha256Buffer(Buffer.from(await file.arrayBuffer()));
+      }
       idToFind = String(formData.get("requestId") || "").trim();
     } else {
       const body = await req.json();

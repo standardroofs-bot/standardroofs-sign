@@ -52,6 +52,7 @@ export async function GET(req: Request) {
     }
     const email = profile.email.toLowerCase();
     let user = await prisma.user.findFirst({ where: { OR: [{ googleSubject: profile.sub }, { email }] } });
+    let isNewUser = false;
     if (linking && !user) return fail("google-link-required", "link_lookup", 404, "user_not_found", "No existing user found to link");
     if (!user) {
       const name = profile.name?.trim().slice(0, 120) || email.split("@")[0] || "New customer";
@@ -88,6 +89,7 @@ export async function GET(req: Request) {
           return newUser;
         });
         user = created;
+        isNewUser = true;
       } catch (createErr) {
         // A concurrent OAuth callback may have created the same verified email first.
         user = await prisma.user.findUnique({ where: { email } });
@@ -107,8 +109,9 @@ export async function GET(req: Request) {
     }
     const session = createSessionToken({ userId: user.id, email: user.email, role: user.role, sessionVersion: user.sessionVersion });
     await setSessionCookie(session);
-    console.info("[google-oauth] success", { userId: user.id, linking, publicOrigin });
-    const response = NextResponse.redirect(new URL(linking ? "/settings?google=linked" : "/dashboard", publicOrigin));
+    console.info("[google-oauth] success", { userId: user.id, linking, isNewUser, publicOrigin });
+    const destination = linking ? "/settings?google=linked" : isNewUser ? "/onboarding" : "/dashboard";
+    const response = NextResponse.redirect(new URL(destination, publicOrigin));
     for (const name of ["sr_google_state", "sr_google_link"]) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
   } catch (err) {

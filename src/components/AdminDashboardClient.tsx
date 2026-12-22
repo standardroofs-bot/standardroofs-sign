@@ -302,8 +302,8 @@ export default function AdminDashboardClient({
 
   async function handleResetMemberPassword(orgId: string, userId: string, userEmail: string) {
     const pwd = (resetPasswords[userId] || "").trim();
-    if (pwd.length < 6) {
-      setFeedback("Password must be at least 6 characters.");
+    if (pwd.length < 12) {
+      setFeedback("Password must be at least 12 characters.");
       return;
     }
     setResettingUserId(userId);
@@ -1055,7 +1055,7 @@ export default function AdminDashboardClient({
                           <div className="flex items-center gap-2 pt-1">
                             <input
                               type="text"
-                              placeholder="Enter new password (min 6 chars)"
+                              placeholder="Enter new password (min 12 chars)"
                               value={resetPasswords[m.id] || ""}
                               onChange={(e) =>
                                 setResetPasswords((prev) => ({ ...prev, [m.id]: e.target.value }))

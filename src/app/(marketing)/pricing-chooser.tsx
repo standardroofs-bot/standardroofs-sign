@@ -69,7 +69,7 @@ const GROUPS: FeatureGroup[] = [
     title: "Identity & Verification",
     icon: ShieldCheck,
     rows: [
-      { label: "Optional live Selfie capture", values: ["Included", "Included", "Included", "Included"] },
+      { label: "Optional selfie evidence", values: ["Included", "Included", "Included", "Included"] },
       { label: "Optional GPS location stamp", values: ["Included", "Included", "Included", "Included"] },
       { label: "SHA-256 tamper-evident hash", values: ["Included", "Included", "Included", "Included"] },
       { label: "QR verification & audit certificate", values: ["Included", "Included", "Included", "Included"] },

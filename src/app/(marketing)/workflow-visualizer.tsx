@@ -45,7 +45,7 @@ const steps = [
     title: "Selfie & GPS Verify",
     subtitle: "Consent-based proof",
     description:
-      "When enabled by the sender, signers capture a live selfie and GPS location with transparent consent before signing.",
+      "When enabled by the sender, signers capture selfie and location evidence when requested by the sender and accepted by the signer before signing.",
     icon: Camera,
     badge: "Consent & Location Verified",
     detailTitle: "Signer Identity Context",
@@ -211,7 +211,7 @@ export function WorkflowVisualizer() {
                   <div className="v3-wf-verify-chip">
                     <Camera size={18} />
                     <div>
-                      <b>Live Selfie Captured</b>
+                      <b>Selfie evidence provided</b>
                       <small>Consent granted · 10:41 AM IST</small>
                     </div>
                   </div>

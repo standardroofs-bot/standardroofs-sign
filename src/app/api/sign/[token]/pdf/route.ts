@@ -21,6 +21,11 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  if (signer.request.status === "REJECTED" || signer.request.status === "EXPIRED" ||
+      (signer.request.expiresAt && signer.request.expiresAt <= new Date() && signer.request.status !== "COMPLETED")) {
+    return NextResponse.json({ error: "This signing link is no longer active." }, { status: 410, headers: { "Cache-Control": "no-store" } });
+  }
+
   // Security gate: Confidential document requires passcode verification before serving PDF bytes
   const actualPasscode = signer.accessPasscode || signer.request.accessPasscode;
   if (actualPasscode && !signer.passcodeVerifiedAt && signer.status !== "SIGNED") {

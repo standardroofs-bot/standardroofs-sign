@@ -330,7 +330,7 @@ html,body,.v5-home,.marketing-site,.v4-site,.v3-site{font-family:var(--font-inte
 
 /* Mockup-exact FAQ section (centered, wide, clean hairline accordion, zero boxy cards) */
 #faq.faq-section{display:block!important;width:100%!important;padding:88px 0!important;background:#f7faff!important;border-top:1px solid #e6edf7!important;overflow:visible!important}
-#faq .faq-mockup-wrap{display:grid!important;grid-template-columns:minmax(260px,38%) minmax(0,62%)!important;gap:clamp(32px,5vw,72px)!important;align-items:start!important;width:min(1180px,calc(100% - 64px))!important;max-width:1180px!important;margin:0 auto!important;padding:0!important;position:static!important;transform:none!important;left:auto!important;right:auto!important;box-sizing:border-box!important}
+#faq .faq-mockup-wrap{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;gap:clamp(32px,5vw,72px)!important;align-items:start!important;width:min(1180px,calc(100% - 64px))!important;max-width:1180px!important;margin:0 auto!important;padding:0!important;position:static!important;transform:none!important;left:auto!important;right:auto!important;box-sizing:border-box!important}
 #faq .faq-mockup-left{min-width:0!important;max-width:420px!important;width:100%!important;text-align:left!important}
 #faq .faq-mockup-kicker{font-size:12px!important;font-weight:700!important;letter-spacing:.12em!important;color:#2b59a2!important;text-transform:uppercase!important;margin:0 0 14px!important;background:none!important;border:0!important;padding:0!important}
 #faq .faq-mockup-left h2{font-size:clamp(44px,4.8vw,68px)!important;font-weight:700!important;letter-spacing:-.045em!important;line-height:1.02!important;color:#0f172a!important;margin:0!important}

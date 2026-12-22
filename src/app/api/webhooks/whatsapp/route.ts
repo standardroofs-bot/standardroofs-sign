@@ -53,24 +53,34 @@ export async function POST(req: Request) {
     for (const entry of entries) {
       const changes = Array.isArray(entry?.changes) ? entry.changes : [];
       for (const change of changes) {
+        const phoneNumberId = String(change?.value?.metadata?.phone_number_id || "").trim();
+        if (!phoneNumberId) continue;
+        const organizations = await prisma.organization.findMany({
+          where: { whatsappPhoneNumberId: phoneNumberId },
+          select: { id: true },
+          take: 2,
+        });
+        if (organizations.length !== 1) continue;
+        const organization = organizations[0];
         const statuses = Array.isArray(change?.value?.statuses) ? change.value.statuses : [];
         for (const st of statuses) {
           const recipientPhone = String(st?.recipient_id || "").replace(/\D/g, "");
           const deliveryState = String(st?.status || "").toLowerCase(); // sent | delivered | read | failed
           if (!recipientPhone || !["sent", "delivered", "read", "failed"].includes(deliveryState)) continue;
 
-          // Find matching most recent signer by phone suffix
+          // Bind webhook events to the configured WhatsApp number and an unambiguous signer.
           const suffix = recipientPhone.slice(-10);
-          const signer = await prisma.signer.findFirst({
+          if (suffix.length < 8) continue;
+          const matches = await prisma.signer.findMany({
             where: {
               phone: { contains: suffix },
-              request: { status: { in: ["SENT", "DELIVERED", "VIEWED", "PENDING_SIGNATURE", "PARTIALLY_SIGNED"] } },
+              request: { organizationId: organization.id, status: { in: ["SENT", "DELIVERED", "VIEWED", "PENDING_SIGNATURE", "PARTIALLY_SIGNED"] } },
             },
-            orderBy: { id: "desc" },
+            take: 2,
             include: { request: { select: { id: true, status: true } } },
           });
-
-          if (!signer) continue;
+          if (matches.length !== 1) continue;
+          const signer = matches[0];
 
           const nextAction =
             deliveryState === "read"

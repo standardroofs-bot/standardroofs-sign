@@ -108,9 +108,9 @@ export async function PATCH(req: Request) {
     const title = String(body.title || "Team Member").trim();
     const role = body.role === "ADMIN" ? "ADMIN" : "STAFF";
 
-    if (!name || !email || password.length < 6) {
+    if (!name || !email || password.length < 12) {
       return NextResponse.json(
-        { error: "Name, valid email, and password (min 6 chars) are required." },
+        { error: "Name, valid email, and password (min 12 chars) are required." },
         { status: 400 }
       );
     }
@@ -118,7 +118,7 @@ export async function PATCH(req: Request) {
     let existingUser = await prisma.user.findUnique({ where: { email } });
 
     if (!existingUser) {
-      const passwordHash = await bcrypt.hash(password, 10);
+      const passwordHash = await bcrypt.hash(password, 12);
       existingUser = await prisma.user.create({
         data: {
           name,

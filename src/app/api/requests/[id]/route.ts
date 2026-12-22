@@ -91,7 +91,10 @@ export async function DELETE(
   }
 
   const { id } = await context.params;
-  const existing = await prisma.signatureRequest.findUnique({ where: { id } });
+  const existing = await prisma.signatureRequest.findUnique({
+    where: { id },
+    select: { id: true, organizationId: true, status: true },
+  });
   if (!existing) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
@@ -99,7 +102,21 @@ export async function DELETE(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  await prisma.signatureRequest.delete({ where: { id } });
+  const membership = await prisma.membership.findUnique({
+    where: { userId_organizationId: { userId: user.id, organizationId: existing.organizationId } },
+    select: { role: true },
+  });
+  if (!membership || !["OWNER", "ADMIN"].includes(membership.role)) {
+    return NextResponse.json({ error: "Only organization owners and admins can delete draft requests." }, { status: 403 });
+  }
+  if (existing.status !== "DRAFT") {
+    return NextResponse.json({ error: "Only draft requests can be deleted. Sent and completed records must be retained." }, { status: 409 });
+  }
+
+  const deleted = await prisma.signatureRequest.deleteMany({ where: { id, status: "DRAFT" } });
+  if (deleted.count !== 1) {
+    return NextResponse.json({ error: "The request changed before deletion. Refresh and try again." }, { status: 409 });
+  }
   return NextResponse.json({ ok: true });
 }
 

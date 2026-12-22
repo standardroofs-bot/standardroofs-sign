@@ -321,7 +321,7 @@ const workspaceTabs = [
     footerTitle: "Prepare once.",
     footerAccent: "Reuse forever.",
     footerCopy:
-      "Turn frequent contracts into reusable templates with pre-mapped signer roles and Selfie/GPS verification rules.",
+      "Turn frequent contracts into reusable templates with pre-mapped signer roles and optional selfie and location evidence.",
   },
   {
     key: "send",
@@ -806,7 +806,7 @@ export function SecurityDarkBand() {
               <Check size={15} /> Instant QR code &amp; SHA-256 hash verification
             </li>
             <li>
-              <Check size={15} /> Consent-based live Selfie &amp; GPS capture
+              <Check size={15} /> Optional selfie and location evidence
             </li>
             <li>
               <Check size={15} /> Section 65B audit activity &amp; completion certificate
@@ -840,7 +840,7 @@ const v4Plans = [
     features: [
       "10 documents every month",
       "WhatsApp & email links",
-      "Selfie & GPS verification",
+      "Selfie and location evidence",
       "Section 65B audit trail",
     ],
   },
@@ -1045,7 +1045,7 @@ const faqs = [
     a: "No. Signers tap the secure link on WhatsApp or email and sign directly in their mobile or desktop browser—zero downloads or sign-ups required.",
   },
   {
-    q: "How does Selfie and GPS verification work?",
+    q: "How does Selfie and location evidence work?",
     a: "When enabled by the sender, the signer is prompted with a clear consent flow to capture a live camera selfie and GPS coordinates before submitting their signature. Both are embedded in the audit record.",
   },
   {

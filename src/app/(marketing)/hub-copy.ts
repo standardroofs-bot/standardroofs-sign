@@ -101,7 +101,7 @@ export const extendedPages: Record<string, {
     primaryHref: "/contact", primaryLabel: "Request the demo", secondaryHref: "/pricing", secondaryLabel: "Review pricing",
   },
   privacy: {
-    eyebrow: "Privacy overview · draft",
+    eyebrow: "Privacy notice · implementation draft",
     title: "Privacy should be clear at every signing step.",
     introduction: "This draft describes the product data flows visible in the current application. It is not a final Privacy Policy and must be reviewed by qualified counsel and the service operator before public release.",
     sections: [
@@ -113,7 +113,7 @@ export const extendedPages: Record<string, {
     note: "This is an implementation draft, not legal advice or a complete notice. Do not publish as a final policy until the responsible company confirms and counsel reviews it.",
   },
   terms: {
-    eyebrow: "Terms overview · draft",
+    eyebrow: "Terms of service · implementation draft",
     title: "Use signing workflows with clear responsibilities.",
     introduction: "This draft outlines topics that the service terms must cover. It is not a binding agreement and is not ready for acceptance or production publication.",
     sections: [

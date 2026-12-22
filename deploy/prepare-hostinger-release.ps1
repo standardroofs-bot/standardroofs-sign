@@ -8,8 +8,8 @@ $server = 'root@200.97.178.87'
 $sshOptions = @('-o','StrictHostKeyChecking=ask','-o','PubkeyAuthentication=no','-o','PreferredAuthentications=password','-o','NumberOfPasswordPrompts=1')
 $base = '/root/standard-esign-pg18-client-20261216'
 $upload = "$base/upload-20261221T073808320Z"
-$archive = 'artifacts\release-packages\standard-esign-20261222T072712726Z.tar.gz'
-$sha = 'edfb70797bd6395e6e42d19bc1c69e7ccce5f51b0ee9b8eecdc5eb4771a91c4b'
+$archive = 'artifacts\release-packages\standard-esign-20261222T074309652Z.tar.gz'
+$sha = '656e058b763d8db8432e02a33c44103ca4df9e3cd3aba663753bdc558493093f'
 $stateFile = Join-Path $PSScriptRoot '.hostinger-release-state.json'
 if (($PrepareStage.IsPresent -and $ResumeStage.IsPresent) -or ($PrepareStage.IsPresent -and $RepairStage.IsPresent) -or
     ($ResumeStage.IsPresent -and $RepairStage.IsPresent)) { throw 'Choose one staging action.' }

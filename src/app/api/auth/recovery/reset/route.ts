@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const authorization = readResetAuthorization(String(body.resetAuthorization || ""));
     const password = String(body.password || "");
-    if (!authorization || password.length < 10) return NextResponse.json({ error: "Invalid reset authorization or password shorter than 10 characters." }, { status: 400 });
+    if (!authorization || password.length < 12) return NextResponse.json({ error: "Invalid reset authorization or password shorter than 12 characters." }, { status: 400 });
     const challenge = await prisma.passwordResetChallenge.findUnique({ where: { id: authorization.challengeId } });
     if (!challenge || challenge.consumedAt || challenge.expiresAt <= new Date() || challenge.attempts >= 5) return NextResponse.json({ error: "Invalid or expired reset authorization." }, { status: 400 });
     const hash = await bcrypt.hash(password, 12);

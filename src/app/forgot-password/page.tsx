@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
         <button className="auth-secondary" disabled={busy}>Verify code</button>
       </form>
     </> : <form className="auth-form" onSubmit={async (e) => { e.preventDefault(); const result = await call("/api/auth/recovery/reset", { resetAuthorization: authorization, password }); if (result) { setAuthorization(""); setNotice("Password updated. All previous sessions have been signed out."); } }}>
-      <label className="auth-label" htmlFor="new-password">New password (10+ characters)</label><div className="auth-input-wrap"><Lock size={17}/><input className="auth-input" id="new-password" type="password" minLength={10} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password"/></div><button className="auth-submit" disabled={busy}>{busy ? "Updating…" : "Update password"}<ArrowRight size={16}/></button>
+      <label className="auth-label" htmlFor="new-password">New password (12+ characters)</label><div className="auth-input-wrap"><Lock size={17}/><input className="auth-input" id="new-password" type="password" minLength={12} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password"/></div><button className="auth-submit" disabled={busy}>{busy ? "Updating…" : "Update password"}<ArrowRight size={16}/></button>
     </form>}
     <p className="auth-return"><Link href="/login">← Return to sign in</Link></p>
   </AuthFrame>;

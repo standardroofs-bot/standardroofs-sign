@@ -187,9 +187,9 @@ export async function PATCH(req: Request) {
   if (action === "set_user_password") {
     const targetUserId = String(body.userId || "").trim();
     const newPassword = String(body.password || "");
-    if (!targetUserId || newPassword.length < 6) {
+    if (!targetUserId || newPassword.length < 12) {
       return NextResponse.json(
-        { error: "Valid userId and password (min 6 chars) are required." },
+        { error: "Valid userId and password (min 12 chars) are required." },
         { status: 400 }
       );
     }
@@ -206,10 +206,10 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "User is not a member of this organization." }, { status: 404 });
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const passwordHash = await bcrypt.hash(newPassword, 12);
     await prisma.user.update({
       where: { id: targetUserId },
-      data: { passwordHash },
+      data: { passwordHash, sessionVersion: { increment: 1 } },
     });
 
     return NextResponse.json({ ok: true });
@@ -240,9 +240,9 @@ export async function POST(req: Request) {
     : "ADMIN";
   const orgMode = body.orgMode === "NEW" ? "NEW" : "EXISTING";
 
-  if (!name || !email || !email.includes("@") || password.length < 6) {
+  if (!name || !email || !email.includes("@") || password.length < 12) {
     return NextResponse.json(
-      { error: "Name, valid email ID, and password (min 6 characters) are required." },
+      { error: "Name, valid email ID, and password (min 12 characters) are required." },
       { status: 400 }
     );
   }
@@ -319,7 +319,7 @@ export async function POST(req: Request) {
     ? "OWNER"
     : "MEMBER";
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, 12);
   const createdUser = await prisma.user.create({
     data: {
       name,

@@ -129,14 +129,16 @@ export async function GET(
       requiresPasscode,
       isPasscodeVerified,
       requiredAttachments,
-      attachments,
+      // Attachment data URLs may contain identity documents. Keep them behind
+      // the same passcode gate as the document itself.
+      attachments: isPasscodeVerified ? attachments : [],
       signedHash: signer.request.signedHash,
       hasSignedPdf: Boolean(signer.request.signedPdfPath),
       finalizationPending,
       signers: signer.request.signers,
       fields: requiresPasscode && !isPasscodeVerified ? [] : fields,
     },
-  });
+  }, { headers: { "Cache-Control": "no-store, private", "Pragma": "no-cache", "Referrer-Policy": "no-referrer" } });
 }
 
 export async function POST(
