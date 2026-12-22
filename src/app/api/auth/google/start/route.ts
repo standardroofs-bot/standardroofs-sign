@@ -7,7 +7,7 @@ export async function GET(req: Request) {
   const publicOrigin = getPublicOrigin(req);
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   if (!clientId) {
-    console.error("[google-oauth] start_missing_client_id", { publicOrigin });
+    console.error("[GOOGLE_OAUTH_ERROR] start_missing_client_id", JSON.stringify({ status: 500, errorCode: "missing_client_id", message: publicOrigin }));
     return NextResponse.redirect(new URL("/login?error=google-unconfigured", publicOrigin));
   }
   const link = new URL(req.url).searchParams.get("link") === "1";
