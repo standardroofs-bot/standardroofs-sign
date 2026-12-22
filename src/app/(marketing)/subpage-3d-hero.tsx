@@ -487,28 +487,138 @@ function TeamsPacketScene({ label }: { label?: string }) {
 
 function IntegrationsOrbitalScene({ reduce }: { reduce: boolean }) {
   const channels = [
-    { name: "WhatsApp", icon: MessageCircle, pos: "top-0 left-1/2 -translate-x-1/2", color: "text-emerald-600 border-emerald-200" },
-    { name: "Email SMTP", icon: Mail, pos: "bottom-0 left-1/2 -translate-x-1/2", color: "text-blue-600 border-blue-200" },
-    { name: "SMS Gate", icon: Smartphone, pos: "left-0 top-1/2 -translate-y-1/2", color: "text-sky-600 border-sky-200" },
-    { name: "Webhooks", icon: Webhook, pos: "right-0 top-1/2 -translate-y-1/2", color: "text-blue-700 border-blue-200" },
+    {
+      name: "WhatsApp Business",
+      status: "Live",
+      statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      icon: MessageCircle,
+      iconClass: "bg-emerald-500 text-white",
+      pos: "left-0 top-2",
+      z: 52,
+    },
+    {
+      name: "Email SMTP",
+      status: "Live",
+      statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      icon: Mail,
+      iconClass: "bg-[#2563EB] text-white",
+      pos: "right-0 top-8",
+      z: 64,
+    },
+    {
+      name: "SMS Gateway",
+      status: "Live",
+      statusClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      icon: Smartphone,
+      iconClass: "bg-sky-500 text-white",
+      pos: "left-2 bottom-2",
+      z: 58,
+    },
+    {
+      name: "Webhooks / API",
+      status: "Roadmap",
+      statusClass: "bg-slate-100 text-slate-600 border-slate-200",
+      icon: Webhook,
+      iconClass: "bg-slate-700 text-white",
+      pos: "right-2 bottom-0",
+      z: 44,
+    },
   ];
   return (
-    <div className="relative flex h-[270px] w-[340px] items-center justify-center" style={{ transformStyle: "preserve-3d" }}>
-      <motion.div
-        animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 24, ease: "linear" }}
-        className="pointer-events-none absolute h-[220px] w-[220px] rounded-full border-2 border-dashed border-blue-300"
+    <div
+      className="relative flex h-[290px] w-full max-w-[430px] items-center justify-center"
+      style={{ transformStyle: "preserve-3d", transform: "rotateX(10deg) rotateY(-8deg)" }}
+    >
+      {/* Animated SVG light-pulse arcs radiating from core */}
+      <svg
+        viewBox="0 0 430 290"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="orbPulseBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.15" />
+            <stop offset="50%" stopColor="#3B82F6" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#93C5FD" stopOpacity="0.15" />
+          </linearGradient>
+        </defs>
+        <motion.path
+          d="M215 145 Q130 95 76 42"
+          fill="none"
+          stroke="url(#orbPulseBlue)"
+          strokeWidth="2.2"
+          strokeDasharray="6 6"
+          initial={reduce ? undefined : { strokeDashoffset: 0 }}
+          animate={reduce ? undefined : { strokeDashoffset: -48 }}
+          transition={{ repeat: Infinity, duration: 2.8, ease: "linear" }}
+        />
+        <motion.path
+          d="M215 145 Q295 100 350 56"
+          fill="none"
+          stroke="url(#orbPulseBlue)"
+          strokeWidth="2.2"
+          strokeDasharray="6 6"
+          initial={reduce ? undefined : { strokeDashoffset: 0 }}
+          animate={reduce ? undefined : { strokeDashoffset: -48 }}
+          transition={{ repeat: Infinity, duration: 3.1, ease: "linear" }}
+        />
+        <motion.path
+          d="M215 145 Q135 205 84 248"
+          fill="none"
+          stroke="url(#orbPulseBlue)"
+          strokeWidth="2.2"
+          strokeDasharray="6 6"
+          initial={reduce ? undefined : { strokeDashoffset: 0 }}
+          animate={reduce ? undefined : { strokeDashoffset: -48 }}
+          transition={{ repeat: Infinity, duration: 3.4, ease: "linear" }}
+        />
+        <motion.path
+          d="M215 145 Q300 205 348 250"
+          fill="none"
+          stroke="url(#orbPulseBlue)"
+          strokeWidth="2.2"
+          strokeDasharray="6 6"
+          initial={reduce ? undefined : { strokeDashoffset: 0 }}
+          animate={reduce ? undefined : { strokeDashoffset: -48 }}
+          transition={{ repeat: Infinity, duration: 3.7, ease: "linear" }}
+        />
+      </svg>
+
+      {/* Soft orbital halo */}
+      <div
+        className="pointer-events-none absolute h-[210px] w-[210px] rounded-full border border-blue-200/70 bg-blue-500/5"
+        style={{ transform: "translateZ(-10px)" }}
       />
-      <div className="z-10 grid h-20 w-20 place-items-center rounded-3xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-[0_18px_36px_rgba(37,99,235,0.4)]" style={{ transform: "translateZ(36px)" }}>
+
+      {/* Glowing metallic royal-blue core emblem */}
+      <div
+        className="relative z-10 grid h-20 w-20 place-items-center rounded-3xl border border-white/60 bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#1D4ED8] text-white shadow-[0_25px_50px_-12px_rgba(37,99,235,0.48),inset_0_2px_6px_rgba(255,255,255,0.45)]"
+        style={{ transform: "translateZ(36px)" }}
+      >
         <Sparkles size={30} />
       </div>
-      {channels.map((ch) => {
+
+      {/* 4 Staggered Z-depth glass channel cards */}
+      {channels.map((ch, idx) => {
         const Icon = ch.icon;
         return (
-          <div key={ch.name} className={`absolute ${ch.pos} inline-flex items-center gap-1.5 rounded-full border bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-xl ${ch.color}`} style={{ transform: "translateZ(60px)" }}>
-            <Icon size={14} />
-            {ch.name}
-          </div>
+          <motion.div
+            key={ch.name}
+            animate={reduce ? undefined : { y: [0, idx % 2 === 0 ? -5 : 5, 0] }}
+            transition={{ repeat: Infinity, duration: 4.2 + idx * 0.4, ease: "easeInOut" }}
+            className={`absolute ${ch.pos} flex items-center gap-2.5 rounded-2xl border border-white/80 bg-white/95 px-3.5 py-2.5 backdrop-blur-md shadow-[0_25px_50px_-12px_rgba(15,23,42,0.14),0_8px_20px_-6px_rgba(37,99,235,0.12)]`}
+            style={{ transform: `translateZ(${ch.z}px)` }}
+          >
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl shadow-sm ${ch.iconClass}`}>
+              <Icon size={15} />
+            </span>
+            <div className="min-w-0">
+              <div className="whitespace-nowrap text-xs font-bold text-slate-900">{ch.name}</div>
+              <span className={`mt-0.5 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-bold leading-none ${ch.statusClass}`}>
+                {ch.status}
+              </span>
+            </div>
+          </motion.div>
         );
       })}
     </div>

@@ -63,7 +63,7 @@ export const extendedPages: Record<string, {
     sections: [
       { title: "Prepare and send", description: "Create a request from a PDF template, add recipients and place fields before sending.", points: ["Choose a template in the workspace", "Check each signer’s email or mobile number", "Confirm signing order and verification settings"], status: "Guide" },
       { title: "Help a signer on mobile", description: "The signer can open the link in their phone browser. Camera and location permission prompts appear only when those checks are required.", points: ["Use the original message link", "Allow camera/location only when requested and comfortable", "Ask the sender to issue a new link if the old one expired"], status: "Guide" },
-      { title: "Credits, billing and account help", description: "Review the dashboard credit balance and pricing page before sending. Contact the team for payment or balance questions.", points: ["Personal Free includes 10 documents", "Standard includes 100 documents per month", "Enterprise inquiries go through the contact form"], status: "Guide" },
+      { title: "Credits, billing and account help", description: "Review the dashboard credit balance and pricing page before sending. Contact the team for payment or balance questions.", points: ["Personal Free includes 10 documents", "Standard includes 100 documents per month", "Business inquiries go through the contact form"], status: "Guide" },
     ],
     primaryHref: "/contact", primaryLabel: "Contact support", secondaryHref: "/how-it-works", secondaryLabel: "Read how it works",
   },
@@ -96,7 +96,7 @@ export const extendedPages: Record<string, {
     sections: [
       { title: "Describe the agreement", description: "A useful walkthrough begins with a representative document and the points where people need to act.", points: ["Document type and signer roles", "Sequential or parallel approvals", "Mobile signing and optional verification needs"], status: "Before the conversation" },
       { title: "Set your volume and delivery context", description: "The right plan depends on document volume, workspace structure and delivery setup.", points: ["Approximate monthly documents", "Personal or business workspace", "WhatsApp and email configuration"], status: "Before the conversation" },
-      { title: "Send an inquiry", description: "The contact form saves your request so the Super Admin team can review it.", points: ["No payment is taken by this form", "You can ask for a product demo or enterprise review", "Sensitive documents should not be attached"], status: "Next step" },
+      { title: "Send an inquiry", description: "The contact form saves your request so the Super Admin team can review it.", points: ["No payment is taken by this form", "You can ask for a product demo or business review", "Sensitive documents should not be attached"], status: "Next step" },
     ],
     primaryHref: "/contact", primaryLabel: "Request the demo", secondaryHref: "/pricing", secondaryLabel: "Review pricing",
   },
