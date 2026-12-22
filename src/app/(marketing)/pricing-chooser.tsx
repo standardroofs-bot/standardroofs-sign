@@ -139,9 +139,9 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
     setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
 
   return (
-    <div className="mx-auto w-full max-w-[1220px] px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-[1220px] px-4 pt-6 pb-10 sm:px-6">
       {/* Billing Toggle */}
-      <div className="mb-8 flex flex-wrap items-center justify-center gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-center gap-4">
         <div
           className="inline-flex items-center rounded-full border border-blue-200 bg-[#F3F7FF] p-1"
           role="group"

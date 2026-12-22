@@ -37,26 +37,28 @@ export function PageIntro({
   title,
   text,
   variant,
+  compact = false,
 }: {
   eyebrow: string;
   title: string;
   text: string;
   variant?: SceneVariant;
+  compact?: boolean;
 }) {
   const sceneVariant = variant ?? inferVariant(eyebrow, title);
   return (
-    <section className="v3-page-hero">
+    <section className={`v3-page-hero${compact ? " v3-page-hero-compact" : ""}`}>
       <div className="v3-page-hero-inner">
-        <div className="v3-page-hero-label">
-          <span className="v3-page-hero-rule" />
-          {eyebrow}
-        </div>
-        <Reveal className="v3-page-hero-copy" y={18}>
+        <Reveal className="v3-page-hero-copy" y={16}>
+          <div className="v3-page-hero-label">
+            <span className="v3-page-hero-rule" />
+            {eyebrow}
+          </div>
           <h1>{title}</h1>
           <p>{text}</p>
         </Reveal>
-        <div className="flex w-full justify-start md:justify-end">
-          <Subpage3DHero variant={sceneVariant} />
+        <div className="flex w-full items-center justify-center md:justify-end">
+          <Subpage3DHero variant={sceneVariant} compact={compact} />
         </div>
       </div>
     </section>
@@ -469,6 +471,7 @@ export function PricingPage() {
         title="Clear limits. Room to grow."
         text="Start free with 10 document credits every month, then upgrade as your signing volume grows. Business plans are tailored directly with our team."
         variant="pricing"
+        compact
       />
       <PricingChooser plans={plans} />
       <div className="mx-auto mb-16 max-w-[1220px] px-4 sm:px-6">

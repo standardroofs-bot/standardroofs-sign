@@ -36,15 +36,17 @@ export type ExtendedSceneVariant =
 export function Subpage3DHero({
   variant = "emblem",
   label,
+  compact = false,
 }: {
   variant?: ExtendedSceneVariant;
   label?: string;
+  compact?: boolean;
 }) {
   const reduce = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
 
-  const rawRx = useMotionValue(-7);
-  const rawRy = useMotionValue(11);
+  const rawRx = useMotionValue(6);
+  const rawRy = useMotionValue(-12);
   const rotateX = useSpring(rawRx, { stiffness: 160, damping: 20 });
   const rotateY = useSpring(rawRy, { stiffness: 160, damping: 20 });
 
@@ -53,56 +55,37 @@ export function Subpage3DHero({
     const r = stageRef.current.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    rawRx.set(-y * 20);
-    rawRy.set(x * 24);
+    rawRx.set(6 - y * 16);
+    rawRy.set(-12 + x * 20);
   }
 
   function handleLeave() {
-    rawRx.set(-7);
-    rawRy.set(11);
+    rawRx.set(6);
+    rawRy.set(-12);
   }
 
   return (
     <div
       ref={stageRef}
-      className="relative flex min-h-[390px] w-full max-w-[560px] items-center justify-center overflow-hidden rounded-[28px] border border-blue-100/90 bg-gradient-to-br from-[#F4F8FF] via-white to-[#EBF3FF] p-6 shadow-[0_24px_70px_rgba(37,99,235,0.12)] sm:min-h-[420px] sm:p-8 select-none"
-      style={{ perspective: "1400px" }}
+      className={`relative flex w-full max-w-[520px] items-center justify-center overflow-visible bg-transparent select-none ${
+        compact ? "min-h-[260px] py-2 sm:min-h-[280px]" : "min-h-[300px] py-4 sm:min-h-[340px]"
+      }`}
+      style={{ perspective: "1200px" }}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
     >
-      {/* Subtle architectural dot-grid backdrop */}
+      {/* Soft ambient radial glow floating directly behind the 3D scene */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-60"
-        style={{
-          backgroundImage: "radial-gradient(#BFDBFE 1.1px, transparent 1.1px)",
-          backgroundSize: "22px 22px",
-        }}
-      />
-
-      {/* Glowing radial blue bloom behind the 3D scene */}
-      <div
-        className="pointer-events-none absolute h-[320px] w-[320px] rounded-full opacity-80 blur-3xl"
+        className="pointer-events-none absolute inset-x-6 inset-y-4 rounded-full opacity-75 blur-3xl"
         style={{
           background:
-            "radial-gradient(circle, rgba(37,99,235,0.28) 0%, rgba(96,165,250,0.24) 45%, transparent 75%)",
+            "radial-gradient(circle at 50% 48%, rgba(37,99,235,0.22) 0%, rgba(147,197,253,0.18) 48%, transparent 76%)",
         }}
-      />
-
-      {/* Subtle orbiting ambient rings */}
-      <motion.div
-        animate={reduce ? undefined : { rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 36, ease: "linear" }}
-        className="pointer-events-none absolute h-[330px] w-[330px] rounded-full border border-dashed border-blue-200/80"
-      />
-      <motion.div
-        animate={reduce ? undefined : { rotate: -360 }}
-        transition={{ repeat: Infinity, duration: 52, ease: "linear" }}
-        className="pointer-events-none absolute h-[250px] w-[250px] rounded-full border border-blue-200/50"
       />
 
       {/* Interactive 3D parallax container with continuous gentle floating */}
       <motion.div
-        animate={reduce ? undefined : { y: [0, -10, 0] }}
+        animate={reduce ? undefined : { y: [0, -8, 0] }}
         transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut" }}
         style={{
           rotateX: reduce ? 0 : rotateX,
@@ -142,7 +125,7 @@ function IndustryPacketScene({ label, reduce }: { label?: string; reduce: boolea
       />
       {/* Main realistic tilted agreement document */}
       <div
-        className="relative h-full rounded-3xl border border-blue-200 bg-white p-6 shadow-[0_32px_68px_rgba(30,64,175,0.22)]"
+        className="relative h-full rounded-3xl border border-white/80 bg-white p-6 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.16),0_8px_20px_-6px_rgba(37,99,235,0.14)]"
         style={{ transform: "translateZ(20px)" }}
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -267,46 +250,54 @@ function WorkflowExplodedScene({ reduce }: { reduce: boolean }) {
 
 function PricingScene({ reduce }: { reduce: boolean }) {
   return (
-    <div className="relative h-[280px] w-[330px]" style={{ transformStyle: "preserve-3d" }}>
+    <div className="relative h-[250px] w-full max-w-[390px]" style={{ transformStyle: "preserve-3d" }}>
+      {/* Back left card: Business */}
       <motion.div
-        animate={reduce ? undefined : { y: [0, -6, 0] }}
-        transition={{ repeat: Infinity, duration: 4.5, ease: "easeInOut" }}
-        className="absolute inset-x-6 top-0 rounded-3xl border border-blue-200 bg-gradient-to-br from-[#EFF6FF] to-[#DBEAFE] p-5 shadow-lg"
-        style={{ transform: "translate3d(-12px, 0, -28px) rotate(-6deg)" }}
+        animate={reduce ? undefined : { y: [0, -5, 0] }}
+        transition={{ repeat: Infinity, duration: 4.8, ease: "easeInOut" }}
+        className="absolute right-0 top-0 w-[235px] rounded-2xl border border-white/80 bg-gradient-to-br from-[#F1F6FF] to-[#DBEAFE] px-4 py-3.5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.14),0_8px_20px_-6px_rgba(37,99,235,0.12)]"
+        style={{ transform: "translate3d(14px, -6px, -40px) rotate(6deg)" }}
       >
-        <div className="flex justify-between text-[11px] font-extrabold text-blue-700">
+        <div className="flex items-center justify-between text-[11px] font-extrabold text-blue-700">
           <span>BUSINESS</span>
-          <span>500 docs / mo</span>
+          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px]">500 docs</span>
         </div>
+        <div className="mt-2 text-xs font-semibold text-slate-600">Team workspace &amp; roles</div>
       </motion.div>
 
-      <div
-        className="absolute inset-x-3 top-10 rounded-3xl border border-blue-300 bg-gradient-to-br from-white to-[#EFF6FF] p-5 shadow-xl"
-        style={{ transform: "translate3d(10px, 0, -6px) rotate(3deg)" }}
+      {/* Mid left card: Personal Free */}
+      <motion.div
+        animate={reduce ? undefined : { y: [0, 4, 0] }}
+        transition={{ repeat: Infinity, duration: 5.2, ease: "easeInOut", delay: 0.3 }}
+        className="absolute left-0 top-8 w-[225px] rounded-2xl border border-white/80 bg-gradient-to-br from-white to-[#F3F7FF] px-4 py-3.5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.14),0_8px_20px_-6px_rgba(37,99,235,0.10)]"
+        style={{ transform: "translate3d(-16px, 4px, -12px) rotate(-6deg)" }}
       >
-        <div className="flex justify-between text-[11px] font-extrabold text-blue-700">
+        <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700">
           <span>PERSONAL FREE</span>
-          <span>10 docs / mo</span>
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700">10 docs</span>
         </div>
-      </div>
+        <div className="mt-2 text-xs font-semibold text-slate-500">Free forever · No card</div>
+      </motion.div>
 
+      {/* Front center hero card: Standard Plan */}
       <div
-        className="absolute inset-x-0 top-20 rounded-3xl border-2 border-[#2563EB] bg-white p-6 shadow-[0_32px_68px_rgba(37,99,235,0.26)]"
-        style={{ transform: "translateZ(46px)" }}
+        className="absolute left-1/2 top-[76px] w-[308px] -translate-x-1/2 rounded-3xl border-2 border-[#2563EB] bg-white p-5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.18),0_12px_30px_-6px_rgba(37,99,235,0.28)]"
+        style={{ transform: "translate3d(-50%, 0, 48px)" }}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
             <CreditCard size={17} className="text-[#2563EB]" />
             Standard Plan
           </span>
-          <span className="rounded-full bg-[#2563EB] px-3 py-1 text-[10px] font-bold text-white">
-            MOST POPULAR
+          <span className="rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white shadow-sm">
+            POPULAR
           </span>
         </div>
-        <div className="mt-4 text-4xl font-extrabold tracking-tight text-slate-900">
-          ₹1,500 <span className="text-sm font-medium text-slate-500">/ mo</span>
+        <div className="mt-3.5 flex items-baseline gap-1.5">
+          <span className="text-4xl font-extrabold tracking-tight text-slate-900">₹1,500</span>
+          <span className="text-sm font-medium text-slate-500">/ mo</span>
         </div>
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-700">
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700">
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 size={14} /> 100 Monthly Credits
           </span>
@@ -332,7 +323,7 @@ function FeaturesExplodedScene() {
           <div
             key={l.label}
             style={{ transform: `translateZ(${l.z}px)`, bottom: l.bottom }}
-            className={`absolute inset-x-0 flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 shadow-[0_18px_36px_rgba(37,99,235,0.16)] ${l.bg}`}
+            className={`absolute inset-x-0 flex items-center gap-3.5 rounded-2xl border border-white/80 px-4 py-3.5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.14),0_8px_20px_-6px_rgba(37,99,235,0.12)] ${l.bg}`}
           >
             <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${l.dark ? "bg-white/20 text-white" : "bg-blue-100 text-blue-600"}`}>
               <Icon size={18} />
@@ -352,7 +343,7 @@ function EditorLayeredScene() {
   return (
     <div className="relative h-[290px] w-[330px]" style={{ transformStyle: "preserve-3d" }}>
       <div
-        className="h-full rounded-3xl border border-blue-200 bg-white p-6 shadow-[0_32px_68px_rgba(37,99,235,0.2)]"
+        className="h-full rounded-3xl border border-white/80 bg-white p-6 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.16),0_8px_20px_-6px_rgba(37,99,235,0.14)]"
         style={{ transform: "translateZ(18px)" }}
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -431,7 +422,7 @@ function SecurityOrbScene({ reduce }: { reduce: boolean }) {
         className="pointer-events-none absolute h-[240px] w-[240px] rounded-full border-2 border-dashed border-blue-300"
       />
       <div
-        className="relative z-10 w-[305px] rounded-3xl border border-blue-200 bg-white p-6 shadow-[0_32px_68px_rgba(37,99,235,0.22)]"
+        className="relative z-10 w-[305px] rounded-3xl border border-white/80 bg-white p-6 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.16),0_8px_20px_-6px_rgba(37,99,235,0.16)]"
         style={{ transform: "translateZ(42px)" }}
       >
         <div className="flex items-center gap-3.5">
@@ -466,7 +457,7 @@ function TeamsPacketScene({ label }: { label?: string }) {
   return (
     <div className="relative h-[285px] w-[340px]" style={{ transformStyle: "preserve-3d" }}>
       <div className="absolute inset-0 -translate-x-3 -translate-y-2 rounded-3xl border border-blue-200 bg-[#EFF6FF]" style={{ transform: "translateZ(-22px) rotate(-3deg)" }} />
-      <div className="relative rounded-3xl border border-blue-200 bg-white p-6 shadow-[0_32px_68px_rgba(37,99,235,0.22)]" style={{ transform: "translateZ(26px)" }}>
+      <div className="relative rounded-3xl border border-white/80 bg-white p-6 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.16),0_8px_20px_-6px_rgba(37,99,235,0.14)]" style={{ transform: "translateZ(26px)" }}>
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Multi-Signer Packet</span>
           <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">1 → 2 → 3</span>
@@ -526,7 +517,7 @@ function IntegrationsOrbitalScene({ reduce }: { reduce: boolean }) {
 
 function EmblemStageScene() {
   return (
-    <div className="w-[310px] rounded-3xl border border-blue-200 bg-white p-8 text-center shadow-[0_32px_68px_rgba(37,99,235,0.2)]" style={{ transform: "translateZ(34px)" }}>
+    <div className="w-[310px] rounded-3xl border border-white/80 bg-white p-8 text-center shadow-[0_25px_50px_-12px_rgba(15,23,42,0.16),0_8px_20px_-6px_rgba(37,99,235,0.14)]" style={{ transform: "translateZ(34px)" }}>
       <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-lg">
         <FileSignature size={30} />
       </div>
