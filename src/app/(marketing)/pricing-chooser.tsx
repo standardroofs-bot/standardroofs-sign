@@ -209,7 +209,7 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                   <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
                     {p.name}
                   </h2>
-                  <p className="text-xs font-semibold text-blue-600">{p.qty}</p>
+                  <p className="whitespace-nowrap text-xs font-semibold text-blue-600">{p.qty}</p>
                 </div>
                 {p.featured && (
                   <span className="shrink-0 rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
