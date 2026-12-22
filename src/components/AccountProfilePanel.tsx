@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   User,
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import BillingPanel from "@/components/BillingPanel";
 
-type SettingsTab = "profile" | "security" | "notifications" | "billing";
+type SettingsTab = "profile" | "security" | "notifications" | "billing" | "workspace";
 
 interface AccountProfilePanelProps {
   initialProfile: {
@@ -34,6 +34,7 @@ interface AccountProfilePanelProps {
     canManageBilling: boolean;
     planName: string;
   };
+  workspaceContent?: ReactNode;
 }
 
 interface NotifPrefs {
@@ -57,17 +58,20 @@ const PREF_ROWS: { key: keyof NotifPrefs; label: string; desc: string }[] = [
   { key: "billing", label: "Billing & Credit Receipts", desc: "Plan renewals, top-up invoices, and low-credit warnings." },
 ];
 
-export default function AccountProfilePanel({ initialProfile }: AccountProfilePanelProps) {
+export default function AccountProfilePanel({ initialProfile, workspaceContent }: AccountProfilePanelProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlTab = searchParams.get("tab") as SettingsTab | null;
+  const validTabs: SettingsTab[] = workspaceContent
+    ? ["profile", "security", "notifications", "billing", "workspace"]
+    : ["profile", "security", "notifications", "billing"];
 
   const [tab, setTab] = useState<SettingsTab>(
-    urlTab && ["profile", "security", "notifications", "billing"].includes(urlTab) ? urlTab : "profile"
+    urlTab && validTabs.includes(urlTab) ? urlTab : "profile"
   );
 
   useEffect(() => {
-    if (urlTab && ["profile", "security", "notifications", "billing"].includes(urlTab)) {
+    if (urlTab && validTabs.includes(urlTab)) {
       setTab(urlTab);
     }
   }, [urlTab]);
@@ -307,6 +311,7 @@ export default function AccountProfilePanel({ initialProfile }: AccountProfilePa
     { id: "security", label: "Security & OTP", icon: Lock },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "billing", label: "Plan & Billing", icon: CreditCard },
+    ...(workspaceContent ? [{ id: "workspace" as const, label: "Workspace & Team", icon: Building2 }] : []),
   ];
 
   return (
@@ -706,6 +711,11 @@ export default function AccountProfilePanel({ initialProfile }: AccountProfilePa
       {/* Tab 4: Plan, Credits & Billing */}
       {tab === "billing" && (
         <BillingPanel canManageBilling={initialProfile.canManageBilling} />
+      )}
+
+      {/* Tab 5: Workspace & Team (unified inside the single Settings card) */}
+      {tab === "workspace" && workspaceContent && (
+        <div className="space-y-5">{workspaceContent}</div>
       )}
     </section>
   );

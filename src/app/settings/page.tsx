@@ -43,31 +43,16 @@ export default async function SettingsPage() {
     title: m.user.title,
   }));
 
-  return (
-    <AppShell user={user}>
-      <AccountProfilePanel
-        initialProfile={{
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          mobileNumber: account?.mobileNumber || "",
-          title: user.title,
-          companyName: organization?.name || user.activeOrg.name,
-          googleLinked: Boolean(account?.googleSubject),
-          canManageBilling: ["OWNER", "ADMIN"].includes(activeRole) || user.role === "SUPER_ADMIN",
-          planName: planConfig.name,
-        }}
-      />
-      {["OWNER", "ADMIN"].includes(activeRole) && !canManageTeam && (
-        <div className="mb-6">
-          <UpgradeLockBanner
-            featureName="Multi-User Team Workspace & Roles"
-            requiredPlanName="Business"
-            description="Upgrade your workspace to invite colleagues with Owner, Admin, Member, and Viewer permissions."
-          />
-        </div>
+  const workspaceContent = ["OWNER", "ADMIN"].includes(activeRole) ? (
+    <>
+      {!canManageTeam && (
+        <UpgradeLockBanner
+          featureName="Multi-User Team Workspace & Roles"
+          requiredPlanName="Business"
+          description="Upgrade your workspace to invite colleagues with Owner, Admin, Member, and Viewer permissions."
+        />
       )}
-      {["OWNER", "ADMIN"].includes(activeRole) && <SettingsClient
+      <SettingsClient
         initialSettings={{
           companyName: organization?.name || settings?.companyName || "Standard eSignature",
           tagline: organization?.tagline || settings?.tagline || "Document Signing & Approvals",
@@ -90,7 +75,26 @@ export default async function SettingsPage() {
         }}
         initialUsers={users}
         currentUserRole={activeRole}
-      />}
+      />
+    </>
+  ) : null;
+
+  return (
+    <AppShell user={user}>
+      <AccountProfilePanel
+        initialProfile={{
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          mobileNumber: account?.mobileNumber || "",
+          title: user.title,
+          companyName: organization?.name || user.activeOrg.name,
+          googleLinked: Boolean(account?.googleSubject),
+          canManageBilling: ["OWNER", "ADMIN"].includes(activeRole) || user.role === "SUPER_ADMIN",
+          planName: user.role === "SUPER_ADMIN" ? "All Access" : planConfig.name,
+        }}
+        workspaceContent={workspaceContent}
+      />
     </AppShell>
   );
 }

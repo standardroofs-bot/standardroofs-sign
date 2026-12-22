@@ -78,7 +78,16 @@ const TIER_RANK: Record<PlanTier, number> = {
   PRIVATE_VAULT: 4,
 };
 
-export function hasFeature(planTier: string | null | undefined, feature: FeatureKey): boolean {
+export function isSuperAdmin(userRole?: string | null): boolean {
+  return String(userRole || "").toUpperCase() === "SUPER_ADMIN";
+}
+
+export function hasFeature(
+  planTier: string | null | undefined,
+  feature: FeatureKey,
+  userRole?: string | null
+): boolean {
+  if (isSuperAdmin(userRole)) return true;
   const current = getPlanConfig(planTier).id;
   const required = FEATURE_META[feature].requiredPlan;
   return TIER_RANK[current] >= TIER_RANK[required];
@@ -92,11 +101,14 @@ export function getFeatureMeta(feature: FeatureKey) {
   };
 }
 
-export function getPlanEntitlements(planTier: string | null | undefined): Record<FeatureKey, boolean> {
+export function getPlanEntitlements(
+  planTier: string | null | undefined,
+  userRole?: string | null
+): Record<FeatureKey, boolean> {
   const keys = Object.keys(FEATURE_META) as FeatureKey[];
   return keys.reduce(
     (acc, key) => {
-      acc[key] = hasFeature(planTier, key);
+      acc[key] = hasFeature(planTier, key, userRole);
       return acc;
     },
     {} as Record<FeatureKey, boolean>

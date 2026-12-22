@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -18,8 +18,9 @@ import {
   Plus,
   ChevronDown,
   Sparkles,
-  Shield,
-  ExternalLink,
+  User,
+  Lock,
+  CreditCard,
 } from "lucide-react";
 
 interface NotificationEvent {
@@ -56,8 +57,31 @@ export default function AppShell({ user, children }: AppShellProps) {
   const router = useRouter();
   const [notifOpen, setNotifOpen] = useState(false);
   const [orgOpen, setOrgOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<NotificationEvent[]>([]);
   const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setUserMenuOpen(false);
+        setOrgOpen(false);
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, []);
 
   async function loadNotifications() {
     try {
@@ -169,8 +193,8 @@ export default function AppShell({ user, children }: AppShellProps) {
                   <div className="w-5 h-5 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-[10px] shrink-0">
                     {user.activeOrg.name[0]?.toUpperCase() || "O"}
                   </div>
-                  <span className="max-w-[155px] sm:max-w-[220px] truncate text-slate-800 font-semibold">
-                    {user.activeOrg.name}
+                  <span className="max-w-[165px] sm:max-w-[220px] truncate text-slate-800 font-semibold">
+                    {user.activeOrg.name.replace(/\s*\([^)]*\)\s*$/, "")}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-600 shrink-0" />
                 </button>
@@ -354,29 +378,110 @@ export default function AppShell({ user, children }: AppShellProps) {
               )}
             </div>
 
-            {/* User Profile Avatar & Details */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 shrink-0" title={`${user.name} (${user.title})`}>
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-slate-900 to-blue-900 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
-                {initials}
-              </div>
-              <div className="hidden md:block text-left whitespace-nowrap">
-                <div className="text-xs font-bold text-slate-900 leading-tight max-w-[125px] truncate">
-                  {user.name}
+            {/* Interactive User Account Dropdown */}
+            <div ref={userMenuRef} className="relative pl-2 border-l border-slate-200 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setUserMenuOpen((v) => !v);
+                  setNotifOpen(false);
+                  setOrgOpen(false);
+                }}
+                aria-expanded={userMenuOpen}
+                aria-haspopup="menu"
+                className="flex items-center gap-2 rounded-xl px-1.5 py-1 hover:bg-slate-100 transition cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-slate-900 to-[#2563EB] text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
+                  {initials}
                 </div>
-                <div className="text-[10px] text-slate-600 font-medium leading-none mt-0.5 max-w-[125px] truncate">
-                  {user.title}
+                <div className="hidden md:block text-left whitespace-nowrap">
+                  <div className="text-xs font-bold text-slate-900 leading-tight max-w-[125px] truncate">
+                    {user.name}
+                  </div>
+                  <div className="text-[10px] text-slate-600 font-medium leading-none mt-0.5 max-w-[125px] truncate">
+                    {user.role === "SUPER_ADMIN" ? "Super Admin" : user.title}
+                  </div>
                 </div>
-              </div>
-            </div>
+                <ChevronDown className="hidden md:block w-3.5 h-3.5 text-slate-500 shrink-0" />
+              </button>
 
-            {/* Logout Button */}
-            <button
-              onClick={handleLogout}
-              title="Sign Out"
-              className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 transition cursor-pointer shrink-0"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+              {userMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden"
+                >
+                  <div className="px-4 py-3.5 bg-gradient-to-br from-[#F3F7FF] to-white border-b border-slate-100">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-slate-900 to-[#2563EB] text-white font-bold text-xs flex items-center justify-center shrink-0">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-extrabold text-slate-900 truncate">{user.name}</div>
+                        <div className="text-[11px] text-slate-500 truncate">{user.email}</div>
+                      </div>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">
+                        {user.role === "SUPER_ADMIN" ? "Super Admin" : user.role}
+                      </span>
+                      <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#2563EB]">
+                        {user.role === "SUPER_ADMIN" ? "All Access" : "Personal Free"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-1.5 text-xs font-semibold text-slate-700 space-y-0.5">
+                    <Link
+                      href="/settings?tab=profile"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-blue-50 hover:text-[#2563EB] transition"
+                    >
+                      <User className="w-3.5 h-3.5" /> Account &amp; Profile
+                    </Link>
+                    <Link
+                      href="/settings?tab=security"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-blue-50 hover:text-[#2563EB] transition"
+                    >
+                      <Lock className="w-3.5 h-3.5" /> Security &amp; Password (OTP)
+                    </Link>
+                    <Link
+                      href="/settings?tab=notifications"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-blue-50 hover:text-[#2563EB] transition"
+                    >
+                      <Bell className="w-3.5 h-3.5" /> Notifications
+                    </Link>
+                    <Link
+                      href="/settings?tab=billing"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-blue-50 hover:text-[#2563EB] transition"
+                    >
+                      <CreditCard className="w-3.5 h-3.5" /> Plan, Credits &amp; Billing
+                    </Link>
+                    {user.role === "SUPER_ADMIN" && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 bg-blue-50/70 text-[#2563EB] hover:bg-blue-100 transition font-bold"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" /> Command Center
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="border-t border-slate-100 p-1.5">
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" /> Sign out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

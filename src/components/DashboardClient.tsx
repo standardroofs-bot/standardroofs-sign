@@ -494,8 +494,8 @@ export default function DashboardClient({
             </div>
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1">
+          {/* Category Filter Pills (Clean scrollbar hidden) */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
               onClick={() => setFilterCat("ALL")}
@@ -541,12 +541,20 @@ export default function DashboardClient({
                 : "Try selecting All Categories or clearing your search and status filter."}
             </p>
             {requests.length === 0 && (
-              <div className="mt-5 flex justify-center gap-3">
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/requests/new"
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-md shadow-blue-600/20 transition"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#2563EB] text-white text-xs font-bold hover:bg-[#1D4ED8] shadow-md shadow-blue-600/20 transition"
                 >
-                  Send First Agreement
+                  <Plus className="w-3.5 h-3.5" />
+                  Send your first agreement
+                </Link>
+                <Link
+                  href="/templates"
+                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full border border-slate-200 bg-white text-slate-700 text-xs font-bold hover:bg-slate-50 transition"
+                >
+                  <Files className="w-3.5 h-3.5" />
+                  Browse templates
                 </Link>
               </div>
             )}
