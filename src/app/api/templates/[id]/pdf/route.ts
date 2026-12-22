@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
+import { organizationScopeFilter } from "@/lib/organization-access";
 import { readPdfBuffer } from "@/lib/storage";
 
 export async function GET(
@@ -13,14 +14,10 @@ export async function GET(
   }
 
   const { id } = await context.params;
-  const template = await prisma.template.findUnique({ where: { id } });
+  const template = await prisma.template.findUnique({ where: { id, ...organizationScopeFilter(user) } });
   if (!template) {
     return NextResponse.json({ error: "Template not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, template.organizationId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   const buffer = await readPdfBuffer(template.pdfPath);
   return new NextResponse(new Uint8Array(buffer), {
     headers: {

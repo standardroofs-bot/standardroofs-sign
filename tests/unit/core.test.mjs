@@ -3,7 +3,7 @@ import test from "node:test";
 import { creditBalancesAfterRefund, creditBalancesAfterSend, hasEnoughDocumentCredits } from "../../src/lib/credit-ledger.ts";
 import { escapeHtml } from "../../src/lib/html.ts";
 import { canSignerSubmit, canTransitionRequestStatus, needsSigningPdfRecovery, REQUEST_STATUSES } from "../../src/lib/signing-state.ts";
-import { canManageOrganization, userCanAccessOrganization } from "../../src/lib/organization-access.ts";
+import { canManageOrganization, canManageOrganizationForUser, isPlatformSuperAdmin, organizationScopeFilter, userCanAccessOrganization } from "../../src/lib/organization-access.ts";
 import { matchesSha256 } from "../../src/lib/document-verification.ts";
 import { resolveSafeStoragePath } from "../../src/lib/storage-path.ts";
 
@@ -40,6 +40,25 @@ test("workspace management requires an owner or admin membership in that workspa
   assert.equal(canManageOrganization("ADMIN"), true);
   assert.equal(canManageOrganization("MEMBER"), false);
   assert.equal(canManageOrganization(null), false);
+});
+
+test("tenant scope filters hide foreign resources and manager permissions use target-workspace roles", () => {
+  const user = {
+    role: "STAFF",
+    organizations: [
+      { id: "org_a", role: "MEMBER" },
+      { id: "org_b", role: "ADMIN" },
+    ],
+  };
+  assert.deepEqual(organizationScopeFilter(user), { organizationId: { in: ["org_a", "org_b"] } });
+  assert.deepEqual(organizationScopeFilter({ role: "SUPER_ADMIN", organizations: [] }), {});
+  assert.equal(canManageOrganizationForUser(user, "org_a"), false);
+  assert.equal(canManageOrganizationForUser(user, "org_b"), true);
+  assert.equal(canManageOrganizationForUser(user, "org_c"), false);
+  assert.equal(canManageOrganizationForUser({ role: "SUPER_ADMIN", organizations: [] }, "org_c"), true);
+  assert.equal(isPlatformSuperAdmin({ role: "ADMIN" }), false);
+  assert.equal(isPlatformSuperAdmin({ role: "SUPER_ADMIN" }), true);
+  assert.equal(isPlatformSuperAdmin(null), false);
 });
 
 test("document verification requires a valid matching SHA-256 digest", () => {

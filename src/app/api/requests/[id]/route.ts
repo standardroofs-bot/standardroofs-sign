@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { canTransitionRequestStatus } from "@/lib/signing-state";
+import { organizationScopeFilter } from "@/lib/organization-access";
 
 export async function GET(
   _req: Request,
@@ -14,7 +15,7 @@ export async function GET(
 
   const { id } = await context.params;
   const request = await prisma.signatureRequest.findUnique({
-    where: { id },
+    where: { id, ...organizationScopeFilter(user) },
     include: {
       signers: { orderBy: { orderIndex: "asc" } },
       auditEvents: { orderBy: { createdAt: "desc" }, include: { signer: true } },
@@ -26,10 +27,6 @@ export async function GET(
   if (!request) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, request.organizationId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   return NextResponse.json({ request });
 }
 
@@ -44,16 +41,12 @@ export async function PATCH(
 
   const { id } = await context.params;
   const existing = await prisma.signatureRequest.findUnique({
-    where: { id },
+    where: { id, ...organizationScopeFilter(user) },
     select: { id: true, organizationId: true, status: true },
   });
   if (!existing) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, existing.organizationId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   const body = await req.json();
 
   if (body.action === "void") {
@@ -61,7 +54,7 @@ export async function PATCH(
       return NextResponse.json({ error: "This request can no longer be cancelled." }, { status: 409 });
     }
     const changed = await prisma.signatureRequest.updateMany({
-      where: { id, status: existing.status },
+      where: { id, organizationId: existing.organizationId, status: existing.status },
       data: { status: "REJECTED" },
     });
     if (changed.count !== 1) {
@@ -92,16 +85,12 @@ export async function DELETE(
 
   const { id } = await context.params;
   const existing = await prisma.signatureRequest.findUnique({
-    where: { id },
+    where: { id, ...organizationScopeFilter(user) },
     select: { id: true, organizationId: true, status: true },
   });
   if (!existing) {
     return NextResponse.json({ error: "Request not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, existing.organizationId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   const membership = await prisma.membership.findUnique({
     where: { userId_organizationId: { userId: user.id, organizationId: existing.organizationId } },
     select: { role: true },
@@ -113,7 +102,7 @@ export async function DELETE(
     return NextResponse.json({ error: "Only draft requests can be deleted. Sent and completed records must be retained." }, { status: 409 });
   }
 
-  const deleted = await prisma.signatureRequest.deleteMany({ where: { id, status: "DRAFT" } });
+  const deleted = await prisma.signatureRequest.deleteMany({ where: { id, organizationId: existing.organizationId, status: "DRAFT" } });
   if (deleted.count !== 1) {
     return NextResponse.json({ error: "The request changed before deletion. Refresh and try again." }, { status: 409 });
   }

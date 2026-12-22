@@ -6,7 +6,7 @@ import { canManageOrganization } from "@/lib/organization-access";
 
 export async function GET() {
   const user = await getSessionUser();
-  if (!user || !user.activeOrg || !["OWNER", "ADMIN"].includes(user.activeOrgRole)) {
+  if (!user || !user.activeOrg || !canManageOrganization(user.activeOrgRole)) {
     return NextResponse.json({ error: "Workspace administrator access required" }, { status: 403 });
   }
 
@@ -78,7 +78,7 @@ export async function GET() {
 
 export async function PATCH(req: Request) {
   const user = await getSessionUser();
-  if (!user || !user.activeOrg || !["OWNER", "ADMIN"].includes(user.activeOrgRole)) {
+  if (!user || !user.activeOrg || !canManageOrganization(user.activeOrgRole)) {
     return NextResponse.json({ error: "Workspace administrator access required" }, { status: 403 });
   }
 

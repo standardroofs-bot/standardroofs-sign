@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { escapeHtml } from "@/lib/html";
+import { canManageOrganization } from "@/lib/organization-access";
 
 export async function GET(
   _req: Request,
@@ -10,6 +11,9 @@ export async function GET(
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canManageOrganization(user.activeOrgRole)) {
+    return NextResponse.json({ error: "Only organization owners and admins can view invoices." }, { status: 403 });
   }
 
   const { txId } = await context.params;

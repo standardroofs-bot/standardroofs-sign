@@ -42,6 +42,8 @@ export function CatalogPage({ kind, slug }: { kind: "products" | "industries" | 
               ? "mobile"
               : slug === "document-editor"
               ? "editor"
+              : kind === "teams"
+              ? "teams"
               : kind === "products"
               ? "features"
               : "industry"

@@ -12,7 +12,7 @@
     "lint": "eslint . --max-warnings=0",
     "test": "npm run test:unit && npm run test:integration && npm run test:security && npm run test:signing-recovery",
     "test:unit": "node --experimental-strip-types --test tests/unit/*.test.mjs",
-    "test:integration": "node scripts/test-integration.mjs",
+    "test:integration": "node --experimental-strip-types scripts/test-integration.mjs",
     "test:e2e": "playwright test tests/e2e",
     "test:security": "node --experimental-strip-types --test tests/security/*.test.mjs",
     "test:auth": "node scripts/test-auth-workflow.mjs",

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
+import { canManageOrganizationForUser, organizationScopeFilter } from "@/lib/organization-access";
 
 export async function GET(
   _req: Request,
@@ -13,17 +14,13 @@ export async function GET(
 
   const { id } = await context.params;
   const template = await prisma.template.findUnique({
-    where: { id },
+    where: { id, ...organizationScopeFilter(user) },
     include: { createdBy: { select: { name: true, email: true } } },
   });
 
   if (!template) {
     return NextResponse.json({ error: "Template not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, template.organizationId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   return NextResponse.json({ template });
 }
 
@@ -38,13 +35,13 @@ export async function PATCH(
 
   const { id } = await context.params;
   const existing = await prisma.template.findUnique({
-    where: { id },
+    where: { id, ...organizationScopeFilter(user) },
     select: { id: true, organizationId: true },
   });
   if (!existing) {
     return NextResponse.json({ error: "Template not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, existing.organizationId)) {
+  if (!canManageOrganizationForUser(user, existing.organizationId)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -82,13 +79,13 @@ export async function DELETE(
 
   const { id } = await context.params;
   const existing = await prisma.template.findUnique({
-    where: { id },
+    where: { id, ...organizationScopeFilter(user) },
     select: { id: true, organizationId: true },
   });
   if (!existing) {
     return NextResponse.json({ error: "Template not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, existing.organizationId)) {
+  if (!canManageOrganizationForUser(user, existing.organizationId)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

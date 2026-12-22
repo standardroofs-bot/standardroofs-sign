@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLANS, type PlanTier } from "@/lib/plans";
+import { canManageOrganization } from "@/lib/organization-access";
 
 const TOP_UP_PACKS = {
   PACK_50: { credits: 50, priceInr: 850, label: "50 Document Credits" },
@@ -20,10 +21,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const membership = await prisma.membership.findUnique({
-      where: { userId_organizationId: { userId: user.id, organizationId: user.activeOrg.id } },
-    });
-    if (!membership || !["OWNER", "ADMIN"].includes(membership.role)) {
+    if (!canManageOrganization(user.activeOrgRole)) {
       return NextResponse.json({ error: "Only organization owners and admins can manage billing." }, { status: 403 });
     }
 

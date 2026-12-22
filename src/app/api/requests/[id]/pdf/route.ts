@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSessionUser, userCanAccessOrganization } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
+import { organizationScopeFilter } from "@/lib/organization-access";
 import { readPdfBuffer } from "@/lib/storage";
 import { PDFDocument } from "pdf-lib";
 
@@ -18,14 +19,10 @@ export async function GET(
   const variant = searchParams.get("variant") || "signed";
   const download = searchParams.get("download") === "1";
 
-  const request = await prisma.signatureRequest.findUnique({ where: { id } });
+  const request = await prisma.signatureRequest.findUnique({ where: { id, ...organizationScopeFilter(user) } });
   if (!request) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  if (!userCanAccessOrganization(user, request.organizationId)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
   const safeName = request.title.replace(/[^a-zA-Z0-9_-]/g, "_");
 
   // Variant: Download the signing record and supporting documents only

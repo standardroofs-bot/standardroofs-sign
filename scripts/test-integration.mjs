@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { mkdtemp, rm } from "node:fs/promises";
 import { PrismaClient } from "@prisma/client";
+import { canManageOrganizationForUser, organizationScopeFilter } from "../src/lib/organization-access.ts";
 
 const root = process.cwd();
 // Prisma's Windows schema engine needs debug logging even when the runner has
@@ -64,6 +65,32 @@ try {
   await db.creditTransaction.create({ data: { organizationId: orgA.id, type: "DOCUMENT_SEND", amount: -10, balanceAfter: 0, referenceId: `it-${suffix}`, description: "Synthetic integration fixture" } });
 
   const tenantARequests = await db.signatureRequest.findMany({ where: { organizationId: orgA.id } });
+  const requestInTenantB = requests.find((request) => request.organizationId === orgB.id);
+  const tenantAUser = {
+    role: user.role,
+    organizations: [{ id: orgA.id, role: "OWNER" }],
+  };
+  const ownTenantRequest = await db.signatureRequest.findFirst({
+    where: { id: requests.find((request) => request.organizationId === orgA.id).id, ...organizationScopeFilter(tenantAUser) },
+  });
+  const foreignTenantRequest = await db.signatureRequest.findFirst({
+    where: { id: requestInTenantB.id, ...organizationScopeFilter(tenantAUser) },
+  });
+  if (!ownTenantRequest || foreignTenantRequest) throw new Error("Organization-scoped resource lookup exposed a foreign tenant record");
+
+  const memberA = await db.membership.findUnique({ where: { userId_organizationId: { userId: user.id, organizationId: orgA.id } } });
+  if (!memberA || !canManageOrganizationForUser({ role: user.role, organizations: [{ id: orgA.id, role: memberA.role }] }, orgA.id)) {
+    throw new Error("Synthetic owner was not authorized for workspace management");
+  }
+  await db.membership.update({ where: { id: memberA.id }, data: { role: "MEMBER" } });
+  const downgradedMembership = await db.membership.findUnique({ where: { userId_organizationId: { userId: user.id, organizationId: orgA.id } } });
+  if (!downgradedMembership || canManageOrganizationForUser({ role: user.role, organizations: [{ id: orgA.id, role: downgradedMembership.role }] }, orgA.id)) {
+    throw new Error("Workspace management permission survived a role downgrade");
+  }
+  await db.membership.delete({ where: { id: downgradedMembership.id } });
+  const revokedMembership = await db.membership.findUnique({ where: { userId_organizationId: { userId: user.id, organizationId: orgA.id } } });
+  if (revokedMembership) throw new Error("Revoked synthetic membership remained active");
+
   const persisted = await db.signatureRequest.findMany({ where: { id: { in: requests.map((request) => request.id) } }, select: { status: true, requireSelfie: true, requireGps: true } });
   const ledger = await db.creditTransaction.findUnique({ where: { type_referenceId: { type: "DOCUMENT_SEND", referenceId: `it-${suffix}` } } });
   const after = await db.organization.findUniqueOrThrow({ where: { id: orgA.id } });
@@ -71,7 +98,7 @@ try {
   if (tenantARequests.length !== 5) throw new Error("Tenant-scoped document query returned unexpected records");
   if (persisted.length !== 9 || new Set(persisted.map((item) => item.status)).size !== 9) throw new Error("Not all nine document statuses persisted");
   if (persisted.filter((item) => item.requireSelfie).length !== 5 || persisted.filter((item) => item.requireGps).length !== 3) throw new Error("Per-request verification flags did not persist");
-  console.log("PASS isolated SQLite integration: tenant-scoped records, all nine statuses, verification flags, guarded credit debit and ledger reconciliation");
+  console.log("PASS isolated SQLite integration: tenant-scoped resource lookup, owner/admin policy, role downgrade and revocation, all nine statuses, verification flags, guarded credit debit and ledger reconciliation");
 } finally {
   await db.$disconnect();
   await rm(tempDir, { recursive: true, force: true });

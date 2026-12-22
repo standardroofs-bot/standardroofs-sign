@@ -29,6 +29,7 @@ export type ExtendedSceneVariant =
   | "mobile"
   | "security"
   | "industry"
+  | "teams"
   | "integrations"
   | "emblem";
 
@@ -58,7 +59,7 @@ export function Subpage3DHero({
 
   return (
     <div
-      className="relative flex min-h-[290px] w-full max-w-[420px] items-center justify-center overflow-visible py-5 select-none"
+      className="relative flex min-h-[360px] w-full max-w-[500px] items-center justify-center overflow-visible py-6 select-none"
       style={{ perspective: "1400px" }}
       onMouseEnter={() => setHovered(true)}
       onMouseMove={handleMove}
@@ -66,10 +67,10 @@ export function Subpage3DHero({
     >
       {/* Ambient diffused royal-blue aura */}
       <div
-        className="pointer-events-none absolute inset-4 rounded-full opacity-75 blur-3xl transition-opacity duration-500"
+        className="pointer-events-none absolute inset-4 rounded-full opacity-80 blur-3xl transition-opacity duration-500"
         style={{
           background:
-            "radial-gradient(circle, rgba(37,99,235,0.22) 0%, rgba(147,197,253,0.22) 48%, transparent 76%)",
+            "radial-gradient(circle, rgba(37,99,235,0.24) 0%, rgba(147,197,253,0.22) 48%, transparent 76%)",
         }}
       />
 
@@ -77,7 +78,7 @@ export function Subpage3DHero({
         animate={reduce ? { rotateX: 0, rotateY: 0 } : { rotateX: tilt.rx, rotateY: tilt.ry }}
         transition={{ type: "spring", stiffness: 210, damping: 22 }}
         style={{ transformStyle: "preserve-3d" }}
-        className="relative w-full"
+        className="relative w-full scale-[1.06] sm:scale-[1.12]"
       >
         {variant === "pricing" && <PricingMockup hovered={hovered} />}
         {variant === "workflow" && <WorkflowMockup />}
@@ -86,6 +87,7 @@ export function Subpage3DHero({
         {variant === "mobile" && <MobileSigningMockup />}
         {variant === "security" && <SecurityShieldMockup reduce={Boolean(reduce)} />}
         {variant === "industry" && <IndustryCardMockup label={label} hovered={hovered} />}
+        {variant === "teams" && <TeamsPacketMockup label={label} hovered={hovered} />}
         {variant === "integrations" && <IntegrationsOrbitalMockup reduce={Boolean(reduce)} />}
         {variant === "emblem" && <EmblemCardMockup />}
       </motion.div>
@@ -425,6 +427,62 @@ function IntegrationsOrbitalMockup({ reduce }: { reduce: boolean }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+function TeamsPacketMockup({ label, hovered }: { label?: string; hovered: boolean }) {
+  const title = label || "Offer Letter & Onboarding Packet";
+  const signers = [
+    { step: "1", name: "HR Manager", role: "Sent & Approved", done: true, color: "bg-blue-600 text-white" },
+    { step: "2", name: "Candidate", role: "Signed in Browser", done: true, color: "bg-emerald-600 text-white" },
+    { step: "3", name: "Director", role: "Final Seal Ready", done: false, color: "bg-slate-200 text-slate-700" },
+  ];
+  return (
+    <div className="relative mx-auto h-[255px] w-[330px]" style={{ transformStyle: "preserve-3d" }}>
+      <motion.div
+        animate={{ y: hovered ? -6 : 0, rotate: hovered ? -4 : -2 }}
+        className="absolute inset-0 -translate-x-2 -translate-y-2 rounded-3xl border border-blue-200 bg-[#EFF6FF]"
+        style={{ transform: "translateZ(-16px)" }}
+      />
+      <div
+        className="relative rounded-3xl border border-blue-200 bg-white p-5 shadow-[0_26px_54px_rgba(37,99,235,0.18)]"
+        style={{ transform: "translateZ(20px)" }}
+      >
+        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
+            Multi-Signer Packet
+          </span>
+          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[9px] font-bold text-emerald-700">
+            1 → 2 → 3
+          </span>
+        </div>
+        <h3 className="mt-2.5 text-sm font-extrabold text-slate-900 line-clamp-1">{title}</h3>
+        <div className="mt-3 space-y-2">
+          {signers.map((s) => (
+            <div key={s.step} className="flex items-center justify-between rounded-xl border border-slate-100 bg-[#F8FAFF] px-3 py-1.5">
+              <div className="flex items-center gap-2.5">
+                <span className={`grid h-6 w-6 place-items-center rounded-full text-[10px] font-bold ${s.color}`}>
+                  {s.step}
+                </span>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-900 leading-tight">{s.name}</div>
+                  <div className="text-[9px] text-slate-500">{s.role}</div>
+                </div>
+              </div>
+              {s.done && <CheckCircle2 size={14} className="text-emerald-600" />}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div
+        className="absolute -bottom-3 right-3 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-[10px] font-bold text-emerald-700 shadow-lg"
+        style={{ transform: "translateZ(44px)" }}
+      >
+        <span className="inline-flex items-center gap-1">
+          <CheckCircle2 size={12} /> Completed Packet
+        </span>
+      </div>
     </div>
   );
 }

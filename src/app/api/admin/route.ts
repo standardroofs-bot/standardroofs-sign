@@ -3,11 +3,12 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { PLANS, PlanTier } from "@/lib/plans";
+import { isPlatformSuperAdmin } from "@/lib/organization-access";
 
 // Security Gate: Super Admin only
 async function checkSuperAdmin() {
   const user = await getSessionUser();
-  if (!user || user.role !== "SUPER_ADMIN") {
+  if (!isPlatformSuperAdmin(user)) {
     return null;
   }
   return user;
