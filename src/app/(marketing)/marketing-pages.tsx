@@ -19,8 +19,7 @@ import {
 import { PricingChooser } from "./pricing-chooser";
 import { Reveal, StaggerContainer, StaggerItem, TiltCard } from "./motion-primitives";
 import { WorkflowVisualizer } from "./workflow-visualizer";
-import { Subpage3DHero } from "./subpage-3d-hero";
-import type { SceneVariant } from "./subpage-3d-canvas";
+import { Subpage3DHero, type ExtendedSceneVariant as SceneVariant } from "./subpage-3d-hero";
 
 function inferVariant(eyebrow: string, title: string): SceneVariant {
   const s = `${eyebrow} ${title}`.toLowerCase();

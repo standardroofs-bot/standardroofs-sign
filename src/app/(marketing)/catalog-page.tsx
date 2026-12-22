@@ -40,6 +40,8 @@ export function CatalogPage({ kind, slug }: { kind: "products" | "industries" | 
           variant={
             slug === "mobile-signing"
               ? "mobile"
+              : slug === "document-editor"
+              ? "editor"
               : kind === "products"
               ? "features"
               : "industry"

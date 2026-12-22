@@ -490,11 +490,21 @@ html,body,.v5-home,.marketing-site,.v4-site,.v3-site{font-family:var(--font-inte
 .v3-wf-visualizer .v3-wf-stage,.v3-wf-preview,.v3-wf-card,.v3-wf-detail{color:#F8FAFC!important}
 .v3-wf-visualizer .v3-wf-stage h3,.v3-wf-visualizer .v3-wf-stage b,.v3-wf-visualizer .v3-wf-stage strong{color:#FFFFFF!important}
 .v3-wf-visualizer .v3-wf-stage p,.v3-wf-visualizer .v3-wf-stage small,.v3-wf-visualizer .v3-wf-stage span{color:#D6E4FA!important}
-/* Smooth 3D hover tilt polish on all subpage cards */
+/* Smooth 3D hover tilt polish & homepage-matched card system on all subpages */
+.v3-inner-page,.v3-hub-page,.v3-catalog-page{overflow-x:hidden!important}
+.v3-inner-page .info-card,.v3-hub-row,.v3-catalog-steps li,.v3-hub-aside{
+  border-radius:20px!important;
+  border:1px solid #E2E8F0!important;
+  background:#FFFFFF!important;
+  padding:24px!important;
+  box-shadow:0 6px 20px rgba(15,23,42,.04)!important;
+  margin-bottom:14px!important;
+}
+.v3-inner-page .info-grid{gap:18px!important;padding-top:64px!important;padding-bottom:64px!important}
 .v3-solution-card,.v3-price-card,.v3-inner-page .plan-card,.v3-inner-page .info-card,.v4-feature-card{
   transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .22s ease!important;
 }
-.v3-solution-card:hover,.v3-inner-page .plan-card:hover,.v4-feature-card:hover{
+.v3-solution-card:hover,.v3-inner-page .plan-card:hover,.v3-inner-page .info-card:hover,.v4-feature-card:hover{
   transform:perspective(1200px) translateY(-4px) rotateX(1.5deg)!important;
   box-shadow:0 18px 38px rgba(37,99,235,.12)!important;
   border-color:#93C5FD!important;
