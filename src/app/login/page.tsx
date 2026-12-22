@@ -1,12 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Lock, Mail, ArrowRight, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
-import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
 
 export default function LoginPage() {
   return <Suspense fallback={<div className="auth-page"/>}><LoginForm /></Suspense>;
@@ -20,6 +18,18 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => {
+        if (active && res.ok) router.replace("/dashboard");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,7 +46,7 @@ function LoginForm() {
         setError(data.error || "Login failed");
         return;
       }
-      router.push("/dashboard");
+      router.replace("/dashboard");
       router.refresh();
     } catch {
       setError("Network error while signing in.");

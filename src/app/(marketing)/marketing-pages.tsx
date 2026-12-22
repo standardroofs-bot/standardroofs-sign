@@ -372,93 +372,80 @@ export function PricingPage() {
   const plans = [
     {
       name: "Personal Free",
-      qty: "10 documents",
+      qty: "10 documents / month",
       monthly: "₹0",
       yearly: "₹0",
       suffix: "/ Free",
-      detail: "For personal use and getting started",
+      detail: "Best for individuals and freelancers sending occasional agreements.",
       features: [
         "10 documents each month",
-        "WhatsApp signing links",
-        "Selfie and GPS options",
-        "Signing records",
+        "SMS, Email & WhatsApp signing links",
+        "Selfie and optional GPS proof",
+        "Signed PDF & audit certificate",
       ],
       featured: false,
     },
     {
       name: "Standard",
-      qty: "100 documents",
+      qty: "100 documents / month",
       monthly: "₹1,500",
       yearly: "₹18,000",
       suffix: "/ mo",
-      detail: "For teams with regular signing needs",
+      detail: "Best for small teams and growing businesses with steady volume.",
       features: [
         "100 documents each month",
-        "Multi-party signing",
-        "Bulk CSV send",
+        "Multi-Signature workflows",
+        "Bulk CSV sending",
         "Priority email support",
       ],
       featured: true,
     },
     {
       name: "Business",
-      qty: "500 documents",
+      qty: "500 documents / month",
       monthly: "Contact",
       yearly: "Contact",
       suffix: "/ Custom",
-      detail: "For growing teams and workflows",
+      detail: "Best for multi-department teams managing daily contracts.",
       features: [
         "500 documents each month",
-        "Team workflows",
-        "Usage review",
+        "Team workspace & permissions",
+        "Usage & audit review",
         "Dedicated onboarding",
       ],
-      badge: "Coming Soon / Contact Sales",
+      badge: "Contact Sales",
     },
     {
       name: "Business Pro",
-      qty: "1,000 documents",
+      qty: "1,000 documents / month",
       monthly: "Contact",
       yearly: "Contact",
       suffix: "/ Custom",
-      detail: "For high-volume operations",
+      detail: "Best for high-volume field operations, HR & construction teams.",
       features: [
         "1,000 documents each month",
-        "Advanced workflow support",
-        "Priority onboarding",
-        "Flexible implementation",
+        "Priority workflow support",
+        "Guided team onboarding",
+        "Flexible channel setup",
       ],
-    },
-    {
-      name: "Enterprise",
-      qty: "Custom limit",
-      monthly: "Custom",
-      yearly: "Custom",
-      suffix: " Pricing",
-      detail: "For complex or dedicated needs",
-      features: [
-        "Custom document limit",
-        "Enterprise workflow review",
-        "Deployment options",
-        "Custom support plan",
-      ],
+      badge: "High Volume",
     },
   ];
   const comparisons = [
-    ["Monthly document credits", "10", "100", "500", "1,000", "Custom"],
-    ["WhatsApp and email signing links", "Included", "Included", "Included", "Included", "Included"],
-    ["Sequential and parallel signing", "Included", "Included", "Included", "Included", "Included"],
-    ["Selfie and GPS controls", "Included", "Included", "Included", "Included", "Included"],
-    ["Bulk CSV sending", "—", "Included", "Included", "Included", "Included"],
-    ["Team workspace", "—", "—", "Included", "Included", "Custom"],
-    ["Onboarding and support", "Standard", "Priority email", "Dedicated", "Priority", "Custom"],
+    ["Monthly document credits", "10", "100", "500", "1,000"],
+    ["SMS, Email & WhatsApp signing links", "Included", "Included", "Included", "Included"],
+    ["Multi-Signature sequential & parallel flows", "Included", "Included", "Included", "Included"],
+    ["Selfie & optional GPS verification", "Included", "Included", "Included", "Included"],
+    ["Bulk CSV sending", "—", "Included", "Included", "Included"],
+    ["Team workspace & role permissions", "—", "—", "Included", "Included"],
+    ["Onboarding & support", "Standard", "Priority email", "Dedicated", "Priority"],
   ];
   return (
     <>
       <PageIntro
         eyebrow="Plans for every stage"
         title="Clear limits. Room to grow."
-        text="Start with free document credits, then choose monthly capacity that fits your signing volume. Business and Enterprise plans are arranged with our team."
+        text="Start free with 10 document credits every month, then upgrade as your signing volume grows. Business plans are tailored directly with our team."
       />
       <PricingChooser plans={plans} />
       <Reveal className="site-container section pricing-compare">
@@ -472,7 +459,7 @@ export function PricingPage() {
           <table className="pricing-table">
             <thead>
               <tr>
-                {["Included", "Personal Free", "Standard", "Business", "Business Pro", "Enterprise"].map(
+                {["Included Feature", "Personal Free", "Standard", "Business", "Business Pro"].map(
                   (heading) => (
                     <th scope="col" key={heading}>
                       {heading}
@@ -495,15 +482,15 @@ export function PricingPage() {
         </div>
         <aside className="credit-topup">
           <div>
-            <p className="eyebrow">Need more this month?</p>
-            <h3>Ask about additional document credits.</h3>
+            <p className="eyebrow">Need extra documents this month?</p>
+            <h3>Buy instant credit top-ups inside Settings.</h3>
             <p>
-              When your included credits run low, contact our team to discuss a one-time top-up or
-              a plan that better fits your volume. Top-up purchases are not self-serve yet.
+              Top up 50, 100, 250, or 500 additional document credits anytime from your workspace
+              billing panel with instant GST-ready receipts.
             </p>
           </div>
           <Link className="button button-secondary" href="/contact">
-            Ask about credits <ArrowRight size={16} />
+            Talk to our team <ArrowRight size={16} />
           </Link>
         </aside>
       </Reveal>

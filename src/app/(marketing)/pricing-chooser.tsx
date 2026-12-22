@@ -62,7 +62,7 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                       <h2>{p.name}</h2>
                       <p>{p.qty}</p>
                     </div>
-                    {p.featured && <span className="popular-badge">Popular</span>}
+                    {p.featured && <span className="popular-badge">Most Popular</span>}
                     {p.badge && <span className="popular-badge">{p.badge}</span>}
                   </div>
                   <p className="plan-detail">{p.detail}</p>

@@ -70,8 +70,11 @@ export default function DashboardClient({
   userName,
 }: DashboardClientProps) {
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-  const firstName = (userName || "").trim().split(" ")[0] || "there";
+  const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const rawName = (userName || "").trim();
+  const isGenericName = /^(platform admin|admin|administrator|user|new customer)$/i.test(rawName);
+  const firstName = isGenericName ? "" : rawName.split(/\s+/)[0] || "";
+  const greetingHeading = firstName ? `${timeGreeting}, ${firstName}` : "Welcome back";
   const router = useRouter();
   const [requests, setRequests] = useState<DashboardRequestItem[]>(initialRequests);
   const [availableCredits, setAvailableCredits] = useState(creditBalance);
@@ -218,7 +221,7 @@ export default function DashboardClient({
             Document signing workspace
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            {greeting}, {firstName}
+            {greetingHeading}
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
             Welcome back to your workspace. Prepare, send, sign and track agreements with optional selfie and GPS verification.

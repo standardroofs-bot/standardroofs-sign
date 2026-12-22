@@ -1,3 +1,5 @@
-import { ExtendedPage } from "../extended-page";
-export const metadata = { title: "Enterprise" };
-export default function EnterprisePage() { return <ExtendedPage pageKey="enterprise" />; }
+import { redirect } from "next/navigation";
+
+export default function EnterprisePage() {
+  redirect("/pricing");
+}

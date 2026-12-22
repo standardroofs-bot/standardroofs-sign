@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import AppShell from "@/components/AppShell";
 import SettingsClient from "@/components/SettingsClient";
+import AccountProfilePanel from "@/components/AccountProfilePanel";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,7 @@ export default async function SettingsPage() {
       },
       orderBy: { createdAt: "asc" },
     }),
-    prisma.user.findUnique({ where: { id: user.id }, select: { googleSubject: true } }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { googleSubject: true, mobileNumber: true } }),
     prisma.organization.findUnique({ where: { id: user.activeOrg.id } }),
   ]);
   const settings = user.role === "SUPER_ADMIN" ? globalSettings : null;
@@ -39,40 +40,16 @@ export default async function SettingsPage() {
 
   return (
     <AppShell user={user}>
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">Account Profile</h2>
-            <p className="mt-1 text-sm text-slate-600">Your persistent Standard eSignature identity linked to billing, credits, and agreements.</p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 border border-blue-200">
-            {account?.googleSubject ? "Google Sign-In Linked" : "Email & Password"}
-          </span>
-        </div>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">User ID</div>
-            <div className="mt-1 font-mono text-xs font-bold text-slate-900 break-all">{user.id}</div>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Name</div>
-            <div className="mt-1 text-sm font-semibold text-slate-900">{user.name}</div>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Email</div>
-            <div className="mt-1 text-sm font-semibold text-slate-900 break-all">{user.email}</div>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Login Provider</div>
-            <div className="mt-1 text-sm font-semibold text-slate-900">{account?.googleSubject ? "Google" : "Email / Password"}</div>
-          </div>
-        </div>
-        {!account?.googleSubject && (
-          <a className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#0B57FF] hover:bg-[#0846d4] px-4 py-2 text-sm font-semibold text-white transition" href="/api/auth/google/start?link=1">
-            Link Google account
-          </a>
-        )}
-      </section>
+      <AccountProfilePanel
+        initialProfile={{
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          mobileNumber: account?.mobileNumber || "",
+          title: user.title,
+          googleLinked: Boolean(account?.googleSubject),
+        }}
+      />
       {["OWNER", "ADMIN"].includes(activeRole) && <SettingsClient
         initialSettings={{
           companyName: organization?.name || settings?.companyName || "Standard eSignature",

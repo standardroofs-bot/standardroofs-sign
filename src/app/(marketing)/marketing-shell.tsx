@@ -120,9 +120,6 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
             <Link href="/security" className={pathname === "/security" ? "is-active" : ""}>
               Security
             </Link>
-            <Link href="/enterprise" className={pathname === "/enterprise" ? "is-active" : ""}>
-              Enterprise
-            </Link>
           </nav>
 
           <div className="v4-nav-actions">
@@ -246,9 +243,6 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               <Link href="/pricing" onClick={() => setMobileOpen(false)}>
                 Pricing
               </Link>
-              <Link href="/enterprise" onClick={() => setMobileOpen(false)}>
-                Enterprise
-              </Link>
               <Link href="/security" onClick={() => setMobileOpen(false)}>
                 Security
               </Link>
@@ -314,7 +308,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               <Link href="/about">About</Link>
               <Link href="/contact">Contact us</Link>
               <Link href="/request-demo">Request a demo</Link>
-              <Link href="/enterprise">Enterprise</Link>
+              <Link href="/security">Security</Link>
             </div>
           </div>
 

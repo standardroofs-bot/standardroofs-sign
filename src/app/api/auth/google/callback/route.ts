@@ -13,7 +13,10 @@ type GoogleProfile = { sub?: string; email?: string; email_verified?: boolean; n
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const publicOrigin = getPublicOrigin(req);
-  const fail = (reason: string) => NextResponse.redirect(new URL(`/login?error=${reason}`, publicOrigin));
+  const fail = (reason: string, detail?: string) => {
+    console.error(`[Google OAuth Callback] Failed with reason=${reason}${detail ? ` detail=${detail}` : ""} publicOrigin=${publicOrigin}`);
+    return NextResponse.redirect(new URL(`/login?error=${reason}`, publicOrigin));
+  };
   try {
     const jar = await cookies();
     const state = url.searchParams.get("state");
@@ -24,14 +27,14 @@ export async function GET(req: Request) {
     const code = url.searchParams.get("code");
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    if (!code || !clientId || !clientSecret) return fail("google-unconfigured");
+    if (!code || !clientId || !clientSecret) return fail("google-unconfigured", `code=${Boolean(code)} clientId=${Boolean(clientId)} clientSecret=${Boolean(clientSecret)}`);
     const redirectUri = new URL("/api/auth/google/callback", publicOrigin).toString();
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: "authorization_code" }), cache: "no-store" });
-    if (!tokenResponse.ok) return fail("google-failed");
+    if (!tokenResponse.ok) return fail("google-failed", `token_exchange_status=${tokenResponse.status} redirectUri=${redirectUri}`);
     const token = await tokenResponse.json() as { id_token?: string };
-    if (!token.id_token) return fail("google-failed");
+    if (!token.id_token) return fail("google-failed", "missing_id_token");
     const infoResponse = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token.id_token)}`, { cache: "no-store" });
-    if (!infoResponse.ok) return fail("google-failed");
+    if (!infoResponse.ok) return fail("google-failed", `tokeninfo_status=${infoResponse.status}`);
     const profile = await infoResponse.json() as GoogleProfile;
     if (profile.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(profile.iss || "") || profile.email_verified !== true || !profile.email || !profile.sub) return fail("google-failed");
     const email = profile.email.toLowerCase();
@@ -94,5 +97,8 @@ export async function GET(req: Request) {
     const response = NextResponse.redirect(new URL(linking ? "/settings?google=linked" : "/dashboard", publicOrigin));
     for (const name of ["sr_google_state", "sr_google_link"]) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
-  } catch { return fail("google-failed"); }
+  } catch (err) {
+    console.error("[Google OAuth Callback] Unexpected error:", err instanceof Error ? err.message : "unknown");
+    return fail("google-failed", "unexpected_exception");
+  }
 }

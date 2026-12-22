@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Briefcase, Building2, Eye, EyeOff, FileText, Lock, Mail, Phone, User } from "lucide-react";
@@ -19,6 +19,18 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((res) => {
+        if (active && res.ok) router.replace("/dashboard");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -34,7 +46,7 @@ export default function SignupPage() {
         setError(data.error || "Could not create workspace.");
         return;
       }
-      router.push("/dashboard?welcome=1");
+      router.replace("/dashboard?welcome=1");
       router.refresh();
     } catch {
       setError("Network error creating account.");

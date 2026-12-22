@@ -16,7 +16,7 @@ $base = '/root/standard-esign-pg18-client-20261216'
 if ($state.backup -notmatch '^/var/backups/standard-esign/[0-9]{8}T[0-9]{9}Z$' -or
     $state.ops -ne "$base/upload-20261221T073808320Z/hostinger-release-ops.cjs" -or
     $state.runner -ne "$base/bin/run-release" -or
-    $state.archiveSha256 -ne '007e34330f58f04c58da8715a793551e97dc93a1c90933c73b4f455c53c529e2') {
+    $state.archiveSha256 -ne 'bd150dd6cb95be901212db8f83340bef03ec7928a09a5bec73f12b4ab22ba93e') {
   throw 'Unexpected release state. Review it privately.'
 }
 $prefix = "$($state.runner) $($state.ops)"

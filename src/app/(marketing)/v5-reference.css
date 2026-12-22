@@ -402,34 +402,86 @@ html,body,.v5-home,.marketing-site,.v4-site,.v3-site{font-family:var(--font-inte
 }
 
 /* =====================================================================
-   BRIGHTENED GLOBAL BRAND PALETTE & DARK-CARD CONTRAST GUARANTEE
+   SOFTENED ROYAL BLUE PALETTE (#2563EB / #1D4ED8) & BRIGHT SUBPAGES
    ===================================================================== */
 :root{
-  --blue:#0B57FF;
-  --blue-dark:#0844D4;
-  --v4-blue:#0B57FF;
-  --v4-blue-bright:#1463FF;
-  --v4-navy:#041029;
-  --v3-blue:#0B57FF;
-  --v3-navy:#041029;
+  --blue:#2563EB;
+  --blue-dark:#1D4ED8;
+  --v4-blue:#2563EB;
+  --v4-blue-bright:#1E40AF;
+  --v4-navy:#0F172A;
+  --v3-blue:#2563EB;
+  --v3-navy:#0F172A;
   --paper:#FFFFFF;
 }
-.v5-home{--blue:#0B57FF;--blue-dark:#0844D4;background:#FFFFFF!important}
+.v5-home{--blue:#2563EB;--blue-dark:#1D4ED8;background:#FFFFFF!important}
 .v5-home .hero,.v5-home .product,.v5-home footer{background:#FFFFFF!important}
-.v5-home .btn.primary{background:#0B57FF!important;box-shadow:0 10px 24px rgba(11,87,255,.28)!important}
-.v5-home .btn.primary:hover{background:#1463FF!important;box-shadow:0 14px 30px rgba(11,87,255,.36)!important}
-.v5-home .trust-section{background:linear-gradient(145deg,#041029 0%,#08204F 60%,#041029 100%)!important;color:#FFFFFF!important}
+.v5-home .btn.primary{background:#2563EB!important;box-shadow:0 8px 20px rgba(37,99,235,.22)!important}
+.v5-home .btn.primary:hover{background:#1D4ED8!important;box-shadow:0 12px 26px rgba(29,78,216,.28)!important}
+.v5-home h1 em,.v5-home h2 em,.v5-home .faq-mockup-left h2 em{color:#2563EB!important}
+.v5-home .pricing-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:980px){.v5-home .pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:520px){.v5-home .pricing-grid{grid-template-columns:1fr!important}}
+
+/* Unify ALL subpage heroes & cards to bright white + soft ice-blue (#F3F7FF) */
+.v3-page-hero,.v3-hub-hero,.catalog-hero{
+  background:radial-gradient(ellipse 68% 60% at 86% 18%,#DCEBFF 0%,transparent 60%),linear-gradient(180deg,#F5F9FF 0%,#FFFFFF 100%)!important;
+  color:#0F172A!important;
+  border-bottom:1px solid #E2ECFA!important;
+}
+.v3-page-hero:after,.v3-hub-hero:after{opacity:.08!important}
+.v3-page-hero-label,.v3-hub-hero-index,.v3-hub-hero-index span:last-child{color:#2563EB!important;font-weight:700!important}
+.v3-page-hero-rule{background:#2563EB!important}
+.v3-page-hero-copy h1,.v3-hub-hero-main h1,.catalog-hero h1{
+  color:#0F172A!important;
+  font-family:var(--font-inter),"Inter",sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:-.045em!important;
+}
+.v3-page-hero-copy p,.v3-hub-hero-main>div>p,.catalog-hero-grid>div:first-child>p:not(.eyebrow){color:#475569!important}
+.v3-page-hero-mark{border-color:#C7DCFA!important;color:#2563EB!important;background:#FFFFFF!important;box-shadow:0 18px 40px rgba(37,99,235,.12)!important}
+.v3-page-hero-mark>span{background:#EFF6FF!important;border-color:#BFDBFE!important;color:#2563EB!important}
+.v3-hub-hero-bottom{border-top-color:#DDE7F5!important;color:#475569!important}
+.v3-hub-secondary{color:#1D4ED8!important;font-weight:600!important}
+.v3-inner-page .plan-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}
+@media(max-width:1024px){.v3-inner-page .plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){.v3-inner-page .plan-grid{grid-template-columns:1fr!important}}
+.v3-inner-page .plan-card{border-radius:18px!important;border:1px solid #DBE6F5!important;padding:24px 20px!important;background:#FFFFFF!important;box-shadow:0 6px 20px rgba(15,23,42,.04)!important}
+.v3-inner-page .plan-card.plan-featured{background:linear-gradient(180deg,#F5F9FF 0%,#FFFFFF 100%)!important;border:2px solid #2563EB!important;color:#0F172A!important;box-shadow:0 16px 40px rgba(37,99,235,.14)!important;margin-top:0!important;padding-top:24px!important}
+.v3-inner-page .plan-featured .plan-top h2,.v3-inner-page .plan-featured .price-line strong{color:#0F172A!important}
+.v3-inner-page .plan-featured .plan-detail,.v3-inner-page .plan-featured li,.v3-inner-page .plan-featured .yearly-price{color:#475569!important}
+.v3-inner-page .plan-featured .popular-badge{background:#2563EB!important;color:#FFFFFF!important;border:0!important;border-radius:999px!important;padding:5px 10px!important;font-weight:700!important;font-size:10px!important}
+.v3-inner-page .plan-featured .price-line,.v3-inner-page .plan-featured ul{border-color:#DBEAFE!important}
+.v3-inner-page .plan-top h2,.v3-inner-page .info-card h2,.v3-inner-page .about-grid h2,.v3-inner-page .solution-row h2,.v3-inner-page .section-heading h2,.v3-inner-page .credit-topup h3,.v3-inner-page .journey-heading h2{font-family:var(--font-inter),"Inter",sans-serif!important;font-weight:700!important;letter-spacing:-.03em!important}
+.v3-inner-page .plan-detail,.v3-inner-page .plan-card li,.v3-inner-page .pricing-table td,.v3-inner-page .pricing-table th{font-size:13px!important}
+.v3-inner-page .price-line strong{font-size:30px!important;font-weight:800!important}
+.v3-inner-page .pricing-table thead th{background:#EFF6FF!important;color:#1E3A8A!important;border-bottom:1px solid #DBEAFE!important}
+.v3-inner-page .pricing-table tbody tr:nth-child(even){background:#F8FBFF!important}
+.v3-inner-page .info-callout{background:linear-gradient(135deg,#F0F6FF 0%,#FFFFFF 100%)!important;color:#0F172A!important;border:1px solid #CFE0FC!important;border-radius:20px!important}
+.v3-inner-page .info-callout .eyebrow{color:#2563EB!important}
+.v3-inner-page .info-callout h2{color:#0F172A!important}
+.v3-inner-page .journey-card.blue{background:linear-gradient(145deg,#F0F6FF 0%,#FFFFFF 100%)!important;border-color:#BFDBFE!important;color:#0F172A!important}
+.v3-inner-page .journey-card.blue .journey-heading{border-color:#DBEAFE!important}
+.v3-inner-page .journey-card.blue .journey-heading>span{border-color:#BFDBFE!important;color:#2563EB!important;background:#EFF6FF!important}
+.v3-inner-page .journey-card.blue li{border-color:#E2ECFA!important;color:#334155!important}
+.v3-inner-page .billing-switch button[aria-pressed=true]{background:#2563EB!important;color:#FFFFFF!important;border-radius:8px!important}
+.v3-inner-page .button,.v3-catalog-page .button{border-radius:999px!important;font-weight:650!important}
+.v3-inner-page .button-primary{background:#2563EB!important;border-color:#2563EB!important;color:#FFFFFF!important}
+.v3-inner-page .button-primary:hover{background:#1D4ED8!important}
+.v3-home .trust-section{background:linear-gradient(145deg,#0F172A 0%,#172B54 60%,#0F172A 100%)!important;color:#FFFFFF!important}
 .v5-home .trust-copy h2,.v5-home .trust-copy li,.v5-home .trust-copy p{color:#F8FAFC!important}
 .v5-home .trust-copy .quiet{color:#B6C9E8!important}
-.v5-home .wa-flow{background:linear-gradient(145deg,#041029 0%,#092254 55%,#041029 100%)!important}
+.v5-home .wa-flow{background:linear-gradient(145deg,#0F172A 0%,#162A52 55%,#0F172A 100%)!important}
 /* Ensure dark preview panels on /how-it-works & subpages stay sharp & legible */
 .v3-wf-visualizer .v3-wf-stage,.v3-wf-preview,.v3-wf-card,.v3-wf-detail{color:#F8FAFC!important}
 .v3-wf-visualizer .v3-wf-stage h3,.v3-wf-visualizer .v3-wf-stage b,.v3-wf-visualizer .v3-wf-stage strong{color:#FFFFFF!important}
 .v3-wf-visualizer .v3-wf-stage p,.v3-wf-visualizer .v3-wf-stage small,.v3-wf-visualizer .v3-wf-stage span{color:#D6E4FA!important}
-.v3-pricing .v3-price-copy h2,.v3-pricing .v3-price-copy p,.v3-workflow h2,.v3-workflow p,.v3-tour h2,.v3-tour p{color:#F8FAFC!important}
-.v4-business-card,.v4-dark-card,.v3-dark-card{background:linear-gradient(145deg,#041029 0%,#0A2253 100%)!important;color:#F8FAFC!important}
-.v4-business-card h2,.v4-business-card h3,.v4-business-card b,.v4-dark-card h2,.v4-dark-card h3,.v4-dark-card b,.v3-dark-card h2,.v3-dark-card h3,.v3-dark-card b{color:#FFFFFF!important}
-.v4-business-card p,.v4-business-card li,.v4-business-card small,.v4-dark-card p,.v4-dark-card li,.v4-dark-card small,.v3-dark-card p,.v3-dark-card li,.v3-dark-card small{color:#D6E4FA!important}
-/* Subtle 3D lift hover on subpage cards */
-.v3-solution-card,.v3-price-card,.v4-price-card,.v4-feature-card{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .22s ease}
-.v3-solution-card:hover,.v4-price-card:hover,.v4-feature-card:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(11,87,255,.12);border-color:#9EC2FF}
+/* Smooth 3D hover tilt polish on all subpage cards */
+.v3-solution-card,.v3-price-card,.v3-inner-page .plan-card,.v3-inner-page .info-card,.v4-feature-card{
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .22s ease!important;
+}
+.v3-solution-card:hover,.v3-inner-page .plan-card:hover,.v4-feature-card:hover{
+  transform:perspective(1200px) translateY(-4px) rotateX(1.5deg)!important;
+  box-shadow:0 18px 38px rgba(37,99,235,.12)!important;
+  border-color:#93C5FD!important;
+}
