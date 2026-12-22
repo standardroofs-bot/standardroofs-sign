@@ -19,16 +19,32 @@ import {
 import { PricingChooser } from "./pricing-chooser";
 import { Reveal, StaggerContainer, StaggerItem, TiltCard } from "./motion-primitives";
 import { WorkflowVisualizer } from "./workflow-visualizer";
+import { Subpage3DHero } from "./subpage-3d-hero";
+import type { SceneVariant } from "./subpage-3d-canvas";
+
+function inferVariant(eyebrow: string, title: string): SceneVariant {
+  const s = `${eyebrow} ${title}`.toLowerCase();
+  if (s.includes("plan") || s.includes("pric") || s.includes("credit")) return "pricing";
+  if (s.includes("how") || s.includes("step") || s.includes("flow") || s.includes("work")) return "workflow";
+  if (s.includes("secur") || s.includes("trust") || s.includes("legal") || s.includes("audit")) return "security";
+  if (s.includes("feature") || s.includes("capabilit") || s.includes("prepare")) return "features";
+  if (s.includes("integrat") || s.includes("connect") || s.includes("channel") || s.includes("api")) return "integrations";
+  if (s.includes("industr") || s.includes("solution") || s.includes("construct") || s.includes("estate")) return "industry";
+  return "emblem";
+}
 
 export function PageIntro({
   eyebrow,
   title,
   text,
+  variant,
 }: {
   eyebrow: string;
   title: string;
   text: string;
+  variant?: SceneVariant;
 }) {
+  const sceneVariant = variant ?? inferVariant(eyebrow, title);
   return (
     <section className="v3-page-hero">
       <div className="v3-page-hero-inner">
@@ -40,12 +56,8 @@ export function PageIntro({
           <h1>{title}</h1>
           <p>{text}</p>
         </Reveal>
-        <div className="v3-page-hero-mark" aria-hidden="true">
-          <span>
-            <FileCheck2 size={26} />
-          </span>
-          <i />
-          <i />
+        <div className="flex w-full justify-start md:justify-end">
+          <Subpage3DHero variant={sceneVariant} />
         </div>
       </div>
     </section>
