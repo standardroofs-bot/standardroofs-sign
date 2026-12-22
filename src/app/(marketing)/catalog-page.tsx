@@ -36,7 +36,16 @@ export function CatalogPage({ kind, slug }: { kind: "products" | "industries" | 
   return <div className="v3-catalog-page">
     <section className="v3-catalog-hero"><div className="v3-catalog-shell"><div className="v3-catalog-copy"><p className="v3-overline v3-overline-light"><span/>{kind === "products" ? "Product" : kind === "industries" ? "Industry workflow" : "Team workflow"}</p><h1>{item.title}</h1><p className="v3-catalog-lede">{item.lead}</p><div className="v3-catalog-actions"><Link className="v3-button v3-button-blue" href={item.state === "Planned" || item.state === "Roadmap" ? "/contact" : "/signup"}>{item.state === "Planned" || item.state === "Roadmap" ? "Discuss the roadmap" : "Start free"}<ArrowRight size={15}/></Link><Link href="/how-it-works">See how it works <ArrowRight size={14}/></Link></div><span className="v3-catalog-status"><i/>{item.state}</span></div>
       <div className="flex w-full items-center justify-center md:justify-end">
-        <Subpage3DHero variant={kind === "products" ? "features" : "industry"} />
+        <Subpage3DHero
+          variant={
+            slug === "mobile-signing"
+              ? "mobile"
+              : kind === "products"
+              ? "features"
+              : "industry"
+          }
+          label={item.title}
+        />
       </div>
     </div><div className="v3-catalog-hero-foot"><span>Standard eSignature</span><span>{item.state}</span></div></section>
     <section className="v3-catalog-story"><div className="v3-catalog-story-intro"><p className="v3-overline"><span/> A practical workflow</p><h2>From first review<br/>to a record you can find.</h2><p>Keep the next action clear for the sender and each recipient.</p></div><ol className="v3-catalog-steps">{examples.map((step, i) => <li key={step}><span>{String(i + 1).padStart(2, "0")}</span><div><h3>{step}</h3><p>{kind === "products" && item.state === "Roadmap" ? "Planned capability. It is not currently available as a customer-facing integration." : "Use the workspace to keep the next action clear for the sender and each recipient."}</p></div><Check size={17}/></li>)}</ol></section>

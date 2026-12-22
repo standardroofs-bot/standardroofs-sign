@@ -4,8 +4,8 @@ umask 077
 base=/root/standard-esign-pg18-client-20261216
 upload=$base/upload-20261221T073808320Z
 runner=$base/bin/run-release
-archive=$upload/standard-esign-20261222T061656399Z.tar.gz
-sha=9ea21efdf373c701fcdfcde9f363fb88e93d33fcb1ccbb7e2e8925836045367d
+archive=$upload/standard-esign-20261222T064745150Z.tar.gz
+sha=6e6d050fc546bb243e8d0423b0473503c5bb2949a801b34127f74e050ab1eeed
 [ "$(id -u)" = 0 ] && [ -f "$base/ready" ] || { echo 'Client preparation required'; exit 1; }
 backup=${1:-}
 if [ -z "$backup" ]; then

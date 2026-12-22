@@ -5,16 +5,16 @@ import { getPublicOrigin } from "@/lib/public-origin";
 
 export async function GET(req: Request) {
   const publicOrigin = getPublicOrigin(req);
-  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   if (!clientId) {
-    console.error("[Google OAuth Start] Missing GOOGLE_CLIENT_ID environment variable.");
+    console.error("[google-oauth] start_missing_client_id", { publicOrigin });
     return NextResponse.redirect(new URL("/login?error=google-unconfigured", publicOrigin));
   }
   const link = new URL(req.url).searchParams.get("link") === "1";
   if (link && !(await getSessionUser())) return NextResponse.redirect(new URL("/login", publicOrigin));
   const state = crypto.randomBytes(32).toString("base64url");
-  const redirectUri = new URL("/api/auth/google/callback", publicOrigin).toString();
-  console.info(`[Google OAuth Start] publicOrigin=${publicOrigin} redirectUri=${redirectUri}`);
+  const redirectUri = new URL("/api/auth/google/callback", publicOrigin).toString().replace(/\/+$/, "");
+  console.info("[google-oauth] start_redirect", { publicOrigin, redirectUri, link });
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", clientId);
   url.searchParams.set("redirect_uri", redirectUri);

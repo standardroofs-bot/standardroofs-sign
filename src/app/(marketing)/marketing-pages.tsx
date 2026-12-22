@@ -392,8 +392,13 @@ export function PricingPage() {
       features: [
         "10 documents each month",
         "SMS, Email & WhatsApp signing links",
-        "Selfie and optional GPS proof",
+        "Selfie & optional GPS proof",
         "Signed PDF & audit certificate",
+      ],
+      moreFeatures: [
+        "1 GB Cloud Drive storage",
+        "Expiring links & PIN protection",
+        "QR verification badge",
       ],
       featured: false,
     },
@@ -410,6 +415,11 @@ export function PricingPage() {
         "Bulk CSV sending",
         "Priority email support",
       ],
+      moreFeatures: [
+        "100 GB Cloud Drive storage",
+        "Team workspace & role access",
+        "Instant credit top-up packs",
+      ],
       featured: true,
     },
     {
@@ -424,6 +434,11 @@ export function PricingPage() {
         "Team workspace & permissions",
         "Usage & audit review",
         "Dedicated onboarding",
+      ],
+      moreFeatures: [
+        "Sequential & parallel routing",
+        "Automated 24h reminders",
+        "GST-ready billing statements",
       ],
       badge: "Contact Sales",
     },
@@ -440,17 +455,13 @@ export function PricingPage() {
         "Guided team onboarding",
         "Flexible channel setup",
       ],
+      moreFeatures: [
+        "1 TB Cloud Drive storage",
+        "Custom WhatsApp Business setup",
+        "Dedicated success check-ins",
+      ],
       badge: "High Volume",
     },
-  ];
-  const comparisons = [
-    ["Monthly document credits", "10", "100", "500", "1,000"],
-    ["SMS, Email & WhatsApp signing links", "Included", "Included", "Included", "Included"],
-    ["Multi-Signature sequential & parallel flows", "Included", "Included", "Included", "Included"],
-    ["Selfie & optional GPS verification", "Included", "Included", "Included", "Included"],
-    ["Bulk CSV sending", "—", "Included", "Included", "Included"],
-    ["Team workspace & role permissions", "—", "—", "Included", "Included"],
-    ["Onboarding & support", "Standard", "Priority email", "Dedicated", "Priority"],
   ];
   return (
     <>
@@ -458,54 +469,31 @@ export function PricingPage() {
         eyebrow="Plans for every stage"
         title="Clear limits. Room to grow."
         text="Start free with 10 document credits every month, then upgrade as your signing volume grows. Business plans are tailored directly with our team."
+        variant="pricing"
       />
       <PricingChooser plans={plans} />
-      <Reveal className="site-container section pricing-compare">
-        <div className="section-heading">
-          <p className="eyebrow">
-            <span className="eyebrow-dot" /> Compare plans
-          </p>
-          <h2>Know what each workspace includes.</h2>
-        </div>
-        <div className="pricing-table-wrap">
-          <table className="pricing-table">
-            <thead>
-              <tr>
-                {["Included Feature", "Personal Free", "Standard", "Business", "Business Pro"].map(
-                  (heading) => (
-                    <th scope="col" key={heading}>
-                      {heading}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {comparisons.map(([label, ...values]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  {values.map((value, index) => (
-                    <td key={`${label}-${index}`}>{value}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <aside className="credit-topup">
-          <div>
-            <p className="eyebrow">Need extra documents this month?</p>
-            <h3>Buy instant credit top-ups inside Settings.</h3>
-            <p>
+      <div className="mx-auto mb-16 max-w-[1220px] px-4 sm:px-6">
+        <aside className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#F0F6FF] to-white p-7 shadow-xs">
+          <div className="max-w-xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
+              Need extra documents this month?
+            </p>
+            <h3 className="mt-1 text-xl font-extrabold text-slate-900">
+              Buy instant credit top-ups inside Settings.
+            </h3>
+            <p className="mt-1 text-sm text-slate-600">
               Top up 50, 100, 250, or 500 additional document credits anytime from your workspace
               billing panel with instant GST-ready receipts.
             </p>
           </div>
-          <Link className="button button-secondary" href="/contact">
+          <Link
+            className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+            href="/contact"
+          >
             Talk to our team <ArrowRight size={16} />
           </Link>
         </aside>
-      </Reveal>
+      </div>
     </>
   );
 }

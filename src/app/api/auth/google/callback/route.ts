@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const publicOrigin = getPublicOrigin(req);
   const fail = (reason: string, detail?: string) => {
-    console.error(`[Google OAuth Callback] Failed with reason=${reason}${detail ? ` detail=${detail}` : ""} publicOrigin=${publicOrigin}`);
+    console.error("[google-oauth]", reason, { detail: detail || "none", publicOrigin });
     return NextResponse.redirect(new URL(`/login?error=${reason}`, publicOrigin));
   };
   try {
@@ -25,18 +25,25 @@ export async function GET(req: Request) {
     const linkingUser = linking ? await getSessionUser() : null;
     if (linking && !linkingUser) return fail("google-link-required");
     const code = url.searchParams.get("code");
-    const clientId = process.env.GOOGLE_CLIENT_ID;
-    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
     if (!code || !clientId || !clientSecret) return fail("google-unconfigured", `code=${Boolean(code)} clientId=${Boolean(clientId)} clientSecret=${Boolean(clientSecret)}`);
-    const redirectUri = new URL("/api/auth/google/callback", publicOrigin).toString();
+    const redirectUri = new URL("/api/auth/google/callback", publicOrigin).toString().replace(/\/+$/, "");
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ code, client_id: clientId, client_secret: clientSecret, redirect_uri: redirectUri, grant_type: "authorization_code" }), cache: "no-store" });
-    if (!tokenResponse.ok) return fail("google-failed", `token_exchange_status=${tokenResponse.status} redirectUri=${redirectUri}`);
+    if (!tokenResponse.ok) {
+      const errBody = await tokenResponse.text().catch(() => "");
+      let errCode = "unknown";
+      try { errCode = String((JSON.parse(errBody) as { error?: string }).error || "unknown"); } catch {}
+      return fail("google-failed", `token_exchange_status=${tokenResponse.status} error=${errCode} redirectUri=${redirectUri}`);
+    }
     const token = await tokenResponse.json() as { id_token?: string };
     if (!token.id_token) return fail("google-failed", "missing_id_token");
     const infoResponse = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token.id_token)}`, { cache: "no-store" });
     if (!infoResponse.ok) return fail("google-failed", `tokeninfo_status=${infoResponse.status}`);
     const profile = await infoResponse.json() as GoogleProfile;
-    if (profile.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(profile.iss || "") || profile.email_verified !== true || !profile.email || !profile.sub) return fail("google-failed");
+    if (profile.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(profile.iss || "") || profile.email_verified !== true || !profile.email || !profile.sub) {
+      return fail("google-failed", `profile_validation_failed audMatch=${profile.aud === clientId} iss=${profile.iss || ""} verified=${String(profile.email_verified)}`);
+    }
     const email = profile.email.toLowerCase();
     let user = await prisma.user.findFirst({ where: { OR: [{ googleSubject: profile.sub }, { email }] } });
     if (linking && !user) return fail("google-link-required");
@@ -94,6 +101,7 @@ export async function GET(req: Request) {
     }
     const session = createSessionToken({ userId: user.id, email: user.email, role: user.role, sessionVersion: user.sessionVersion });
     await setSessionCookie(session);
+    console.info("[google-oauth] success", { userId: user.id, linking, publicOrigin });
     const response = NextResponse.redirect(new URL(linking ? "/settings?google=linked" : "/dashboard", publicOrigin));
     for (const name of ["sr_google_state", "sr_google_link"]) response.cookies.set(name, "", { path: "/api/auth/google", maxAge: 0 });
     return response;
