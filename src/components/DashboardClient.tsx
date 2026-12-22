@@ -60,6 +60,9 @@ interface DashboardClientProps {
   requests: DashboardRequestItem[];
   templateCount: number;
   creditBalance: number;
+  planName?: string;
+  planTier?: string;
+  userId?: string;
   userName?: string;
 }
 
@@ -67,12 +70,15 @@ export default function DashboardClient({
   requests: initialRequests,
   templateCount,
   creditBalance,
+  planName = "Personal Free",
+  planTier = "FREE",
+  userId,
   userName,
 }: DashboardClientProps) {
   const hour = new Date().getHours();
   const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const rawName = (userName || "").trim();
-  const isGenericName = /^(platform admin|admin|administrator|user|new customer)$/i.test(rawName);
+  const isGenericName = /^(platform admin|technical admin|admin|administrator|user|new customer|md|owner)$/i.test(rawName);
   const firstName = isGenericName ? "" : rawName.split(/\s+/)[0] || "";
   const greetingHeading = firstName ? `${timeGreeting}, ${firstName}` : "Welcome back";
   const router = useRouter();
@@ -81,7 +87,27 @@ export default function DashboardClient({
   const [filterCat, setFilterCat] = useState<string>("ALL");
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const quickstartKey = `se_quickstart_dismissed_${userId || "default"}`;
   const [showQuickstart, setShowQuickstart] = useState<boolean>(true);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(quickstartKey) === "1") {
+        setShowQuickstart(false);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [quickstartKey]);
+
+  function dismissQuickstart() {
+    setShowQuickstart(false);
+    try {
+      localStorage.setItem(quickstartKey, "1");
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   // Auto-poll in background every 4s to keep requests and status counters fresh without manual reload
   useEffect(() => {
@@ -198,122 +224,139 @@ export default function DashboardClient({
   const completedCount = requests.filter((r) => r.status === "COMPLETED").length;
 
   return (
-    <div className="space-y-6 sm:space-y-8 pb-12">
-      <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border ${availableCredits > 0 ? "bg-white border-slate-200" : "bg-amber-50 border-amber-200"}`}>
+    <div className="space-y-5 pb-10">
+      {/* Compact Executive SaaS Header with Integrated Plan & Credits Pill */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
         <div>
-          <p className="text-xs font-bold text-slate-700">Document credits remaining</p>
-          <p className="mt-1 text-2xl font-black text-slate-900">{availableCredits}</p>
-        </div>
-        {availableCredits > 0 ? (
-          <p className="text-xs text-slate-500">Each sent document uses 1 credit.</p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-xs text-amber-900">You’re out of document credits. Upgrade or contact sales to continue sending.</p>
-            <Link href="/pricing" className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white hover:bg-blue-700">View plans</Link>
-          </div>
-        )}
-      </div>
-      {/* Executive SaaS Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-xs">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-100/80 text-blue-700 text-xs font-bold tracking-wide uppercase mb-2.5">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100/80 text-blue-700 text-[11px] font-bold tracking-wide uppercase mb-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
             Document signing workspace
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-[28px] font-black text-slate-900 tracking-tight leading-tight">
             {greetingHeading}
           </h1>
-          <p className="text-sm text-slate-500 mt-1 max-w-2xl leading-relaxed">
-            Welcome back to your workspace. Prepare, send, sign and track agreements with optional selfie and GPS verification.
+          <p className="text-sm text-slate-500 mt-1 max-w-xl leading-relaxed">
+            Prepare, send, sign, and track agreements with optional selfie and GPS verification.
           </p>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <Link
-            href="/templates"
-            className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs flex items-center gap-2"
+        {/* Right: Plan & Credits Pill + Action Buttons */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
+          <div
+            className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+              availableCredits > 0
+                ? "border-blue-200 bg-[#F3F7FF] text-slate-800"
+                : "border-amber-300 bg-amber-50 text-amber-900"
+            }`}
           >
-            <Files className="w-4 h-4 text-slate-500" />
-            <span>Templates Library</span>
-          </Link>
-          <Link
-            href="/requests/new"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/20 transition-all hover:scale-[1.02]"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Send for Signature</span>
-          </Link>
+            <span className="font-bold text-[#2563EB]">{planName}</span>
+            <span className="h-3 w-px bg-slate-300" />
+            <span>
+              <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"} left
+            </span>
+            {(planTier === "FREE" || availableCredits === 0) && (
+              <>
+                <span className="h-3 w-px bg-slate-300" />
+                <Link
+                  href="/settings?tab=billing"
+                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+                >
+                  Upgrade
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/templates"
+              className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs flex items-center gap-1.5"
+            >
+              <Files className="w-4 h-4 text-slate-500" />
+              <span>Templates</span>
+            </Link>
+            <Link
+              href="/requests/new"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-sm shadow-blue-600/20 transition-all"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Send for Signature</span>
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Modern Collapsible Quickstart Guide */}
+      {/* Compact Collapsible Quickstart Guide (Dismissal Persisted) */}
       {showQuickstart && (
-        <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 p-6 rounded-3xl text-white shadow-lg border border-slate-800 relative overflow-hidden transition-all">
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-blue-200">
-                Quickstart 3-Step Execution Workflow
+        <div className="bg-gradient-to-r from-[#0F172A] via-[#13264D] to-[#0F172A] px-5 py-4 rounded-2xl text-white shadow-md border border-slate-800 relative overflow-hidden">
+          <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+                Quickstart 3-Step Workflow
               </h2>
             </div>
             <button
               type="button"
-              onClick={() => setShowQuickstart(false)}
+              onClick={dismissQuickstart}
               className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/10 transition cursor-pointer"
               title="Dismiss quickstart"
+              aria-label="Dismiss quickstart"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-4 pt-4">
+          <div className="grid sm:grid-cols-3 gap-3 pt-3">
             <Link
               href="/templates"
-              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group"
+              className="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group flex items-start gap-2.5"
             >
-              <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs mb-2">
+              <div className="w-6 h-6 shrink-0 rounded-md bg-blue-500/25 text-blue-200 flex items-center justify-center font-bold text-[11px]">
                 1
               </div>
-              <div className="font-bold text-white text-sm group-hover:text-blue-200 flex items-center gap-1.5">
-                Upload Agreement
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              <div>
+                <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
+                  Upload Agreement <ArrowRight className="w-3 h-3" />
+                </div>
+                <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                  Any PDF contract, quote, NDA, or work order.
+                </p>
               </div>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Upload any PDF contract, quotation, NDA, or work order file.
-              </p>
             </Link>
 
             <Link
               href="/templates"
-              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group"
+              className="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group flex items-start gap-2.5"
             >
-              <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs mb-2">
+              <div className="w-6 h-6 shrink-0 rounded-md bg-blue-500/25 text-blue-200 flex items-center justify-center font-bold text-[11px]">
                 2
               </div>
-              <div className="font-bold text-white text-sm group-hover:text-blue-200 flex items-center gap-1.5">
-                Place Signature Boxes
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              <div>
+                <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
+                  Place Signature Fields <ArrowRight className="w-3 h-3" />
+                </div>
+                <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                  Drag signature, date, and Selfie/GPS boxes.
+                </p>
               </div>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Drag signature, initial, date, and Sign-on-Selfie proof boxes.
-              </p>
             </Link>
 
             <Link
               href="/requests/new"
-              className="p-4 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group"
+              className="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group flex items-start gap-2.5"
             >
-              <div className="w-7 h-7 rounded-lg bg-blue-500/20 text-blue-300 flex items-center justify-center font-bold text-xs mb-2">
+              <div className="w-6 h-6 shrink-0 rounded-md bg-blue-500/25 text-blue-200 flex items-center justify-center font-bold text-[11px]">
                 3
               </div>
-              <div className="font-bold text-white text-sm group-hover:text-blue-200 flex items-center gap-1.5">
-                Send via WhatsApp &amp; Email
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              <div>
+                <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
+                  Send Link Instantly <ArrowRight className="w-3 h-3" />
+                </div>
+                <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                  Deliver via WhatsApp, Email, or SMS.
+                </p>
               </div>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                Dispatch instantly via WhatsApp deep links or automated cloud API.
-              </p>
             </Link>
           </div>
         </div>

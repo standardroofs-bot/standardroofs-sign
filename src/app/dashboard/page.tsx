@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getPlanConfig } from "@/lib/plans";
 import AppShell from "@/components/AppShell";
 import DashboardClient from "@/components/DashboardClient";
 
@@ -48,12 +49,17 @@ export default async function DashboardPage() {
     signers: r.signers,
   }));
 
+  const planConfig = getPlanConfig(user.activeOrg.planTier);
+
   return (
     <AppShell user={user}>
       <DashboardClient
         requests={serialized}
         templateCount={templateCount}
         creditBalance={user.activeOrg.creditBalance}
+        planName={planConfig.name}
+        planTier={planConfig.id}
+        userId={user.id}
         userName={user.name}
       />
     </AppShell>

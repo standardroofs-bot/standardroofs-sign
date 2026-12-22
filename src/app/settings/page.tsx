@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getPlanConfig } from "@/lib/plans";
+import { hasFeature } from "@/lib/entitlements";
 import AppShell from "@/components/AppShell";
 import SettingsClient from "@/components/SettingsClient";
 import AccountProfilePanel from "@/components/AccountProfilePanel";
+import { UpgradeLockBanner } from "@/components/UpgradeLockBanner";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +32,8 @@ export default async function SettingsPage() {
 
   const currentMembership = memberships.find((m) => m.userId === user.id);
   const activeRole = currentMembership?.role || user.role;
+  const planConfig = getPlanConfig(user.activeOrg.planTier);
+  const canManageTeam = user.role === "SUPER_ADMIN" || hasFeature(user.activeOrg.planTier, "team_workspace");
 
   const users = memberships.map((m) => ({
     id: m.user.id,
@@ -47,9 +52,21 @@ export default async function SettingsPage() {
           email: user.email,
           mobileNumber: account?.mobileNumber || "",
           title: user.title,
+          companyName: organization?.name || user.activeOrg.name,
           googleLinked: Boolean(account?.googleSubject),
+          canManageBilling: ["OWNER", "ADMIN"].includes(activeRole) || user.role === "SUPER_ADMIN",
+          planName: planConfig.name,
         }}
       />
+      {["OWNER", "ADMIN"].includes(activeRole) && !canManageTeam && (
+        <div className="mb-6">
+          <UpgradeLockBanner
+            featureName="Multi-User Team Workspace & Roles"
+            requiredPlanName="Business"
+            description="Upgrade your workspace to invite colleagues with Owner, Admin, Member, and Viewer permissions."
+          />
+        </div>
+      )}
       {["OWNER", "ADMIN"].includes(activeRole) && <SettingsClient
         initialSettings={{
           companyName: organization?.name || settings?.companyName || "Standard eSignature",

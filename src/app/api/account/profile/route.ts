@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { getSessionUser } from "@/lib/auth";
+import { createSessionToken, getSessionUser, setSessionCookie } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -43,6 +43,25 @@ export async function PATCH(req: Request) {
   try {
     const body = await req.json();
     const action = String(body.action || "profile");
+
+    if (action === "sign_out_other_devices") {
+      const updated = await prisma.user.update({
+        where: { id: user.id },
+        data: { sessionVersion: { increment: 1 } },
+        select: { id: true, email: true, role: true, sessionVersion: true },
+      });
+      const token = createSessionToken({
+        userId: updated.id,
+        email: updated.email,
+        role: updated.role,
+        sessionVersion: updated.sessionVersion,
+      });
+      await setSessionCookie(token);
+      return NextResponse.json({
+        success: true,
+        message: "Signed out of all other devices. Your current session stays active.",
+      });
+    }
 
     if (action === "password") {
       const currentPassword = String(body.currentPassword || "");

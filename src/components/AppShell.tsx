@@ -85,12 +85,14 @@ export default function AppShell({ user, children }: AppShellProps) {
 
   async function switchOrg(orgId: string) {
     setOrgOpen(false);
-    await fetch("/api/organizations", {
+    const res = await fetch("/api/orgs/switch", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "switch", organizationId: orgId }),
+      body: JSON.stringify({ organizationId: orgId }),
     });
-    router.refresh();
+    if (res.ok) {
+      router.refresh();
+    }
   }
 
   async function createNewOrg() {
@@ -167,7 +169,7 @@ export default function AppShell({ user, children }: AppShellProps) {
                   <div className="w-5 h-5 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-[10px] shrink-0">
                     {user.activeOrg.name[0]?.toUpperCase() || "O"}
                   </div>
-                  <span className="max-w-[110px] sm:max-w-[135px] truncate text-slate-800 font-semibold">
+                  <span className="max-w-[155px] sm:max-w-[220px] truncate text-slate-800 font-semibold">
                     {user.activeOrg.name}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-600 shrink-0" />

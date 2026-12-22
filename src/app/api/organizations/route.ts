@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { DRIVE_PLANS } from "@/lib/types";
 import { canManageOrganization } from "@/lib/organization-access";
+import { hasFeature, planUpgradeErrorResponse } from "@/lib/entitlements";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -117,6 +118,9 @@ export async function POST(req: Request) {
         { error: "Only Organization Owners and Admins can invite team members." },
         { status: 403 }
       );
+    }
+    if (user.role !== "SUPER_ADMIN" && !hasFeature(user.activeOrg.planTier, "team_workspace")) {
+      return planUpgradeErrorResponse("team_workspace");
     }
 
     const email = String(body.email || "").trim().toLowerCase();
