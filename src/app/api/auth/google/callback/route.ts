@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import { canUseGoogleIdentity } from "@/lib/google-link-policy";
 import { getPublicOrigin } from "@/lib/public-origin";
 
-type GoogleProfile = { sub?: string; email?: string; email_verified?: boolean; name?: string; aud?: string; iss?: string };
+type GoogleProfile = { sub?: string; email?: string; email_verified?: boolean | string; name?: string; aud?: string; iss?: string };
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
@@ -46,7 +46,8 @@ export async function GET(req: Request) {
     const infoResponse = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token.id_token)}`, { cache: "no-store" });
     if (!infoResponse.ok) return fail("google-failed", "tokeninfo", infoResponse.status, "tokeninfo_failed", "Google tokeninfo verification failed");
     const profile = await infoResponse.json() as GoogleProfile;
-    if (profile.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(profile.iss || "") || profile.email_verified !== true || !profile.email || !profile.sub) {
+    const emailVerified = profile.email_verified === true || profile.email_verified === "true";
+    if (profile.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(profile.iss || "") || !emailVerified || !profile.email || !profile.sub) {
       return fail("google-failed", "profile_validation", 401, "invalid_profile", `audMatch=${profile.aud === clientId} iss=${profile.iss || ""} verified=${String(profile.email_verified)}`);
     }
     const email = profile.email.toLowerCase();
