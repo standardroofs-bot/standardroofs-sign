@@ -29,6 +29,33 @@ const industries: Record<string, { title: string; lead: string; state: string; s
   "professional-services": { title: "Professional services", lead: "Share proposals, statements of work and client approvals from a single workspace.", state: "Workflow examples", steps: ["Proposals and scopes", "Consulting agreements", "Project handovers"] },
 };
 
+const STEP_COPY: Record<string, string> = {
+  "Work orders and change approvals": "Issue site work orders and get instant client sign-off from any phone before work starts.",
+  "Safety acknowledgements": "Collect timestamped worker safety briefings and site compliance signatures effortlessly.",
+  "Customer handover records": "Attach live selfie and GPS proof on final project handovers with a sealed PDF certificate.",
+  "Lease and offer paperwork": "Send rental agreements and offer letters for instant mobile signing with optional tenant selfie proof.",
+  "Maintenance approvals": "Capture fast owner sign-off on repair quotes and vendor work orders with timestamped records.",
+  "Property handover records": "Document move-in and move-out checklists with signed acknowledgements stored safely online.",
+  "Purchase orders": "Route vendor POs sequentially from procurement to director approval in minutes.",
+  "Delivery acknowledgements": "Verify goods received at warehouses or sites with browser-based signatures and GPS stamps.",
+  "Vendor agreements": "Standardize supplier contracts with reusable templates and complete audit trails.",
+  "Service agreements": "Share clear client terms and collect legally documented signatures without printing or scanning.",
+  "Internal acknowledgements": "Track employee policy sign-offs across locations with instant completion records.",
+  "Operational approvals": "Keep cross-team sign-offs moving fast with automatic 24-hour reminders.",
+  "Vendor documents": "Onboard suppliers and contractors faster with reusable multi-signer templates.",
+  "Facility approvals": "Approve maintenance requests and campus work orders digitally with full history.",
+  "Policy acknowledgements": "Distribute handbooks and collect verified staff or parent signatures in one workspace.",
+  "Service forms": "Collect customer consent and service agreements with SHA-256 tamper-evident PDFs.",
+  "Broker agreements": "Coordinate multi-party broker and partner sign-offs in sequential or parallel order.",
+  "Procurement documents": "Move high-value vendor approvals quickly with role-based permissions and audit logs.",
+  "Partner approvals": "Close reseller and alliance agreements globally from any mobile or desktop browser.",
+  "Proposals and scopes": "Turn accepted quotes into signed statements of work immediately via SMS, Email, or WhatsApp.",
+  "Consulting agreements": "Send retainers and NDAs with reusable fields and automated follow-up reminders.",
+  "Project handovers": "Confirm milestone completion with signed delivery records preserved in your workspace.",
+  "Offer letters": "Send candidate offer letters via mobile link for fast, zero-app acceptance.",
+  "Onboarding records": "Bundle policy acknowledgements and NDAs into one clean multi-signer packet.",
+};
+
 export function CatalogPage({ kind, slug }: { kind: "products" | "industries" | "teams"; slug: string }) {
   const item = (kind === "products" ? products[slug] : kind === "industries" ? industries[slug] : teams[slug]) as { title: string; lead: string; state: string; steps: string[] } | undefined;
   if (!item) notFound();
@@ -52,8 +79,8 @@ export function CatalogPage({ kind, slug }: { kind: "products" | "industries" | 
         />
       </div>
     </div><div className="v3-catalog-hero-foot"><span>Standard eSignature</span><span>{item.state}</span></div></section>
-    <section className="v3-catalog-story"><div className="v3-catalog-story-intro"><p className="v3-overline"><span/> A practical workflow</p><h2>From first review<br/>to a record you can find.</h2><p>Keep the next action clear for the sender and each recipient.</p></div><ol className="v3-catalog-steps">{examples.map((step, i) => <li key={step}><span>{String(i + 1).padStart(2, "0")}</span><div><h3>{step}</h3><p>{kind === "products" && item.state === "Roadmap" ? "Planned capability. It is not currently available as a customer-facing integration." : "Use the workspace to keep the next action clear for the sender and each recipient."}</p></div><Check size={17}/></li>)}</ol></section>
-    <section className="v3-catalog-cta"><div><p className="v3-overline v3-overline-light"><span/> See it in your workflow</p><h2>Make the next agreement easier to complete.</h2><p>Explore the current product and discuss the parts your team needs.</p></div><Link className="v3-button v3-button-light" href="/contact">Talk with our team <ArrowRight size={15}/></Link></section>
+    <section className="v3-catalog-story"><div className="v3-catalog-story-intro"><p className="v3-overline"><span/> A practical workflow</p><h2>From first review<br/>to a record you can find.</h2><p>Every step is built for speed, clarity, and tamper-evident proof.</p></div><ol className="v3-catalog-steps">{examples.map((step, i) => <li key={step}><span>{String(i + 1).padStart(2, "0")}</span><div><h3>{step}</h3><p>{kind === "products" && item.state === "Roadmap" ? "Planned capability — not yet available as a live self-serve integration." : STEP_COPY[step] || `Complete "${step}" with secure browser signing, optional selfie/GPS proof, and a downloadable audit PDF.`}</p></div><Check size={17}/></li>)}</ol></section>
+    <section className="v3-catalog-cta"><div><p className="v3-overline v3-overline-light"><span/> See it in your workflow</p><h2>Make the next agreement easier to complete.</h2><p>Start free with 10 document credits or talk with our team about your signing workflow.</p></div><Link className="v3-button v3-button-light" href="/contact">Talk with our team <ArrowRight size={15}/></Link></section>
   </div>;
 }
 
