@@ -36,6 +36,18 @@ export async function GET(
     month: "short",
     year: "numeric",
   });
+  const isPurchase =
+    tx.type === "SUBSCRIPTION_RENEWAL" || tx.type === "TOP_UP_PURCHASE";
+  const badgeLabel = isPurchase
+    ? "PAID"
+    : tx.type === "CREDIT_REFUND"
+    ? "REFUND"
+    : tx.type === "INITIAL_GRANT"
+    ? "GRANT"
+    : tx.amount < 0
+    ? "USAGE"
+    : "CREDIT";
+  const formattedAmount = tx.amount > 0 ? `+${tx.amount}` : String(tx.amount);
 
   const html = `<!doctype html>
 <html lang="en">
@@ -70,7 +82,7 @@ export async function GET(
       <div style="text-align:right;">
         <div class="label">Invoice Number</div>
         <div style="font-size:16px;font-weight:700;margin-bottom:8px;">${escapeHtml(invoiceNo)}</div>
-        <span class="badge">PAID</span>
+        <span class="badge">${escapeHtml(badgeLabel)}</span>
       </div>
     </div>
 
@@ -103,7 +115,7 @@ export async function GET(
         <tr>
           <td>${escapeHtml(tx.description || "Standard eSignature Credits")}</td>
           <td>${escapeHtml(tx.type.replaceAll("_", " "))}</td>
-          <td class="right"><strong>+${tx.amount}</strong></td>
+          <td class="right"><strong>${escapeHtml(formattedAmount)}</strong></td>
           <td class="right">${tx.balanceAfter}</td>
         </tr>
       </tbody>

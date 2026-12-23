@@ -119,7 +119,7 @@ export async function POST(req: Request) {
         { status: 403 }
       );
     }
-    if (user.role !== "SUPER_ADMIN" && !hasFeature(user.activeOrg.planTier, "team_workspace")) {
+    if (!hasFeature(user.activeOrg.planTier, "team_workspace", user.role)) {
       return planUpgradeErrorResponse("team_workspace");
     }
 
@@ -221,9 +221,9 @@ export async function POST(req: Request) {
 
   // --- Upgrade Plan ---
   if (body.action === "upgrade_plan" && user.activeOrg) {
-    if (!isOwnerOrAdmin) {
+    if (String(user.role || "").toUpperCase() !== "SUPER_ADMIN") {
       return NextResponse.json(
-        { error: "Only Organization Owners and Admins can upgrade billing plans." },
+        { error: "Plan upgrades require verified checkout via Settings > Plan & Billing." },
         { status: 403 }
       );
     }

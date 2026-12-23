@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { canManageOrganization } from "@/lib/organization-access";
+import { hasFeature, planUpgradeErrorResponse } from "@/lib/entitlements";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -101,6 +102,9 @@ export async function PATCH(req: Request) {
     if (!isAdmin) {
       return NextResponse.json({ error: "Admin role required to add team members." }, { status: 403 });
     }
+    if (!hasFeature(user.activeOrg?.planTier, "team_workspace", user.role)) {
+      return planUpgradeErrorResponse("team_workspace");
+    }
 
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
@@ -184,29 +188,33 @@ export async function PATCH(req: Request) {
   const smtpUser = String(body.smtpUser || "").trim();
   const smtpFrom = String(body.smtpFrom || "").trim();
   const whatsappWebhookUrl = String(body.whatsappWebhookUrl || "").trim();
-  const whatsappPhoneNumberId = String(body.whatsappPhoneNumberId ?? "").trim();
-  const whatsappBusinessAccountId = String(body.whatsappBusinessAccountId ?? "").trim();
-  const whatsappApiToken = String(body.whatsappApiToken ?? "").trim();
   const smsWebhookUrl = String(body.smsWebhookUrl || "").trim();
   const fast2smsApiKey = String(body.fast2smsApiKey || "").trim();
 
   const orgUpdate: Record<string, any> = {};
   if (companyName) orgUpdate.name = companyName;
-  if (tagline !== undefined) orgUpdate.tagline = tagline;
-  if (website !== undefined) orgUpdate.website = website;
-  if (email !== undefined) orgUpdate.email = email;
-  if (phone !== undefined) orgUpdate.phone = phone;
-  if (address !== undefined) orgUpdate.address = address;
-  if (publicBaseUrl !== undefined) orgUpdate.publicBaseUrl = publicBaseUrl;
-  if (smtpHost !== undefined) orgUpdate.smtpHost = smtpHost;
-  if (smtpPort !== undefined) orgUpdate.smtpPort = smtpPort;
-  if (smtpUser !== undefined) orgUpdate.smtpUser = smtpUser;
-  if (smtpFrom !== undefined) orgUpdate.smtpFrom = smtpFrom;
-  if (whatsappWebhookUrl !== undefined) orgUpdate.whatsappWebhookUrl = whatsappWebhookUrl;
-  orgUpdate.whatsappPhoneNumberId = whatsappPhoneNumberId;
-  orgUpdate.whatsappBusinessAccountId = whatsappBusinessAccountId;
-  if (whatsappApiToken !== "••••••••") orgUpdate.whatsappApiToken = whatsappApiToken;
-  if (smsWebhookUrl !== undefined) orgUpdate.smsWebhookUrl = smsWebhookUrl;
+  if (Object.hasOwn(body, "tagline")) orgUpdate.tagline = tagline;
+  if (Object.hasOwn(body, "website")) orgUpdate.website = website;
+  if (Object.hasOwn(body, "email")) orgUpdate.email = email;
+  if (Object.hasOwn(body, "phone")) orgUpdate.phone = phone;
+  if (Object.hasOwn(body, "address")) orgUpdate.address = address;
+  if (Object.hasOwn(body, "publicBaseUrl")) orgUpdate.publicBaseUrl = publicBaseUrl;
+  if (Object.hasOwn(body, "smtpHost")) orgUpdate.smtpHost = smtpHost;
+  if (Object.hasOwn(body, "smtpPort")) orgUpdate.smtpPort = smtpPort;
+  if (Object.hasOwn(body, "smtpUser")) orgUpdate.smtpUser = smtpUser;
+  if (Object.hasOwn(body, "smtpFrom")) orgUpdate.smtpFrom = smtpFrom;
+  if (Object.hasOwn(body, "whatsappWebhookUrl")) orgUpdate.whatsappWebhookUrl = whatsappWebhookUrl;
+  if (Object.hasOwn(body, "whatsappPhoneNumberId")) {
+    orgUpdate.whatsappPhoneNumberId = String(body.whatsappPhoneNumberId ?? "").trim();
+  }
+  if (Object.hasOwn(body, "whatsappBusinessAccountId")) {
+    orgUpdate.whatsappBusinessAccountId = String(body.whatsappBusinessAccountId ?? "").trim();
+  }
+  if (Object.hasOwn(body, "whatsappApiToken")) {
+    const whatsappApiToken = String(body.whatsappApiToken ?? "").trim();
+    if (whatsappApiToken !== "••••••••") orgUpdate.whatsappApiToken = whatsappApiToken;
+  }
+  if (Object.hasOwn(body, "smsWebhookUrl")) orgUpdate.smsWebhookUrl = smsWebhookUrl;
   if (fast2smsApiKey && fast2smsApiKey !== "••••••••") orgUpdate.fast2smsApiKey = fast2smsApiKey;
 
   if (body.smtpPass && body.smtpPass !== "••••••••") {

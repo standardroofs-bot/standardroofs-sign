@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PDFDocument, StandardFonts, rgb, degrees } from "pdf-lib";
 import { getSessionUser } from "@/lib/auth";
+import { hasFeature, planUpgradeErrorResponse } from "@/lib/entitlements";
 import { prisma } from "@/lib/prisma";
 import { normalizePdfBuffer } from "@/lib/pdf";
 import { savePdfBuffer } from "@/lib/storage";
@@ -97,6 +98,9 @@ export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!hasFeature(user.activeOrg.planTier, "pdf_editor", user.role)) {
+    return planUpgradeErrorResponse("pdf_editor");
   }
 
   try {

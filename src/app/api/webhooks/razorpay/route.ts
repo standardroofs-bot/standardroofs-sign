@@ -61,7 +61,10 @@ export async function POST(req: Request) {
         const topUpCredits = Number(notes.creditAmount || 0);
         const isTopUp = purchaseType === "TOP_UP" && Number.isSafeInteger(topUpCredits) && topUpCredits > 0 && topUpCredits <= 500000;
         const creditType = isTopUp ? "TOP_UP_PURCHASE" : "SUBSCRIPTION_RENEWAL";
-        const creditReference = String(entity.id || entity.payment_id || "");
+        // Prefer the payment entity ID so payment.captured and order.paid deduplicate on the same reference.
+        const creditReference = String(
+          payload.payload?.payment?.entity?.id || entity.id || entity.payment_id || ""
+        );
 
         await prisma.$transaction(async (tx) => {
           if (!isTopUp) {
