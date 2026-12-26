@@ -40,6 +40,7 @@ interface SignerDraft {
   name: string;
   email: string;
   phone: string;
+  action?: string;
 }
 
 interface BulkResultItem {
@@ -112,6 +113,16 @@ export default function NewRequestClient({
         name: "",
         email: "",
         phone: "",
+        action:
+          r.roleType === "WITNESS" || /witness/i.test(r.name)
+            ? "Signs with witness"
+            : r.roleType === "APPROVER"
+            ? "Approver"
+            : r.roleType === "IN_PERSON_SIGNER"
+            ? "In-person signer"
+            : r.roleType === "MANAGES_RECIPIENTS"
+            ? "Manages recipients"
+            : "Needs to sign",
       }))
     );
   }, [selectedTemplateId, templates]);
@@ -441,7 +452,14 @@ export default function NewRequestClient({
                   </div>
                   <select
                     aria-label={`Action for ${signer.role}`}
-                    defaultValue="Needs to sign"
+                    value={signer.action || "Needs to sign"}
+                    onChange={(e) =>
+                      setSigners((prev) =>
+                        prev.map((s, i) =>
+                          i === idx ? { ...s, action: e.target.value } : s
+                        )
+                      )
+                    }
                     className="h-7 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-medium text-slate-700"
                   >
                     <option>Needs to sign</option>

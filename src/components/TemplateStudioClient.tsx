@@ -42,7 +42,7 @@ interface ClauseDraft {
 
 const DOC_TYPES: { id: string; label: string; category: DocumentCategory; desc: string }[] = [
   { id: "gov", label: "Government Document", category: "GENERAL", desc: "Circulars, tenders, affidavits & statutory filings" },
-  { id: "corp", label: "Corporate Agreement", category: "QUOTATION_BOQ", desc: "Board approvals, vendor contracts & MSAs" },
+  { id: "corp", label: "Corporate Agreement", category: "GENERAL", desc: "Board approvals, vendor contracts & MSAs" },
   { id: "legal", label: "Legal / NDA", category: "GENERAL", desc: "Non-disclosure, indemnity & legal declarations" },
   { id: "hr", label: "HR / Offer Letter", category: "HR_EMPLOYEE", desc: "Employment offers, policies & onboarding" },
   { id: "construction", label: "Construction / Work Order", category: "WORK_ORDER", desc: "BOQs, drawings, site handovers & subcontracts" },

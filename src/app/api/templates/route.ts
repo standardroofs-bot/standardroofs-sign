@@ -126,7 +126,13 @@ export async function POST(req: Request) {
       const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
       let y = 780;
 
-      const safeText = (s: string) => s.replace(/[^\x20-\x7E]/g, " ");
+      const safeText = (s: string) =>
+        s
+          .replace(/[\u2013\u2014]/g, "-")
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/\u2022/g, "|")
+          .replace(/[^\x20-\x7E]/g, " ");
       page.drawText(safeText(parsed.docTypeLabel || "AGREEMENT").toUpperCase(), {
         x: 50,
         y,
