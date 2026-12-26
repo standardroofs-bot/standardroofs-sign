@@ -549,11 +549,11 @@ export default function AdminDashboardClient({
               className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white font-medium text-slate-700 focus:outline-none"
             >
               <option value="ALL">All Plans</option>
-              <option value="FREE">Starter Free (₹0)</option>
-              <option value="PRO">Standard (₹1,500, 100 docs)</option>
-              <option value="BUSINESS">Business (500 docs, contact)</option>
-              <option value="BUSINESS_PRO">Business Pro (1,000 docs, contact)</option>
-              <option value="ENTERPRISE">Enterprise (custom)</option>
+              <option value="FREE">Personal (Free, 10 total)</option>
+              <option value="PRO">Standard (₹499/mo, 100 docs)</option>
+              <option value="BUSINESS">Business (₹1,499/mo, 500 docs)</option>
+              <option value="BUSINESS_PRO">Business Pro (Custom)</option>
+              <option value="ENTERPRISE">Business Pro (Legacy Enterprise)</option>
               <option value="PRIVATE_VAULT">Legacy private vault</option>
             </select>
 
@@ -845,12 +845,12 @@ export default function AdminDashboardClient({
                               : "border-slate-200 hover:bg-slate-50 text-slate-700"
                           }`}
                         >
-                          {t === "FREE" && "Free (₹0)"}
-                          {t === "PRO" && "Standard (₹1,500)"}
-                          {t === "BUSINESS" && "Business (contact)"}
-                          {t === "BUSINESS_PRO" && "Business Pro (contact)"}
-                          {t === "ENTERPRISE" && "Enterprise (custom)"}
-                          {t === "PRIVATE_VAULT" && "Legacy vault (custom)"}
+                          {t === "FREE" && "Personal (Free)"}
+                          {t === "PRO" && "Standard (₹499/mo)"}
+                          {t === "BUSINESS" && "Business (₹1,499/mo)"}
+                          {t === "BUSINESS_PRO" && "Business Pro (Custom)"}
+                          {t === "ENTERPRISE" && "Enterprise (Custom)"}
+                          {t === "PRIVATE_VAULT" && "Legacy vault (Custom)"}
                         </button>
                       ))}
                     </div>
@@ -1395,11 +1395,11 @@ export default function AdminDashboardClient({
                           }
                           className="w-full p-2 rounded-xl border border-slate-200 bg-white"
                         >
-                          <option value="FREE">Starter Free (₹0)</option>
-                          <option value="PRO">Standard (₹1,500, 100 docs)</option>
-                          <option value="BUSINESS">Business (500 docs, contact)</option>
-                          <option value="BUSINESS_PRO">Business Pro (1,000 docs, contact)</option>
-                          <option value="ENTERPRISE">Enterprise (custom)</option>
+                          <option value="FREE">Personal (Free, 10 total)</option>
+                          <option value="PRO">Standard (₹499/mo, 100 docs)</option>
+                          <option value="BUSINESS">Business (₹1,499/mo, 500 docs)</option>
+                          <option value="BUSINESS_PRO">Business Pro (Custom)</option>
+                          <option value="ENTERPRISE">Business Pro (Legacy Enterprise)</option>
                           <option value="PRIVATE_VAULT">Legacy private vault</option>
                         </select>
                       </div>

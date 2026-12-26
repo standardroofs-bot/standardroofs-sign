@@ -63,7 +63,7 @@ export const extendedPages: Record<string, {
     sections: [
       { title: "Prepare and send", description: "Create a request from a PDF template, add recipients and place fields before sending.", points: ["Choose a template in the workspace", "Check each signer’s email or mobile number", "Confirm signing order and verification settings"], status: "Guide" },
       { title: "Help a signer on mobile", description: "The signer can open the link in their phone browser. Camera and location permission prompts appear only when those checks are required.", points: ["Use the original message link", "Allow camera/location only when requested and comfortable", "Ask the sender to issue a new link if the old one expired"], status: "Guide" },
-      { title: "Credits, billing and account help", description: "Review the dashboard credit balance and pricing page before sending. Contact the team for payment or balance questions.", points: ["Personal Free includes 10 documents", "Standard includes 100 documents per month", "Business inquiries go through the contact form"], status: "Guide" },
+      { title: "Credits, billing and account help", description: "Review the dashboard credit balance and pricing page before sending. Contact the team for payment or balance questions.", points: ["Personal includes 10 total documents", "Standard (₹499/mo) includes 100 documents per month", "Business (₹1,499/mo) includes 500 documents per month & up to 10 users"], status: "Guide" },
     ],
     primaryHref: "/contact", primaryLabel: "Contact support", secondaryHref: "/how-it-works", secondaryLabel: "Read how it works",
   },

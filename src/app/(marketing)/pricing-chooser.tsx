@@ -43,67 +43,63 @@ type FeatureGroup = {
 const GROUPS: FeatureGroup[] = [
   {
     id: "main",
-    title: "Main features",
+    title: "Plan Allowances & Core Features",
     icon: Layers,
     rows: [
-      { label: "Monthly document credits", values: ["10", "100", "500", "1,000"] },
-      { label: "Electronic signatures in browser", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Multi-Signature workflows", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Reusable PDF templates", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Cloud Drive storage", values: ["1 GB", "100 GB", "100 GB", "1 TB"] },
-    ],
-  },
-  {
-    id: "delivery",
-    title: "Delivery & Signing Experience",
-    icon: Send,
-    rows: [
-      { label: "SMS, Email & WhatsApp signing links", values: ["Included", "Included", "Included", "Included"] },
-      { label: "No app install required for signers", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Mobile-friendly browser signing", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Automated 24-hour reminders", values: ["Included", "Included", "Included", "Included"] },
+      { label: "Price / month", values: ["Free", "₹499", "₹1,499", "Custom"] },
+      { label: "Documents", values: ["10 total", "100/month", "500/month", "Custom"] },
+      { label: "Users", values: ["1", "1", "10", "Custom"] },
+      { label: "Storage", values: ["Limited", "Unlimited*", "Unlimited*", "Custom"] },
+      { label: "Signers / document", values: ["2", "3", "5", "Custom"] },
+      { label: "PDF upload", values: ["Yes", "Yes", "Yes", "Yes"] },
+      { label: "E-signature", values: ["Yes", "Yes", "Yes", "Yes"] },
+      { label: "Templates", values: ["Basic", "Yes", "Advanced", "Unlimited"] },
     ],
   },
   {
     id: "verify",
-    title: "Identity & Verification",
+    title: "Evidence & Audit Trail",
     icon: ShieldCheck,
     rows: [
-      { label: "Optional selfie evidence", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Optional GPS location stamp", values: ["Included", "Included", "Included", "Included"] },
-      { label: "SHA-256 tamper-evident hash", values: ["Included", "Included", "Included", "Included"] },
-      { label: "QR verification & audit certificate", values: ["Included", "Included", "Included", "Included"] },
-      { label: "UIDAI Aadhaar eSign integration", values: ["Coming soon", "Coming soon", "Coming soon", "Coming soon"] },
+      { label: "GPS capture", values: ["—", "Yes", "Yes", "Advanced"] },
+      { label: "Selfie capture", values: ["—", "Yes", "Yes", "Advanced"] },
+      { label: "Photo-integrated signature", values: ["—", "Yes", "Yes", "Yes"] },
+      { label: "Audit trail", values: ["Basic", "Standard", "Advanced", "Advanced"] },
+    ],
+  },
+  {
+    id: "delivery",
+    title: "Delivery & Reminders",
+    icon: Send,
+    rows: [
+      { label: "WhatsApp links", values: ["—", "Yes", "Yes", "Yes"] },
+      { label: "Email reminders", values: ["—", "Yes", "Yes", "Yes"] },
     ],
   },
   {
     id: "team",
-    title: "Automation & Team Controls",
+    title: "Teams, API & Branding",
     icon: Users,
     rows: [
-      { label: "Sequential & parallel routing", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Bulk CSV sending", values: ["—", "Included", "Included", "Included"] },
-      { label: "Team workspace & role permissions", values: ["—", "Included", "Included", "Included"] },
-      { label: "Credit top-up packs (50–500 docs)", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Public REST API & outgoing webhooks", values: ["Coming soon", "Coming soon", "Coming soon", "Coming soon"] },
+      { label: "Team management", values: ["—", "—", "Yes", "Yes"] },
+      { label: "API integration", values: ["—", "—", "Limited", "Advanced"] },
+      { label: "White labelling", values: ["—", "—", "—", "Yes"] },
     ],
   },
   {
-    id: "security",
-    title: "Security & Support",
+    id: "support",
+    title: "Support",
     icon: Sparkles,
     rows: [
-      { label: "Expiring signing links", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Access passcode / PIN protection", values: ["Included", "Included", "Included", "Included"] },
-      { label: "Onboarding & support", values: ["Standard", "Priority email", "Dedicated", "Priority"] },
+      { label: "Priority support", values: ["—", "—", "Yes", "Dedicated"] },
     ],
   },
 ];
 
 function CellValue({ value }: { value: string }) {
-  if (value === "Included") {
+  if (value === "Yes" || value === "Included") {
     return (
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-600" title="Yes">
         <Check size={14} strokeWidth={2.6} />
       </span>
     );
@@ -113,7 +109,7 @@ function CellValue({ value }: { value: string }) {
   }
   if (value === "Coming soon") {
     return (
-      <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500">
+      <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
         Coming soon
       </span>
     );
@@ -127,10 +123,10 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     main: true,
-    delivery: true,
     verify: true,
+    delivery: true,
     team: true,
-    security: true,
+    support: true,
   });
 
   const toggleCard = (name: string) =>
@@ -181,8 +177,8 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
         </div>
         <p className="text-xs font-medium text-slate-500">
           {billing === "yearly"
-            ? "Standard: ₹18,000 billed annually."
-            : "Standard: ₹1,500 billed monthly. Top up extra credits anytime."}
+            ? "Standard: ₹5,988 / year · Business: ₹17,988 / year."
+            : "Standard: ₹499 / month · Business: ₹1,499 / month (up to 10 users)."}
         </p>
       </div>
 
@@ -234,9 +230,9 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                   </strong>
                   <span className="text-xs font-medium text-slate-500">
                     {contact
-                      ? "/ custom"
-                      : p.name === "Personal Free"
-                      ? "/ free"
+                      ? ""
+                      : p.name === "Personal"
+                      ? "/ forever"
                       : yearly
                       ? "/ year"
                       : p.suffix}
@@ -245,27 +241,31 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                 <p className="mt-1 text-[11px] text-slate-500">
                   {p.name === "Standard"
                     ? yearly
-                      ? "Includes 1,200 annual document credits"
-                      : "Or ₹18,000 billed yearly"
-                    : p.name === "Personal Free"
+                      ? "₹499 × 12 billed annually"
+                      : "Or ₹5,988 billed yearly"
+                    : p.name === "Business"
+                    ? yearly
+                      ? "₹1,499 × 12 billed annually · Up to 10 users"
+                      : "Or ₹17,988 billed yearly · Up to 10 users"
+                    : p.name === "Personal"
                     ? "No card required"
-                    : "Tailored with our team"}
+                    : "White labelling & dedicated support"}
                 </p>
               </div>
 
               <Link
                 href={contact ? "/contact" : "/signup"}
-                className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-bold transition ${
+                className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold transition ${
                   p.featured
                     ? "bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8]"
                     : "border border-slate-300 bg-white text-slate-800 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
                 }`}
               >
-                {p.name === "Personal Free"
+                {p.name === "Personal"
                   ? "Start free"
                   : contact
                   ? "Contact sales"
-                  : "Choose Standard"}
+                  : `Choose ${p.name}`}
                 <ArrowRight size={15} />
               </Link>
 
@@ -326,14 +326,14 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                   <th key={p.name} className="px-3 py-4 text-center">
                     <div className="text-sm font-extrabold text-slate-900">{p.name}</div>
                     <Link
-                      href={p.monthly === "Contact" ? "/contact" : "/signup"}
-                      className={`mt-2 inline-flex rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      href={p.monthly === "Contact" || p.monthly === "Custom" ? "/contact" : "/signup"}
+                      className={`mt-2 inline-flex rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                         p.featured
                           ? "bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
                           : "border border-slate-300 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700"
                       }`}
                     >
-                      {p.monthly === "Contact" ? "Contact" : "Start"}
+                      {p.monthly === "Contact" || p.monthly === "Custom" ? "Contact" : "Start"}
                     </Link>
                   </th>
                 ))}
@@ -362,6 +362,11 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
             </tbody>
           </table>
         </div>
+        <p className="mt-4 text-xs text-slate-500">
+          *<strong>Unlimited storage</strong> is subject to our fair-usage policy for legitimate
+          agreement and business document workflows. Automated abuse or non-agreement archival may
+          be reviewed with the workspace owner.
+        </p>
       </div>
     </div>
   );

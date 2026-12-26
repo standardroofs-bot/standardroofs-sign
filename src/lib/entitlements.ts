@@ -7,10 +7,20 @@ export type FeatureKey =
   | "priority_reminders"
   | "custom_branding"
   | "pdf_editor"
+  | "gps_capture"
+  | "selfie_capture"
+  | "photo_signature"
+  | "whatsapp_links"
+  | "email_reminders"
   | "team_workspace"
   | "usage_reports"
   | "shared_templates"
+  | "api_limited"
+  | "priority_support"
   | "advanced_workflows"
+  | "api_advanced"
+  | "white_labelling"
+  | "dedicated_support"
   | "priority_onboarding";
 
 const FEATURE_META: Record<
@@ -25,57 +35,107 @@ const FEATURE_META: Record<
   multi_party_routing: {
     label: "Multi-Party Sequential & Parallel Routing",
     requiredPlan: "PRO",
-    description: "Route documents across multiple signers in strict order or simultaneously.",
+    description: "Route documents across up to 3 signers on Standard, 5 on Business, or Custom on Business Pro.",
   },
   priority_reminders: {
     label: "Priority Automated Reminders",
     requiredPlan: "PRO",
-    description: "Keep pending agreements moving with accelerated follow-up reminders.",
+    description: "Keep pending agreements moving with automated follow-up reminders.",
   },
   custom_branding: {
     label: "Custom Organization Branding",
-    requiredPlan: "PRO",
-    description: "Show your company name, tagline, and sender identity on signing pages.",
+    requiredPlan: "BUSINESS_PRO",
+    description: "White-label your signing pages with custom branding and sender identity.",
   },
   pdf_editor: {
     label: "In-Browser PDF Editor & Merger",
     requiredPlan: "PRO",
     description: "Edit, annotate, and merge PDFs directly inside your workspace.",
   },
+  gps_capture: {
+    label: "GPS Location Capture",
+    requiredPlan: "PRO",
+    description: "Capture consent-based GPS coordinates as part of the signing evidence trail.",
+  },
+  selfie_capture: {
+    label: "Selfie Identity Capture",
+    requiredPlan: "PRO",
+    description: "Capture a consent-based live selfie alongside each electronic signature.",
+  },
+  photo_signature: {
+    label: "Photo-Integrated Signature",
+    requiredPlan: "PRO",
+    description: "Embed signer selfie evidence directly with the completed signature record.",
+  },
+  whatsapp_links: {
+    label: "WhatsApp Signing Links",
+    requiredPlan: "PRO",
+    description: "Send secure, mobile-friendly signing links directly via WhatsApp.",
+  },
+  email_reminders: {
+    label: "Automated Email Reminders",
+    requiredPlan: "PRO",
+    description: "Send automatic email reminders until all parties finish signing.",
+  },
   team_workspace: {
-    label: "Multi-User Team Workspace & Roles",
+    label: "Team Management (Up to 10 Users)",
     requiredPlan: "BUSINESS",
     description: "Invite colleagues with Owner, Admin, Member, and Viewer permissions.",
   },
   usage_reports: {
-    label: "Usage & Activity Reports",
+    label: "Advanced Audit Trail & Reports",
     requiredPlan: "BUSINESS",
-    description: "Track signing volume, completion speed, and credit consumption by team.",
+    description: "Track signing volume, completion speed, and advanced audit events by team.",
   },
   shared_templates: {
-    label: "Shared Template Library",
+    label: "Advanced Shared Templates",
     requiredPlan: "BUSINESS",
     description: "Share approved PDF templates across every member of your organization.",
+  },
+  api_limited: {
+    label: "Limited API Integration",
+    requiredPlan: "BUSINESS",
+    description: "Connect essential signing workflows via limited REST API access.",
+  },
+  priority_support: {
+    label: "Priority Support",
+    requiredPlan: "BUSINESS",
+    description: "Priority assistance for active Business teams.",
   },
   advanced_workflows: {
     label: "Advanced Workflow Rules",
     requiredPlan: "BUSINESS_PRO",
     description: "Configure complex approval chains and organization-wide signing defaults.",
   },
-  priority_onboarding: {
-    label: "Priority Onboarding & Higher Storage",
+  api_advanced: {
+    label: "Advanced API Integration",
     requiredPlan: "BUSINESS_PRO",
-    description: "Higher attachment limits with guided rollout support from our team.",
+    description: "High-throughput API access, webhooks, and custom integrations.",
+  },
+  white_labelling: {
+    label: "White Labelling",
+    requiredPlan: "BUSINESS_PRO",
+    description: "Remove platform branding and serve signing flows under your own brand identity.",
+  },
+  dedicated_support: {
+    label: "Dedicated Support",
+    requiredPlan: "BUSINESS_PRO",
+    description: "Dedicated account specialist with custom SLA arrangements.",
+  },
+  priority_onboarding: {
+    label: "Dedicated Onboarding & Custom Storage",
+    requiredPlan: "BUSINESS_PRO",
+    description: "Custom limits with guided rollout support from our team.",
   },
 };
 
 const TIER_RANK: Record<PlanTier, number> = {
-  FREE: 0,
-  PRO: 1, // Standard (₹1,500/mo, 100 docs)
-  BUSINESS: 2, // Business (500 docs)
-  BUSINESS_PRO: 3, // Business Pro (1,000 docs)
-  ENTERPRISE: 4,
-  PRIVATE_VAULT: 4,
+  FREE: 0, // Personal (Free, 10 total docs, 1 user, 2 signers/doc)
+  PRO: 1, // Standard (₹499/mo, 100 docs/mo, 1 user, 3 signers/doc)
+  BUSINESS: 2, // Business (₹1,499/mo, 500 docs/mo, 10 users, 5 signers/doc)
+  BUSINESS_PRO: 3, // Business Pro (Custom, White labelling, Dedicated support)
+  ENTERPRISE: 3,
+  PRIVATE_VAULT: 3,
 };
 
 export function isSuperAdmin(userRole?: string | null): boolean {

@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     const action = String(body.action || "subscribe").toLowerCase();
     const billingCycle = body.billingCycle === "yearly" ? "yearly" : "monthly";
 
-    // Allow self-serve downgrade to Personal Free
+    // Allow self-serve downgrade to Personal
     if (action === "downgrade" || String(body.planTier || "").toUpperCase() === "FREE") {
       const freePlan = PLANS.FREE;
       await prisma.organization.update({
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         success: true,
         planTier: freePlan.id,
         planName: freePlan.name,
-        message: "Your workspace has been moved to the Personal Free plan. Existing remaining credits are preserved.",
+        message: "Your workspace has been moved to the Personal plan. Existing remaining credits are preserved.",
       });
     }
 
