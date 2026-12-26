@@ -6,11 +6,18 @@ import TemplatesClient from "@/components/TemplatesClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function TemplatesPage() {
+export default async function TemplatesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string; create?: string }>;
+}) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     redirect("/login");
   }
+
+  const sp = (await searchParams) || {};
+  const initialTab = sp.tab === "signforms" ? "signforms" : "templates";
 
   const templates = await prisma.template.findMany({
     where: { organizationId: user.activeOrg.id },
@@ -41,8 +48,7 @@ export default async function TemplatesPage() {
 
   return (
     <AppShell user={user}>
-      <TemplatesClient initialTemplates={serialized} />
+      <TemplatesClient initialTemplates={serialized} initialTab={initialTab} />
     </AppShell>
   );
 }
-

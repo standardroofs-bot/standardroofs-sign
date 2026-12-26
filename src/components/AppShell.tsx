@@ -183,7 +183,8 @@ export default function AppShell({ user, children }: AppShellProps) {
       icon: FileText,
       match: (p: string) => p.startsWith("/requests/") && p !== "/requests/new",
     },
-    { href: "/templates", label: "Templates", icon: Files, match: (p: string) => p.startsWith("/templates") },
+    { href: "/templates", label: "Templates", icon: Files, match: (p: string) => p === "/templates" || (p.startsWith("/templates/") && p !== "/templates/create") },
+    { href: "/templates/create", label: "Create Template", icon: Plus, match: (p: string) => p === "/templates/create" },
     { href: "/templates?tab=signforms", label: "SignForms", icon: Link2, match: () => false },
     {
       href: "/send",
@@ -301,7 +302,7 @@ export default function AppShell({ user, children }: AppShellProps) {
                 Send for Signature
               </Link>
               <Link
-                href="/templates?create=1"
+                href="/templates/create"
                 onClick={() => {
                   setQuickCreateOpen(false);
                   setMobileNavOpen(false);
@@ -318,7 +319,7 @@ export default function AppShell({ user, children }: AppShellProps) {
         {/* Navigation Links */}
         <nav
           aria-label="Workspace navigation"
-          className="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5 [scrollbar-width:thin]"
+          className="flex-1 overflow-y-auto px-2.5 py-2 space-y-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {navItems.map((item) => {
             const Icon = item.icon;

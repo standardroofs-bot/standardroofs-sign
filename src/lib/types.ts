@@ -16,9 +16,54 @@ export type DocumentCategory =
   | "HR_EMPLOYEE"
   | "GENERAL";
 
+export type CorporateRecipientRole =
+  | "SIGNER"
+  | "WITNESS"
+  | "APPROVER"
+  | "IN_PERSON_SIGNER"
+  | "CC"
+  | "MANAGES_RECIPIENTS";
+
+export const CORPORATE_ROLE_META: Record<
+  CorporateRecipientRole,
+  { label: string; shortLabel: string; description: string }
+> = {
+  SIGNER: {
+    label: "Needs to sign",
+    shortLabel: "Signer",
+    description: "Executes the agreement with signature and optional identity evidence.",
+  },
+  WITNESS: {
+    label: "Signs with witness (Attests identity)",
+    shortLabel: "Witness",
+    description: "Records witness details, timestamp, optional selfie/GPS, and attaches a Witness Attestation Block.",
+  },
+  APPROVER: {
+    label: "Approver",
+    shortLabel: "Approver",
+    description: "Must approve the document before downstream signing proceeds.",
+  },
+  IN_PERSON_SIGNER: {
+    label: "In-person signer",
+    shortLabel: "In-person",
+    description: "Hosted signing performed directly on the sender's device.",
+  },
+  CC: {
+    label: "Receives a copy (CC)",
+    shortLabel: "CC",
+    description: "Receives the final completed PDF and audit certificate only.",
+  },
+  MANAGES_RECIPIENTS: {
+    label: "Manages recipients",
+    shortLabel: "Manager",
+    description: "Assigns or updates downstream signer details before routing continues.",
+  },
+};
+
 export interface SignerRole {
   name: string;
   color: string;
+  roleType?: CorporateRecipientRole;
 }
 
 export interface DocumentField {

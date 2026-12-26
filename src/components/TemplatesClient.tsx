@@ -63,12 +63,14 @@ const DELIVERY_OPTIONS: DeliveryKind[] = ["Email", "WhatsApp", "SMS"];
 
 export default function TemplatesClient({
   initialTemplates,
+  initialTab = "templates",
 }: {
   initialTemplates: TemplateItem[];
+  initialTab?: "templates" | "signforms";
 }) {
   const router = useRouter();
   const [templates, setTemplates] = useState<TemplateItem[]>(initialTemplates);
-  const [activeTab, setActiveTab] = useState<"templates" | "signforms">("templates");
+  const [activeTab, setActiveTab] = useState<"templates" | "signforms">(initialTab);
   const [search, setSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -228,14 +230,13 @@ export default function TemplatesClient({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold px-4 py-2.5 shadow-sm shadow-blue-600/20 transition cursor-pointer shrink-0"
+        <Link
+          href="/templates/create"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold px-4 py-2.5 shadow-sm shadow-blue-600/20 transition shrink-0"
         >
-          {showCreate ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          <span>{showCreate ? "Close Builder" : "Create Template"}</span>
-        </button>
+          <Plus className="w-4 h-4" />
+          <span>Create Template</span>
+        </Link>
       </div>
 
       {/* Tabs + Search */}
