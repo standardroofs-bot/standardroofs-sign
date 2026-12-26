@@ -8,9 +8,9 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Authentic handwritten calligraphic "S" signature monogram powered by
- * the master-calligrapher Great Vibes font (loaded via next/font/google)
- * paired with an animated fountain-pen underline flourish & ink dot.
+ * Authentic handwritten calligraphic "S" signature monogram (Great Vibes)
+ * with generous unclipped swash room, connected underline flourish,
+ * and a gliding fountain-pen animation synced to the ink stroke.
  */
 export function BrandLogoMark({
   className = "",
@@ -43,6 +43,7 @@ export function BrandLogoMark({
             color: "#FFFFFF",
             fontSize: Math.round(size * 0.86),
             lineHeight: 0.9,
+            padding: "4px 8px",
             transform: "translate(-1px, 1px)",
             userSelect: "none",
           }}
@@ -56,12 +57,12 @@ export function BrandLogoMark({
   const color = isInverse ? "#FFFFFF" : "#2563EB";
   const accent = isInverse ? "#93C5FD" : "#1D4ED8";
   const dot = isInverse ? "#DBEAFE" : "#2563EB";
-  const width = Math.round(size * 1.12);
-  const height = Math.round(size * 1.0);
+  const width = Math.round(size * 1.28);
+  const height = Math.round(size * 1.05);
 
   return (
     <span
-      className={`relative inline-flex flex-col items-center justify-center shrink-0 ${className}`}
+      className={`relative inline-flex items-center justify-center shrink-0 ${className}`}
       aria-hidden="true"
       style={{
         position: "relative",
@@ -72,54 +73,71 @@ export function BrandLogoMark({
         height,
         background: "transparent",
         border: "none",
+        overflow: "visible",
         flexShrink: 0,
       }}
     >
+      {/* Handwritten calligraphic "S" with generous room so swashes never clip */}
       <span
         className={animated ? "se-sig-glyph" : undefined}
         style={{
           color,
-          fontSize: Math.round(size * 1.08),
-          lineHeight: 0.82,
-          padding: "0 4px",
-          transform: "translateY(-1px) rotate(-4deg)",
+          fontSize: Math.round(size * 1.12),
+          lineHeight: 0.92,
+          padding: "4px 12px 6px 8px",
+          transform: "translateY(-2px)",
           userSelect: "none",
         }}
       >
         S
       </span>
-      {/* Graceful animated signature underline flourish */}
+
+      {/* Connected underline flourish + gliding fountain-pen animation */}
       <svg
         width={width}
-        height={10}
-        viewBox="0 0 56 10"
+        height={18}
+        viewBox="0 0 60 18"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         style={{
           position: "absolute",
-          bottom: 0,
+          bottom: -1,
           left: 0,
           width: "100%",
-          height: 10,
+          height: 18,
           overflow: "visible",
           pointerEvents: "none",
         }}
       >
+        {/* Connected flowing signature stroke under the S */}
         <path
-          d="M6 7.5C20 4.5 36 3.5 48.5 3.5"
+          d="M5 14.5C19 10.8 36 9.5 51 9.5"
           stroke={accent}
-          strokeWidth="1.9"
+          strokeWidth="2.1"
           strokeLinecap="round"
           pathLength={100}
           className={animated ? "se-sig-tail" : undefined}
         />
+        {/* Ink-lift dot */}
         <circle
-          cx="52"
-          cy="3.4"
-          r="1.5"
+          cx="54.2"
+          cy="9.4"
+          r="1.6"
           fill={dot}
           className={animated ? "se-sig-dot" : undefined}
         />
+        {/* Gliding mini fountain pen synced with the drawing tail */}
+        {animated && (
+          <g className="se-sig-pen" transform="translate(0, 0)">
+            <path
+              d="M0 10L4.5 5.5L8.5 9.5L4 14L0 10Z"
+              fill={color}
+              stroke={isInverse ? "#0F172A" : "#FFFFFF"}
+              strokeWidth="0.6"
+            />
+            <path d="M4.5 5.5L8.5 1.5L11.5 4.5L7.5 8.5Z" fill={accent} />
+          </g>
+        )}
       </svg>
     </span>
   );
@@ -155,6 +173,7 @@ export function BrandLogo({
         height: "auto",
         background: "transparent",
         border: "none",
+        overflow: "visible",
         whiteSpace: "nowrap",
         flexShrink: 0,
       }}
