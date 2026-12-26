@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ShieldCheck, LockKeyhole, Check } from "lucide-react";
-import { BrandLogoMark } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -34,11 +34,12 @@ export function AuthFrame({
   return (
     <main className="auth-page">
       <div className="auth-top">
-        <Link className="auth-brand" href="/">
-          <BrandLogoMark size={34} className="shrink-0" />
-          <span className="auth-brand-wordmark">
-            Standard <b>eSignature</b>
-          </span>
+        <Link
+          className="auth-brand"
+          href="/"
+          style={{ display: "inline-flex", alignItems: "center", whiteSpace: "nowrap", flexShrink: 0 }}
+        >
+          <BrandLogo size={38} wordmarkClassName="text-[19px]" variant="monogram" />
         </Link>
         <nav className="auth-top-nav" aria-label="Account navigation">
           <Link aria-current={mode === "login" ? "page" : undefined} href="/login">

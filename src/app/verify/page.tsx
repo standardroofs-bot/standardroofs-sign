@@ -12,7 +12,7 @@ import {
   Loader2,
   QrCode,
 } from "lucide-react";
-import { BrandLogoMark } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 
 interface VerifyResult {
   verified: boolean;
@@ -80,11 +80,8 @@ function VerifyContent() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <header className="bg-navy-950 text-white border-b-4 border-brand-600">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <BrandLogoMark size={34} className="shrink-0" />
-            <span className="font-display font-bold tracking-[-0.015em]">
-              Standard <span className="text-blue-200 font-semibold">eSignature</span>
-            </span>
+          <Link href="/" className="flex items-center shrink-0 whitespace-nowrap">
+            <BrandLogo size={34} wordmarkClassName="text-[16px]" lightText variant="inverse" />
           </Link>
           <Link
             href="/"

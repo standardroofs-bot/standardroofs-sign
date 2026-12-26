@@ -12,7 +12,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { BrandLogoMark } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const navigation = {
   Platform: {
@@ -81,11 +81,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               setMobileOpen(false);
             }}
           >
-            <BrandLogoMark size={36} className="shrink-0 drop-shadow-[0_6px_14px_rgba(37,99,235,0.28)]" />
-            <span className="v4-brand-text">
-              <strong className="v4-brand-primary">Standard</strong>
-              <strong className="v4-brand-accent">eSignature</strong>
-            </span>
+            <BrandLogo size={38} wordmarkClassName="text-[19px]" variant="monogram" />
           </Link>
 
           <nav className="v4-nav-main" aria-label="Main navigation">
@@ -266,11 +262,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           <div className="v4-footer-grid">
             <div className="v4-footer-brand">
               <Link className="v4-brand" href="/">
-                <BrandLogoMark size={32} className="shrink-0" />
-                <span className="v4-brand-text">
-                  <strong className="v4-brand-primary text-[18px]">Standard</strong>
-                  <strong className="v4-brand-accent text-[18px]">eSignature</strong>
-                </span>
+                <BrandLogo size={34} wordmarkClassName="text-[18px]" variant="monogram" />
               </Link>
               <p>Agreements that move work forward.</p>
             </div>

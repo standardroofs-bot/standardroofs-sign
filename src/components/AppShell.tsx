@@ -20,7 +20,7 @@ import {
   Lock,
   CreditCard,
 } from "lucide-react";
-import { BrandLogoMark } from "@/components/BrandLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 
 interface NotificationEvent {
   id: string;
@@ -164,20 +164,14 @@ export default function AppShell({ user, children }: AppShellProps) {
           {/* Left: Brand + Workspace Switcher */}
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
             {/* Logo */}
-            <Link href="/dashboard" className="flex items-center gap-2.5 group shrink-0">
-              <BrandLogoMark
+            <Link href="/dashboard" className="flex items-center group shrink-0 whitespace-nowrap">
+              <BrandLogo
                 size={36}
-                className="shrink-0 drop-shadow-[0_4px_10px_rgba(37,99,235,0.22)] group-hover:scale-105 transition-transform"
+                wordmarkClassName="text-[15px] hidden sm:inline-flex"
+                showTagline
+                tagline="Workspace Platform"
+                variant="monogram"
               />
-              <div className="leading-tight hidden sm:block whitespace-nowrap">
-                <div className="font-display font-bold text-[15px] text-[#0F172A] tracking-[-0.015em] flex items-center gap-1 whitespace-nowrap">
-                  <span>Standard</span>
-                  <span className="text-[#2563EB] font-semibold">eSignature</span>
-                </div>
-                <div className="text-[10px] text-slate-500 font-medium tracking-wide whitespace-nowrap">
-                  Workspace Platform
-                </div>
-              </div>
             </Link>
 
             <div className="h-5 w-px bg-slate-200 hidden sm:block shrink-0" />
