@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 44" fill="none">
-  <path d="M9 32C15 16 35 2.5 47 7C55 10 47 20.5 32.5 21.5C16.5 22.6 12.5 33.5 25.5 36.8C37.5 39.8 51.5 35 64.5 26.5" stroke="#2563EB" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M14 40.5C28 38.2 46 36.2 63 35.5" stroke="#1D4ED8" stroke-width="1.9" stroke-linecap="round"/>
-  <circle cx="66.5" cy="35.2" r="1.65" fill="#2563EB"/>
-  <text x="76" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.4" fill="#0F172A">Standard</text>
-  <text x="165" y="29" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4" fill="#2563EB">eSignature</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 48" fill="none">
+  <path d="M42.5 11.5C38.5 5 22.5 4.5 17 11.8C11.8 18.6 22.5 22.2 31.2 24.8C41.8 28 42.5 38.2 28.2 40.5C17.8 42.2 10.5 38.2 8.2 33" stroke="#2563EB" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.5 44.5C23 41.8 39 40.6 50.5 40.2" stroke="#1D4ED8" stroke-width="2.1" stroke-linecap="round"/>
+  <circle cx="53.2" cy="40" r="1.7" fill="#2563EB"/>
+  <text x="64" y="32" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.4" fill="#0F172A">Standard</text>
+  <text x="153" y="32" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.4" fill="#2563EB">eSignature</text>
 </svg>
