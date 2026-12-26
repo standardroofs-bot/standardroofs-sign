@@ -12,9 +12,15 @@
   --v4-border: #dde7fa;
   background: var(--v4-bg);
   color: var(--v4-ink);
-  font-family: var(--font-jakarta), var(--font-inter), "Plus Jakarta Sans", Inter, system-ui, sans-serif;
-  letter-spacing: -0.014em;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  letter-spacing: -0.01em;
   overflow-x: clip;
+}
+.v4-site h1,
+.v4-site h2,
+.v4-site h3 {
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.025em;
 }
 .v4-site * {
   box-sizing: border-box;
@@ -198,18 +204,20 @@
   align-items: baseline;
   gap: 4px;
   line-height: 1;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
+  letter-spacing: -0.015em;
 }
 .v4-brand-primary {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.045em;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
   color: #0f172a;
 }
 .v4-brand-accent {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  color: #1557ee;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #2563eb;
 }
 .v4-nav-main {
   display: flex;
@@ -226,8 +234,10 @@
   border-radius: 999px;
   background: transparent;
   color: #334155;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.006em;
   cursor: pointer;
   transition: color 0.18s ease, background 0.18s ease;
 }
@@ -1850,8 +1860,8 @@
 }
 .v4-plan-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   align-items: stretch;
 }
 .v4-plan-card {

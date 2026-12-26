@@ -20,6 +20,7 @@ import {
   Upload,
   Webhook,
 } from "lucide-react";
+import { BrandLogoMark } from "@/components/BrandLogo";
 
 export type ExtendedSceneVariant =
   | "pricing"
@@ -258,25 +259,25 @@ function PricingScene({ reduce }: { reduce: boolean }) {
         className="absolute right-0 top-0 w-[235px] rounded-2xl border border-white/80 bg-gradient-to-br from-[#F1F6FF] to-[#DBEAFE] px-4 py-3.5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.14),0_8px_20px_-6px_rgba(37,99,235,0.12)]"
         style={{ transform: "translate3d(14px, -6px, -40px) rotate(6deg)" }}
       >
-        <div className="flex items-center justify-between text-[11px] font-extrabold text-blue-700">
+        <div className="flex items-center justify-between text-[11px] font-bold text-blue-700">
           <span>BUSINESS</span>
-          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px]">500 docs</span>
+          <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px]">₹1,499/mo</span>
         </div>
-        <div className="mt-2 text-xs font-semibold text-slate-600">Team workspace &amp; roles</div>
+        <div className="mt-2 text-xs font-medium text-slate-600">500 docs · Up to 10 users</div>
       </motion.div>
 
-      {/* Mid left card: Personal Free */}
+      {/* Mid left card: Personal */}
       <motion.div
         animate={reduce ? undefined : { y: [0, 4, 0] }}
         transition={{ repeat: Infinity, duration: 5.2, ease: "easeInOut", delay: 0.3 }}
         className="absolute left-0 top-8 w-[225px] rounded-2xl border border-white/80 bg-gradient-to-br from-white to-[#F3F7FF] px-4 py-3.5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.14),0_8px_20px_-6px_rgba(37,99,235,0.10)]"
         style={{ transform: "translate3d(-16px, 4px, -12px) rotate(-6deg)" }}
       >
-        <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-700">
-          <span>PERSONAL FREE</span>
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700">10 docs</span>
+        <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+          <span>PERSONAL</span>
+          <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700">10 total</span>
         </div>
-        <div className="mt-2 text-xs font-semibold text-slate-500">Free forever · No card</div>
+        <div className="mt-2 text-xs font-medium text-slate-500">Free · 2 signers / doc</div>
       </motion.div>
 
       {/* Front center hero card: Standard Plan */}
@@ -285,23 +286,23 @@ function PricingScene({ reduce }: { reduce: boolean }) {
         style={{ transform: "translate3d(-50%, 0, 48px)" }}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 text-sm font-extrabold text-slate-900">
+          <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
             <CreditCard size={17} className="text-[#2563EB]" />
             Standard Plan
           </span>
-          <span className="rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white shadow-sm">
-            POPULAR
+          <span className="rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white shadow-sm">
+            MOST POPULAR
           </span>
         </div>
         <div className="mt-3.5 flex items-baseline gap-1.5">
-          <span className="text-4xl font-extrabold tracking-tight text-slate-900">₹1,500</span>
+          <span className="text-4xl font-bold tracking-tight text-slate-900">₹499</span>
           <span className="text-sm font-medium text-slate-500">/ mo</span>
         </div>
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700">
+        <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700">
           <span className="inline-flex items-center gap-1.5">
-            <CheckCircle2 size={14} /> 100 Monthly Credits
+            <CheckCircle2 size={14} /> 100 docs / month
           </span>
-          <span>GST Receipt</span>
+          <span>Unlimited*</span>
         </div>
       </div>
     </div>
@@ -628,15 +629,15 @@ function IntegrationsOrbitalScene({ reduce }: { reduce: boolean }) {
 function EmblemStageScene() {
   return (
     <div className="w-[310px] rounded-3xl border border-white/80 bg-white p-8 text-center shadow-[0_25px_50px_-12px_rgba(15,23,42,0.16),0_8px_20px_-6px_rgba(37,99,235,0.14)]" style={{ transform: "translateZ(34px)" }}>
-      <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-white shadow-lg">
-        <FileSignature size={30} />
+      <div className="mx-auto flex justify-center">
+        <BrandLogoMark size={64} className="drop-shadow-[0_12px_24px_rgba(37,99,235,0.3)]" />
       </div>
-      <div className="mt-4 text-xl font-extrabold tracking-tight text-slate-900">
-        Standard <span className="text-[#2563EB]">eSignature</span>
+      <div className="mt-4 font-display text-xl font-bold tracking-[-0.015em] text-[#0F172A]">
+        Standard <span className="font-semibold text-[#2563EB]">eSignature</span>
       </div>
       <p className="mt-1.5 text-sm text-slate-500">Trusted agreements, built for speed.</p>
-      <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-emerald-700">
-        <CheckCircle2 size={14} /> 10 Free Credits Included
+      <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700">
+        <CheckCircle2 size={14} /> 10 Free Documents Included
       </div>
     </div>
   );

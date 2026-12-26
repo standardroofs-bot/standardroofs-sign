@@ -70,7 +70,7 @@ export default function DashboardClient({
   requests: initialRequests,
   templateCount,
   creditBalance,
-  planName = "Personal Free",
+  planName = "Personal",
   planTier = "FREE",
   userId,
   userName,

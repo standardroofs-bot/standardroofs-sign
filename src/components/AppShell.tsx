@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  FileSignature,
   LayoutDashboard,
   Files,
   Send,
@@ -14,7 +13,6 @@ import {
   LogOut,
   Bell,
   CheckCheck,
-  Building2,
   Plus,
   ChevronDown,
   Sparkles,
@@ -22,6 +20,7 @@ import {
   Lock,
   CreditCard,
 } from "lucide-react";
+import { BrandLogoMark } from "@/components/BrandLogo";
 
 interface NotificationEvent {
   id: string;
@@ -166,15 +165,16 @@ export default function AppShell({ user, children }: AppShellProps) {
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
             {/* Logo */}
             <Link href="/dashboard" className="flex items-center gap-2.5 group shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] via-[#0B57FF] to-[#0A3EC2] flex items-center justify-center shadow-sm shadow-blue-600/25 group-hover:scale-105 transition-transform shrink-0">
-                <FileSignature className="w-5 h-5 text-white" />
-              </div>
+              <BrandLogoMark
+                size={36}
+                className="shrink-0 drop-shadow-[0_4px_10px_rgba(37,99,235,0.22)] group-hover:scale-105 transition-transform"
+              />
               <div className="leading-tight hidden sm:block whitespace-nowrap">
-                <div className="font-extrabold text-sm text-[#041029] tracking-tight flex items-center gap-1 whitespace-nowrap">
+                <div className="font-display font-bold text-[15px] text-[#0F172A] tracking-[-0.015em] flex items-center gap-1 whitespace-nowrap">
                   <span>Standard</span>
-                  <span className="text-[#0B57FF] font-extrabold">eSignature</span>
+                  <span className="text-[#2563EB] font-semibold">eSignature</span>
                 </div>
-                <div className="text-[10px] text-slate-500 font-semibold tracking-wide whitespace-nowrap">
+                <div className="text-[10px] text-slate-500 font-medium tracking-wide whitespace-nowrap">
                   Workspace Platform
                 </div>
               </div>
@@ -425,7 +425,7 @@ export default function AppShell({ user, children }: AppShellProps) {
                         {user.role === "SUPER_ADMIN" ? "Super Admin" : user.role}
                       </span>
                       <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#2563EB]">
-                        {user.role === "SUPER_ADMIN" ? "All Access" : "Personal Free"}
+                        {user.role === "SUPER_ADMIN" ? "All Access" : "Personal"}
                       </span>
                     </div>
                   </div>

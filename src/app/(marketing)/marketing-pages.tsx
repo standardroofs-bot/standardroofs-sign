@@ -384,92 +384,91 @@ export function AboutPage() {
 export function PricingPage() {
   const plans = [
     {
-      name: "Personal Free",
-      qty: "10 documents / month",
-      monthly: "₹0",
-      yearly: "₹0",
-      suffix: "/ Free",
-      detail: "Best for individuals and freelancers sending occasional agreements.",
+      name: "Personal",
+      qty: "10 documents total",
+      monthly: "Free",
+      yearly: "Free",
+      suffix: "",
+      detail: "For individuals getting started with digital signatures.",
       features: [
-        "10 documents each month",
-        "SMS, Email & WhatsApp signing links",
-        "Selfie & optional GPS proof",
-        "Signed PDF & audit certificate",
+        "10 documents total",
+        "1 user · 2 signers / document",
+        "Limited storage",
+        "PDF upload & E-signature",
       ],
       moreFeatures: [
-        "1 GB Cloud Drive storage",
-        "Expiring links & PIN protection",
-        "QR verification badge",
+        "Basic templates",
+        "Basic audit trail",
       ],
       featured: false,
     },
     {
       name: "Standard",
       qty: "100 documents / month",
-      monthly: "₹1,500",
-      yearly: "₹18,000",
+      monthly: "₹499",
+      yearly: "₹5,988",
       suffix: "/ mo",
-      detail: "Best for small teams and growing businesses with steady volume.",
+      detail: "Everything solo operators and consultants need for verified signing.",
       features: [
-        "100 documents each month",
-        "Multi-Signature workflows",
-        "Bulk CSV sending",
-        "Priority email support",
+        "100 documents / month",
+        "1 user · 3 signers / document",
+        "Unlimited* storage",
+        "GPS, Selfie & Photo-integrated signature",
       ],
       moreFeatures: [
-        "100 GB Cloud Drive storage",
-        "Team workspace & role access",
-        "Instant credit top-up packs",
+        "WhatsApp links & Email reminders",
+        "Standard audit trail",
+        "Reusable templates",
       ],
       featured: true,
     },
     {
       name: "Business",
       qty: "500 documents / month",
-      monthly: "Contact",
-      yearly: "Contact",
-      suffix: "/ Custom",
-      detail: "Best for multi-department teams managing daily contracts.",
+      monthly: "₹1,499",
+      yearly: "₹17,988",
+      suffix: "/ mo",
+      detail: "Built for growing teams up to 10 users managing daily agreements.",
       features: [
-        "500 documents each month",
-        "Team workspace & permissions",
-        "Usage & audit review",
-        "Dedicated onboarding",
+        "500 documents / month",
+        "Up to 10 users · 5 signers / document",
+        "Unlimited* storage",
+        "Team management & Priority support",
       ],
       moreFeatures: [
-        "Sequential & parallel routing",
-        "Automated 24h reminders",
-        "GST-ready billing statements",
+        "Advanced templates",
+        "Advanced audit trail",
+        "Limited API integration",
       ],
-      badge: "Contact Sales",
+      badge: "For Teams",
     },
     {
       name: "Business Pro",
-      qty: "1,000 documents / month",
-      monthly: "Contact",
-      yearly: "Contact",
-      suffix: "/ Custom",
-      detail: "Best for high-volume field operations, HR & construction teams.",
+      qty: "Custom volume",
+      monthly: "Custom",
+      yearly: "Custom",
+      suffix: "",
+      detail: "White labelling, advanced API, and dedicated support at scale.",
       features: [
-        "1,000 documents each month",
-        "Priority workflow support",
-        "Guided team onboarding",
-        "Flexible channel setup",
+        "Custom documents, users & storage",
+        "Custom signers / document",
+        "White labelling & Dedicated support",
+        "Advanced API integration",
       ],
       moreFeatures: [
-        "1 TB Cloud Drive storage",
-        "Custom WhatsApp Business setup",
-        "Dedicated success check-ins",
+        "Unlimited templates",
+        "Advanced GPS & Selfie capture",
+        "Advanced audit trail",
       ],
-      badge: "High Volume",
+      badge: "Enterprise",
     },
   ];
   return (
     <>
       <PageIntro
         eyebrow="Plans for every stage"
-        title="Clear limits. Room to grow."
-        text="Start free with 10 document credits every month, then upgrade as your signing volume grows. Business plans are tailored directly with our team."
+        title="Simple, transparent pricing."
+        text="Start free with 10 total documents, upgrade to Standard (₹499/mo) for GPS, Selfie & WhatsApp signing, or scale with Business (₹1,499/mo) for teams up to 10 users."
         variant="pricing"
         compact
       />
@@ -478,14 +477,14 @@ export function PricingPage() {
         <aside className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-blue-200 bg-gradient-to-r from-[#F0F6FF] to-white p-7 shadow-xs">
           <div className="max-w-xl">
             <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              Need extra documents this month?
+              Need white labelling or custom volume?
             </p>
             <h3 className="mt-1 text-xl font-extrabold text-slate-900">
-              Buy instant credit top-ups inside Settings.
+              Talk to us about Business Pro or credit top-ups.
             </h3>
             <p className="mt-1 text-sm text-slate-600">
-              Top up 50, 100, 250, or 500 additional document credits anytime from your workspace
-              billing panel with instant GST-ready receipts.
+              Get custom document allowances, advanced API integration, white labelling, and
+              dedicated support—or buy instant credit top-ups inside Settings.
             </p>
           </div>
           <Link

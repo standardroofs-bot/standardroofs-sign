@@ -7,12 +7,12 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronDown,
-  FileSignature,
   Menu,
   ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
+import { BrandLogoMark } from "@/components/BrandLogo";
 
 const navigation = {
   Platform: {
@@ -81,9 +81,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               setMobileOpen(false);
             }}
           >
-            <span className="v4-brand-mark" aria-hidden="true">
-              <FileSignature size={20} strokeWidth={2.2} />
-            </span>
+            <BrandLogoMark size={36} className="shrink-0 drop-shadow-[0_6px_14px_rgba(37,99,235,0.28)]" />
             <span className="v4-brand-text">
               <strong className="v4-brand-primary">Standard</strong>
               <strong className="v4-brand-accent">eSignature</strong>
@@ -268,12 +266,11 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           <div className="v4-footer-grid">
             <div className="v4-footer-brand">
               <Link className="v4-brand" href="/">
-                <span className="v4-brand-mark">
-                  <FileSignature size={16} />
+                <BrandLogoMark size={32} className="shrink-0" />
+                <span className="v4-brand-text">
+                  <strong className="v4-brand-primary text-[18px]">Standard</strong>
+                  <strong className="v4-brand-accent text-[18px]">eSignature</strong>
                 </span>
-                <b>
-                  standard<span>esignature</span>
-                </b>
               </Link>
               <p>Agreements that move work forward.</p>
             </div>

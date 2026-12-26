@@ -218,8 +218,10 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
                   </div>
                 </div>
                 <p className="text-xs text-slate-600">
-                  Standard Plan includes 100 documents / month (100 GB drive, team roles, full PDF editor).
-                  <strong> {cycle === "yearly" ? "₹18,000 / year" : "₹1,500 / month"}</strong>.
+                  <strong>Standard</strong> (100 docs/mo, 1 user, 3 signers, GPS/Selfie/WhatsApp, Unlimited* storage):{" "}
+                  <strong>{cycle === "yearly" ? "₹5,988 / year" : "₹499 / month"}</strong>.{" "}
+                  <strong>Business</strong> (500 docs/mo, up to 10 users, 5 signers, Team mgmt, Limited API, Priority support):{" "}
+                  <strong>{cycle === "yearly" ? "₹17,988 / year" : "₹1,499 / month"}</strong>.
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -228,7 +230,15 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
                     onClick={() => void handleCheckout({ action: "subscribe", planTier: "PRO", billingCycle: cycle }, "PRO")}
                     className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
                   >
-                    {busyKey === "PRO" ? "Processing…" : `Select Standard (${cycle})`}
+                    {busyKey === "PRO" ? "Processing…" : `Select Standard (${cycle === "yearly" ? "₹5,988/yr" : "₹499/mo"})`}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyKey !== null}
+                    onClick={() => void handleCheckout({ action: "subscribe", planTier: "BUSINESS", billingCycle: cycle }, "BUSINESS")}
+                    className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
+                  >
+                    {busyKey === "BUSINESS" ? "Processing…" : `Select Business (${cycle === "yearly" ? "₹17,988/yr" : "₹1,499/mo"})`}
                   </button>
                   {data.plan.id !== "FREE" && (
                     <button
@@ -242,6 +252,9 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
                     </button>
                   )}
                 </div>
+                <p className="text-[11px] text-slate-400">
+                  *Unlimited storage is subject to our fair-usage policy for legitimate agreement workflows.
+                </p>
               </div>
 
               <div className="rounded-xl border border-slate-200 p-4 space-y-3">

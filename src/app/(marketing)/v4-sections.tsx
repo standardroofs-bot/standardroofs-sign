@@ -828,89 +828,72 @@ export function SecurityDarkBand() {
    ============================================================================ */
 const v4Plans = [
   {
-    name: "Personal Free",
-    qty: "10 DOCUMENTS / MONTH",
-    monthly: "₹0",
-    yearly: "₹0",
-    suffix: "/ free",
+    name: "Personal",
+    qty: "10 DOCUMENTS TOTAL",
+    monthly: "Free",
+    yearly: "Free",
+    suffix: "",
     detail: "Start signing immediately—no credit card required.",
     cta: "Start Free",
     href: "/signup",
     featured: false,
     features: [
-      "10 documents every month",
-      "WhatsApp & email links",
-      "Selfie and location evidence",
-      "Section 65B audit trail",
+      "10 documents total",
+      "1 user · 2 signers / document",
+      "Limited storage",
+      "Basic templates & audit trail",
     ],
   },
   {
     name: "Standard",
     qty: "100 DOCUMENTS / MONTH",
-    monthly: "₹1,500",
-    yearly: "₹18,000",
+    monthly: "₹499",
+    yearly: "₹5,988",
     suffix: "/ month",
-    detail: "Built for growing teams with regular client agreements.",
+    detail: "Built for solo operators & consultants needing verified signing.",
     cta: "Choose Standard",
     href: "/signup",
     featured: true,
     badge: "MOST POPULAR",
     features: [
-      "100 documents every month",
-      "Multi-party routing",
-      "Bulk CSV dispatch",
-      "Priority email support",
+      "100 documents / month",
+      "1 user · 3 signers / document",
+      "Unlimited* storage",
+      "GPS, Selfie & WhatsApp links",
     ],
   },
   {
     name: "Business",
     qty: "500 DOCUMENTS / MONTH",
-    monthly: "Contact",
-    yearly: "Contact",
-    suffix: "",
-    detail: "For multi-department teams and high-volume approvals.",
-    cta: "Contact Sales",
-    href: "/contact",
+    monthly: "₹1,499",
+    yearly: "₹17,988",
+    suffix: "/ month",
+    detail: "For growing teams up to 10 users managing daily approvals.",
+    cta: "Choose Business",
+    href: "/signup",
     featured: false,
     features: [
-      "500 documents every month",
-      "Shared team templates",
-      "Usage analytics",
-      "Dedicated onboarding",
+      "500 documents / month",
+      "Up to 10 users · 5 signers / doc",
+      "Team management & Limited API",
+      "Priority support",
     ],
   },
   {
     name: "Business Pro",
-    qty: "1,000 DOCUMENTS / MONTH",
-    monthly: "Contact",
-    yearly: "Contact",
-    suffix: "",
-    detail: "For high-throughput operations and field networks.",
-    cta: "Contact Sales",
-    href: "/contact",
-    featured: false,
-    features: [
-      "1,000 documents every month",
-      "Workflow customization",
-      "Priority SLA onboarding",
-      "Dedicated account support",
-    ],
-  },
-  {
-    name: "Enterprise",
     qty: "CUSTOM VOLUME",
     monthly: "Custom",
     yearly: "Custom",
     suffix: "",
-    detail: "Tailored limits, security reviews, and deployment options.",
-    cta: "Talk to Enterprise",
+    detail: "White labelling, advanced API, and dedicated support at scale.",
+    cta: "Contact Sales",
     href: "/contact",
     featured: false,
     features: [
-      "Custom document capacity",
-      "Enterprise security review",
-      "Custom storage & deployment",
-      "Dedicated support plan",
+      "Custom docs, users & storage",
+      "Unlimited templates",
+      "White labelling & Advanced API",
+      "Dedicated support",
     ],
   },
 ] as const;
@@ -932,8 +915,8 @@ export function PricingV4Section() {
             <span className="is-blue">Scale as you grow.</span>
           </h2>
           <p className="v4-subcopy">
-            Begin with 10 free documents every month, or unlock team capacity with Standard and
-            Enterprise plans.
+            Begin with 10 free documents, unlock verified signing on Standard (₹499/mo), or scale
+            your team on Business (₹1,499/mo).
           </p>
 
           {/* Monthly / Yearly Pill Toggle */}
@@ -960,7 +943,7 @@ export function PricingV4Section() {
                 </button>
               ))}
             </div>
-            <small>Standard: ₹1,500/mo or ₹18,000/yr</small>
+            <small>Standard: ₹499/mo (₹5,988/yr) · Business: ₹1,499/mo (₹17,988/yr)</small>
           </div>
         </div>
 
@@ -968,7 +951,7 @@ export function PricingV4Section() {
           {v4Plans.map((plan, idx) => {
             const price = billing === "yearly" ? plan.yearly : plan.monthly;
             const suffix =
-              plan.name === "Standard"
+              plan.name === "Standard" || plan.name === "Business"
                 ? billing === "yearly"
                   ? "/ year"
                   : "/ month"

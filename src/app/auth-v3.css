@@ -58,10 +58,12 @@
 .auth-page .auth-footer{max-width:1210px;color:#8996a5;font-size:8px}
 .auth-page :focus-visible{outline:2px solid #5593e8;outline-offset:3px}
 /* Match the site typography and keep account setup comfortable to read. */
-.auth-page{font-family:"Segoe UI Variable","Segoe UI",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;text-rendering:optimizeLegibility;font-kerning:normal}
-.auth-page .auth-top-nav a{font-size:12px}
+.auth-page{font-family:var(--font-inter),"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;text-rendering:optimizeLegibility;font-kerning:normal}
+.auth-page .auth-brand{gap:10px;color:#0f172a;font-family:var(--font-jakarta),"Plus Jakarta Sans",var(--font-inter),sans-serif;font-size:17px;font-weight:700;letter-spacing:-.015em}
+.auth-page .auth-brand b{color:#2563eb;font-weight:600}
+.auth-page .auth-top-nav a{font-size:13px;font-weight:500}
 .auth-page .auth-kicker{font-size:10px;letter-spacing:.08em}
-.auth-page .auth-aside h1{font-family:inherit;font-weight:650;letter-spacing:-.045em}
+.auth-page .auth-aside h1{font-family:var(--font-jakarta),"Plus Jakarta Sans",var(--font-inter),sans-serif;font-weight:700;letter-spacing:-.025em}
 .auth-page .auth-aside-content>p{font-size:14px;line-height:1.7}
 .auth-page .auth-assurances{font-size:11px;line-height:1.5}
 .auth-page .auth-aside-foot{font-size:10px}

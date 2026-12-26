@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" fill="none">
+  <defs>
+    <linearGradient id="seLogoBg" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="52%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="13" fill="url(#seLogoBg)"/>
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="12.25" stroke="white" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M31.6 14.1C29.1 10.6 22.6 9.8 18 12.7C13.5 15.5 13.6 20.6 18.4 22.8C22.2 24.6 27.9 25.1 30.8 28.2C33.8 31.4 31.9 36.2 26.6 37.8C20.9 39.5 14.2 37.6 12.1 33.2" stroke="white" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11.8 34.4C17.4 31.5 27.2 31.1 37.4 33.1" stroke="#BFDBFE" stroke-width="2.1" stroke-linecap="round"/>
+  <circle cx="38" cy="33.2" r="1.25" fill="#DBEAFE"/>
+  <text x="60" y="31" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#0F172A">Standard</text>
+  <text x="148" y="31" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.3" fill="#2563EB">eSignature</text>
+</svg>
