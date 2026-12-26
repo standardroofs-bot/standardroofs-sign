@@ -232,7 +232,7 @@ export default function TemplatesClient({
 
         <Link
           href="/templates/create"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold px-4 py-2.5 shadow-sm shadow-blue-600/20 transition shrink-0"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] !text-white text-sm font-semibold px-4 py-2.5 shadow-sm shadow-blue-600/20 transition shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Create Template</span>
@@ -687,7 +687,9 @@ export default function TemplatesClient({
               {filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-12 text-center text-sm text-slate-500">
-                    No templates match your search. Click <strong>Create Template</strong> to upload a PDF.
+                    {search.trim()
+                      ? "No templates match your search."
+                      : <>No templates yet. Click <strong>Create Template</strong> to upload a PDF or build from scratch.</>}
                   </td>
                 </tr>
               ) : (

@@ -273,7 +273,7 @@ export default function DriveClient({
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {Object.values(PLANS).filter((p) => p.id !== "PRIVATE_VAULT").map((p) => {
+            {Object.values(PLANS).filter((p) => p.id !== "PRIVATE_VAULT" && p.id !== "ENTERPRISE").map((p) => {
               const isCurrent = currentTier === p.id;
               const isPro = p.id === "PRO";
               const isEnt = p.id === "ENTERPRISE";
@@ -340,7 +340,7 @@ export default function DriveClient({
                     ) : p.contactOnly ? (
                       <Link
                         href="/contact"
-                        className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                        className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 !text-white text-xs font-bold flex items-center justify-center gap-1.5"
                       >
                         Contact sales
                         <ArrowRight className="w-3.5 h-3.5" />

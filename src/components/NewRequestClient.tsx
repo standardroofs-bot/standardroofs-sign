@@ -222,10 +222,10 @@ export default function NewRequestClient({
           Upload a PDF document first and place your signature fields.
         </p>
         <Link
-          href="/templates"
-          className="inline-block mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-xs transition"
+          href="/templates/create"
+          className="inline-block mt-4 px-4 py-2.5 rounded-xl bg-[#2563EB] !text-white text-sm font-semibold hover:bg-[#1D4ED8] shadow-xs transition"
         >
-          Upload Document →
+          Create Template →
         </Link>
       </div>
     );
