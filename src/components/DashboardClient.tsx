@@ -64,6 +64,7 @@ interface DashboardClientProps {
   planTier?: string;
   userId?: string;
   userName?: string;
+  userRole?: string;
 }
 
 export default function DashboardClient({
@@ -74,7 +75,9 @@ export default function DashboardClient({
   planTier = "FREE",
   userId,
   userName,
+  userRole,
 }: DashboardClientProps) {
+  const isSuperAdminUser = String(userRole || "").toUpperCase() === "SUPER_ADMIN";
   const hour = new Date().getHours();
   const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const rawName = (userName || "").trim();
@@ -242,30 +245,39 @@ export default function DashboardClient({
 
         {/* Right: Plan & Credits Pill + Action Buttons */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
-          <div
-            className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
-              availableCredits > 0
-                ? "border-blue-200 bg-[#F3F7FF] text-slate-800"
-                : "border-amber-300 bg-amber-50 text-amber-900"
-            }`}
-          >
-            <span className="font-bold text-[#2563EB]">{planName}</span>
-            <span className="h-3 w-px bg-slate-300" />
-            <span>
-              <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"} left
-            </span>
-            {(planTier === "FREE" || availableCredits === 0) && (
-              <>
-                <span className="h-3 w-px bg-slate-300" />
-                <Link
-                  href="/settings?tab=billing"
-                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
-                >
-                  Upgrade
-                </Link>
-              </>
-            )}
-          </div>
+          {isSuperAdminUser ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="font-bold">Super Admin</span>
+              <span className="h-3 w-px bg-emerald-300" />
+              <span>Unlimited Access</span>
+            </div>
+          ) : (
+            <div
+              className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+                availableCredits > 0
+                  ? "border-blue-200 bg-[#F3F7FF] text-slate-800"
+                  : "border-amber-300 bg-amber-50 text-amber-900"
+              }`}
+            >
+              <span className="font-bold text-[#2563EB]">{planName}</span>
+              <span className="h-3 w-px bg-slate-300" />
+              <span>
+                <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"} left
+              </span>
+              {(planTier === "FREE" || availableCredits === 0) && (
+                <>
+                  <span className="h-3 w-px bg-slate-300" />
+                  <Link
+                    href="/settings?tab=billing"
+                    className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+                  >
+                    Upgrade
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link

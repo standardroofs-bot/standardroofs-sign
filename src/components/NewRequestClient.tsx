@@ -403,13 +403,53 @@ export default function NewRequestClient({
         {/* Recipients */}
         {mode === "SINGLE" ? (
           <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={signingOrder === "SEQUENTIAL"}
+                  onChange={(e) => setSigningOrder(e.target.checked ? "SEQUENTIAL" : "PARALLEL")}
+                  className="rounded border-slate-300 text-[#2563EB]"
+                />
+                Send in order
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setSigners((prev) => [
+                    ...prev,
+                    { role: `Recipient ${prev.length + 1}`, name: "", email: "", phone: "" },
+                  ])
+                }
+                className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              >
+                + Add recipient
+              </button>
+            </div>
+
             {signers.map((signer, idx) => (
               <div
                 key={`${signer.role}-${idx}`}
                 className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
               >
-                <div className="text-xs font-bold text-blue-700 uppercase">
-                  {signer.role}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-blue-100 text-[#2563EB] text-[11px] font-bold flex items-center justify-center">
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs font-bold text-slate-800 uppercase">{signer.role}</span>
+                  </div>
+                  <select
+                    aria-label={`Action for ${signer.role}`}
+                    defaultValue="Needs to sign"
+                    className="h-7 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-medium text-slate-700"
+                  >
+                    <option>Needs to sign</option>
+                    <option>In-person signer</option>
+                    <option>Signs with witness</option>
+                    <option>Approver</option>
+                    <option>Manages recipients</option>
+                  </select>
                 </div>
                 <div className="grid sm:grid-cols-3 gap-2.5">
                   <input
@@ -733,22 +773,31 @@ export default function NewRequestClient({
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm cursor-pointer shadow-md shadow-blue-600/20 transition"
-        >
-          {submitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Send className="w-4 h-4" />
-          )}
-          <span>
-            {mode === "BULK"
-              ? "Generate All Signing Links"
-              : "Send & Get Signing Links"}
-          </span>
-        </button>
+        {/* Sticky Bottom Action Bar */}
+        <div className="sticky bottom-3 z-10 flex items-center justify-end gap-2.5 rounded-xl border border-slate-200 bg-white/95 backdrop-blur-md p-3 shadow-lg">
+          <Link
+            href="/dashboard"
+            className="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+          >
+            Close
+          </Link>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer shadow-sm shadow-blue-600/25 transition"
+          >
+            {submitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+            <span>
+              {mode === "BULK"
+                ? "Generate All Signing Links"
+                : "Continue"}
+            </span>
+          </button>
+        </div>
       </form>
     </div>
   );

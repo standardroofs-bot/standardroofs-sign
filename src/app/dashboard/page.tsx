@@ -57,10 +57,11 @@ export default async function DashboardPage() {
         requests={serialized}
         templateCount={templateCount}
         creditBalance={user.activeOrg.creditBalance}
-        planName={planConfig.name}
-        planTier={planConfig.id}
+        planName={user.role === "SUPER_ADMIN" ? "Super Admin" : planConfig.name}
+        planTier={user.role === "SUPER_ADMIN" ? "ENTERPRISE" : planConfig.id}
         userId={user.id}
         userName={user.name}
+        userRole={user.role}
       />
     </AppShell>
   );
