@@ -57,8 +57,8 @@ export function BrandLogoMark({
   const color = isInverse ? "#FFFFFF" : "#2563EB";
   const accent = isInverse ? "#93C5FD" : "#1D4ED8";
   const dot = isInverse ? "#DBEAFE" : "#2563EB";
-  const width = Math.round(size * 1.28);
-  const height = Math.round(size * 1.05);
+  const width = Math.round(size * 0.96);
+  const height = Math.round(size * 0.82);
 
   return (
     <span
@@ -77,15 +77,15 @@ export function BrandLogoMark({
         flexShrink: 0,
       }}
     >
-      {/* Handwritten calligraphic "S" with generous room so swashes never clip */}
+      {/* Handwritten calligraphic "S" sized cleanly in balance with wordmark */}
       <span
         className={animated ? "se-sig-glyph" : undefined}
         style={{
           color,
-          fontSize: Math.round(size * 1.12),
+          fontSize: Math.round(size * 0.88),
           lineHeight: 0.92,
-          padding: "4px 12px 6px 8px",
-          transform: "translateY(-2px)",
+          padding: "2px 10px 4px 6px",
+          transform: "translateY(-1px)",
           userSelect: "none",
         }}
       >
@@ -95,16 +95,16 @@ export function BrandLogoMark({
       {/* Connected underline flourish + gliding fountain-pen animation */}
       <svg
         width={width}
-        height={18}
+        height={14}
         viewBox="0 0 60 18"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         style={{
           position: "absolute",
-          bottom: -1,
+          bottom: -2,
           left: 0,
           width: "100%",
-          height: 18,
+          height: 14,
           overflow: "visible",
           pointerEvents: "none",
         }}
