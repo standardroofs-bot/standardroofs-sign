@@ -1,15 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" fill="none">
-  <defs>
-    <linearGradient id="seLogoStroke" x1="10" y1="6" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#1D4ED8"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#3B82F6"/>
-    </linearGradient>
-  </defs>
-  <g transform="translate(0, 2) scale(0.82)">
-    <path d="M27.2 12.6C32.2 6.8 41.4 7.3 42.6 14C44 21.2 35.1 28.4 25.1 35C15.5 41.5 11.1 48.5 16 53.4C21.3 58.7 34.6 57.2 41.3 49.2C47.4 41.9 43.2 33.3 32.2 30.2C21.4 27.2 16.4 21.2 20.1 15.6" stroke="url(#seLogoStroke)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M9.6 44.2C20.8 39 36.2 34.2 55.2 29.8" stroke="#1D4ED8" stroke-width="2.1" stroke-linecap="round" opacity="0.9"/>
-  </g>
-  <text x="54" y="34" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.3" fill="#0F172A">Standard</text>
-  <text x="145" y="34" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#2563EB">eSignature</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48" fill="none">
+  <path d="M33.2 11.4C29.8 7.5 22 7.2 17 10.9C11.9 14.6 12.2 20.8 18.1 23.4C22.9 25.5 28.9 26.1 31.9 29.4C35 32.8 32.6 38.2 26.3 39.8C19.8 41.5 12.8 39.2 10.4 34.6" stroke="#2563EB" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M9.6 36.8C16.2 29.8 27.2 21.8 38.8 14.4" stroke="#1D4ED8" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M31.6 10.2C33.4 9.1 35.1 8.5 36.6 8.2" stroke="#2563EB" stroke-width="1.9" stroke-linecap="round" opacity="0.7"/>
+  <text x="50" y="31" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="19" font-weight="600" letter-spacing="-0.3" fill="#0F172A">Standard</text>
+  <text x="137" y="31" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="-0.3" fill="#2563EB">eSignature</text>
 </svg>

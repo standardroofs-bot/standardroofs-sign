@@ -19,6 +19,8 @@ import {
   User,
   Lock,
   CreditCard,
+  Menu,
+  X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -57,6 +59,7 @@ export default function AppShell({ user, children }: AppShellProps) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [orgOpen, setOrgOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<NotificationEvent[]>([]);
   const [unread, setUnread] = useState(0);
@@ -72,6 +75,7 @@ export default function AppShell({ user, children }: AppShellProps) {
         setUserMenuOpen(false);
         setOrgOpen(false);
         setNotifOpen(false);
+        setMobileNavOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutside);
@@ -160,13 +164,29 @@ export default function AppShell({ user, children }: AppShellProps) {
     <div className="min-h-screen flex flex-col bg-slate-50/70 antialiased font-sans">
       {/* Top Navbar */}
       <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 transition-all shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Brand + Workspace Switcher */}
-          <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+            {/* Hamburger for tablet & mobile (< 1024px) */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileNavOpen((v) => !v);
+                setNotifOpen(false);
+                setOrgOpen(false);
+                setUserMenuOpen(false);
+              }}
+              aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileNavOpen}
+              className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+            >
+              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+
             {/* Logo */}
             <Link href="/dashboard" className="flex items-center group shrink-0 whitespace-nowrap">
               <BrandLogo
-                size={36}
+                size={34}
                 wordmarkClassName="text-[15px] hidden sm:inline-flex"
                 showTagline
                 tagline="Workspace Platform"
@@ -182,12 +202,12 @@ export default function AppShell({ user, children }: AppShellProps) {
                 <button
                   type="button"
                   onClick={() => setOrgOpen((v) => !v)}
-                  className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100/90 hover:border-slate-300 text-xs font-semibold text-slate-800 transition-all cursor-pointer shadow-2xs whitespace-nowrap"
+                  className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 hover:bg-slate-100/90 hover:border-slate-300 text-xs font-semibold text-slate-800 transition-all cursor-pointer shadow-2xs whitespace-nowrap"
                 >
                   <div className="w-5 h-5 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-[10px] shrink-0">
                     {user.activeOrg.name[0]?.toUpperCase() || "O"}
                   </div>
-                  <span className="max-w-[165px] sm:max-w-[220px] truncate text-slate-800 font-semibold">
+                  <span className="hidden sm:inline max-w-[120px] xl:max-w-[160px] truncate text-slate-800 font-semibold">
                     {user.activeOrg.name.replace(/\s*\([^)]*\)\s*$/, "")}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-600 shrink-0" />
@@ -269,32 +289,37 @@ export default function AppShell({ user, children }: AppShellProps) {
             )}
           </div>
 
-          {/* Center: Desktop Navigation Tabs (XL+ screens where horizontal space allows single-line layout) */}
-          <nav className="hidden xl:flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 shadow-inner shrink-0">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/dashboard"
-                  ? pathname === "/dashboard" ||
-                    (pathname.startsWith("/requests/") &&
-                      pathname !== "/requests/new")
-                  : pathname.startsWith(item.href);
+          {/* Center: Desktop Navigation Tabs (LG+ shrinkable/scrollable so right controls never clip) */}
+          <nav
+            aria-label="Workspace navigation"
+            className="hidden lg:flex items-center justify-center gap-1 min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div className="inline-flex items-center gap-1 bg-slate-100/80 p-1 rounded-2xl border border-slate-200/60 shadow-inner">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active =
+                  item.href === "/dashboard"
+                    ? pathname === "/dashboard" ||
+                      (pathname.startsWith("/requests/") &&
+                        pathname !== "/requests/new")
+                    : pathname.startsWith(item.href);
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
-                    active
-                      ? "bg-white text-slate-950 shadow-xs border border-slate-200/80 font-bold"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-blue-600" : "text-slate-600"}`} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[13px] font-medium whitespace-nowrap shrink-0 transition-all ${
+                      active
+                        ? "bg-white text-slate-950 shadow-xs border border-slate-200/80 font-semibold"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/60"
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? "text-blue-600" : "text-slate-500"}`} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </nav>
 
           {/* Right: Notifications & User Profile */}
@@ -479,30 +504,47 @@ export default function AppShell({ user, children }: AppShellProps) {
           </div>
         </div>
 
-        {/* Small Laptop / Tablet / Mobile Horizontal Bar (< 1280px) */}
-        <div className="xl:hidden border-t border-slate-200 px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto bg-slate-50/90">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active =
-              item.href === "/dashboard"
-                ? pathname === "/dashboard"
-                : pathname.startsWith(item.href);
-            return (
+        {/* Mobile / Tablet Collapsible Drawer (< 1024px) */}
+        {mobileNavOpen && (
+          <nav
+            aria-label="Mobile workspace navigation"
+            className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 shadow-lg space-y-1"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active =
+                item.href === "/dashboard"
+                  ? pathname === "/dashboard" ||
+                    (pathname.startsWith("/requests/") && pathname !== "/requests/new")
+                  : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileNavOpen(false)}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+                    active
+                      ? "bg-blue-50 text-[#2563EB] font-semibold"
+                      : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#2563EB]" : "text-slate-500"}`} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+            {user.role === "SUPER_ADMIN" && (
               <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
-                  active
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:bg-white bg-white/60 border border-slate-200/60"
-                }`}
+                href="/admin"
+                onClick={() => setMobileNavOpen(false)}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#2563EB] bg-blue-50/70 hover:bg-blue-100 transition"
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
+                <Sparkles className="w-4 h-4 shrink-0" />
+                <span>Command Center</span>
               </Link>
-            );
-          })}
-        </div>
+            )}
+          </nav>
+        )}
       </header>
 
       {/* Main App Canvas */}

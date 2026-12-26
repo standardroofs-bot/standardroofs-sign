@@ -7,13 +7,14 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Custom hand-drawn calligraphic infinity-loop "S" signature monogram
- * matching the Standard eSignature notebook sketch: tall flowing figure-8 "S"
- * with smooth teardrop loops and a crisp tapered pen-flick flourish tail.
+ * Smooth, bold calligraphic infinity-loop "S" signature monogram
+ * inspired by the Standard eSignature hand-drawn sketch.
+ * Uses a consistent 48x48 viewBox and direct solid fills/strokes
+ * so it renders crisply everywhere without gradient-ID collisions.
  */
 export function BrandLogoMark({
   className = "",
-  size = 38,
+  size = 36,
   variant = "monogram",
 }: BrandLogoMarkProps) {
   const isInverse = variant === "inverse";
@@ -24,90 +25,68 @@ export function BrandLogoMark({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 64 64"
+        viewBox="0 0 48 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={className}
+        className={`shrink-0 ${className}`}
         aria-hidden="true"
-        style={{ display: "block", flexShrink: 0 }}
+        style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
-        <defs>
-          <linearGradient id="se-emblem-grad" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#3B82F6" />
-            <stop offset="52%" stopColor="#2563EB" />
-            <stop offset="100%" stopColor="#1D4ED8" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#se-emblem-grad)" />
-        <rect
-          x="0.75"
-          y="0.75"
-          width="62.5"
-          height="62.5"
-          rx="15.25"
-          stroke="white"
-          strokeOpacity="0.24"
-          strokeWidth="1.5"
-        />
-        {/* Tall flowing figure-8 / infinity-loop calligraphic "S" */}
+        <rect width="48" height="48" rx="12" fill="#2563EB" />
+        {/* Smooth bold calligraphic "S" ribbon */}
         <path
-          d="M27.5 14.2C31.8 9.2 39.8 9.6 40.9 15.2C42.1 21.4 34.4 27.6 25.8 33.4C17.4 39.1 13.6 45.1 17.8 49.4C22.4 54.1 33.8 52.8 39.6 45.8C44.8 39.5 41.2 32.1 31.8 29.4C22.6 26.8 18.2 21.6 21.4 16.8"
-          stroke="white"
-          strokeWidth="2.8"
+          d="M32.4 12.6C29.4 9.2 22.6 9 18.2 12.1C13.6 15.3 13.7 20.8 18.8 23.1C23.1 25.1 28.4 25.6 31.1 28.5C33.8 31.4 31.7 36.2 26.2 37.6C20.5 39.1 14.3 37.1 12.2 33.1"
+          stroke="#FFFFFF"
+          strokeWidth="3.6"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Tapered diagonal pen-flick flourish tail */}
+        {/* Flowing diagonal signature loop accent */}
         <path
-          d="M12.2 41.6C21.8 37.2 34.6 33.2 50.8 29.6"
-          stroke="#DBEAFE"
-          strokeWidth="1.9"
+          d="M11.6 35.1C17.2 29.2 26.8 22.1 36.8 15.6"
+          stroke="#BFDBFE"
+          strokeWidth="2.1"
           strokeLinecap="round"
-          opacity="0.95"
         />
-        <circle cx="51.6" cy="29.4" r="1.2" fill="#FFFFFF" />
+        <circle cx="37.4" cy="15.2" r="1.3" fill="#FFFFFF" />
       </svg>
     );
   }
+
+  const primary = isInverse ? "#FFFFFF" : "#2563EB";
+  const accent = isInverse ? "#93C5FD" : "#1D4ED8";
 
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 64 64"
+      viewBox="0 0 48 48"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className}
+      className={`shrink-0 ${className}`}
       aria-hidden="true"
-      style={{ display: "block", flexShrink: 0 }}
+      style={{ width: size, height: size, display: "block", flexShrink: 0 }}
     >
-      <defs>
-        <linearGradient id="se-sig-stroke" x1="12" y1="8" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor={isInverse ? "#FFFFFF" : "#1D4ED8"} />
-          <stop offset="55%" stopColor={isInverse ? "#DBEAFE" : "#2563EB"} />
-          <stop offset="100%" stopColor={isInverse ? "#93C5FD" : "#3B82F6"} />
-        </linearGradient>
-      </defs>
-      {/* Tall flowing figure-8 / infinity-loop calligraphic "S" matching notebook sketch */}
+      {/* Bold, smooth cursive "S" stroke (thick downstroke feel) */}
       <path
-        d="M27.2 12.6C32.2 6.8 41.4 7.3 42.6 14C44 21.2 35.1 28.4 25.1 35C15.5 41.5 11.1 48.5 16 53.4C21.3 58.7 34.6 57.2 41.3 49.2C47.4 41.9 43.2 33.3 32.2 30.2C21.4 27.2 16.4 21.2 20.1 15.6"
-        stroke="url(#se-sig-stroke)"
-        strokeWidth="3.2"
+        d="M33.2 11.4C29.8 7.5 22 7.2 17 10.9C11.9 14.6 12.2 20.8 18.1 23.4C22.9 25.5 28.9 26.1 31.9 29.4C35 32.8 32.6 38.2 26.3 39.8C19.8 41.5 12.8 39.2 10.4 34.6"
+        stroke={primary}
+        strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Crisp tapered diagonal flourish tail */}
+      {/* Crisp calligraphic diagonal pen-flick flourish tail */}
       <path
-        d="M9.6 44.2C20.8 39 36.2 34.2 55.2 29.8"
-        stroke={isInverse ? "#93C5FD" : "#1D4ED8"}
-        strokeWidth="2.1"
+        d="M9.6 36.8C16.2 29.8 27.2 21.8 38.8 14.4"
+        stroke={accent}
+        strokeWidth="2.2"
         strokeLinecap="round"
-        opacity="0.9"
       />
+      {/* Subtle infinity return loop hint */}
       <path
-        d="M46.5 13.6C48.6 11.8 50.8 10.6 52.8 9.8"
-        stroke={isInverse ? "#BFDBFE" : "#60A5FA"}
-        strokeWidth="1.6"
+        d="M31.6 10.2C33.4 9.1 35.1 8.5 36.6 8.2"
+        stroke={primary}
+        strokeWidth="1.9"
         strokeLinecap="round"
         opacity="0.7"
       />
@@ -125,8 +104,8 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({
-  size = 38,
-  wordmarkClassName = "text-[19px]",
+  size = 36,
+  wordmarkClassName = "text-[18px]",
   showTagline = false,
   tagline = "Workspace Platform",
   lightText = false,
@@ -139,12 +118,19 @@ export function BrandLogo({
         display: "inline-flex",
         alignItems: "center",
         gap: "10px",
+        width: "auto",
+        height: "auto",
+        background: "transparent",
+        border: "none",
         whiteSpace: "nowrap",
         flexShrink: 0,
       }}
     >
-      <BrandLogoMark size={size} variant={variant} className="shrink-0" />
-      <span className="leading-tight whitespace-nowrap shrink-0">
+      <BrandLogoMark size={size} variant={variant} />
+      <span
+        className="leading-tight whitespace-nowrap shrink-0"
+        style={{ display: "inline-block", width: "auto", height: "auto", background: "transparent" }}
+      >
         <span
           className={`inline-flex items-baseline gap-1 font-display tracking-[-0.015em] whitespace-nowrap ${wordmarkClassName}`}
           style={{ whiteSpace: "nowrap" }}
