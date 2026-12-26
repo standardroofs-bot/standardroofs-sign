@@ -8,12 +8,13 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Unmistakable stylish calligraphic capital "S" signature monogram
- * with live CSS fountain-pen draw animation on load and hover.
+ * Authentic handwritten calligraphic "S" signature monogram powered by
+ * the master-calligrapher Great Vibes font (loaded via next/font/google)
+ * paired with an animated fountain-pen underline flourish & ink dot.
  */
 export function BrandLogoMark({
   className = "",
-  size = 40,
+  size = 42,
   variant = "monogram",
   animated = true,
 }: BrandLogoMarkProps) {
@@ -22,93 +23,105 @@ export function BrandLogoMark({
 
   if (isEmblem) {
     return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 64 64"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className={`shrink-0 ${className}`}
+      <span
+        className={`relative inline-flex items-center justify-center rounded-2xl bg-[#2563EB] shrink-0 overflow-hidden ${className}`}
         aria-hidden="true"
-        style={{ width: size, height: size, display: "block", flexShrink: 0 }}
+        style={{
+          width: size,
+          height: size,
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          background: "#2563EB",
+          borderRadius: Math.round(size * 0.26),
+        }}
       >
-        <rect width="64" height="64" rx="16" fill="#2563EB" />
-        <g transform="translate(6, 7) scale(0.96)">
-          {/* Unmistakable bold stylish calligraphic capital "S" */}
-          <path
-            d="M42 13C38.5 7 23.5 6.5 18 13.5C13 20 23 23.5 31.5 26C41.5 29 42.5 39 28.5 41.5C18.5 43.2 11.5 39.5 9.5 34.5"
-            stroke="#FFFFFF"
-            strokeWidth="4.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pathLength={100}
-            className={animated ? "se-sig-main" : undefined}
-          />
-          {/* Graceful signature underline flourish */}
-          <path
-            d="M11 46.5C24 43.8 39 42.5 50 42"
-            stroke="#BFDBFE"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            pathLength={100}
-            className={animated ? "se-sig-tail" : undefined}
-          />
-          <circle
-            cx="52.5"
-            cy="41.8"
-            r="1.9"
-            fill="#FFFFFF"
-            className={animated ? "se-sig-dot" : undefined}
-          />
-        </g>
-      </svg>
+        <span
+          className={animated ? "se-sig-glyph" : undefined}
+          style={{
+            color: "#FFFFFF",
+            fontSize: Math.round(size * 0.86),
+            lineHeight: 0.9,
+            transform: "translate(-1px, 1px)",
+            userSelect: "none",
+          }}
+        >
+          S
+        </span>
+      </span>
     );
   }
 
-  const primary = isInverse ? "#FFFFFF" : "#2563EB";
+  const color = isInverse ? "#FFFFFF" : "#2563EB";
   const accent = isInverse ? "#93C5FD" : "#1D4ED8";
   const dot = isInverse ? "#DBEAFE" : "#2563EB";
-  const height = Math.round(size * (48 / 56));
+  const width = Math.round(size * 1.12);
+  const height = Math.round(size * 1.0);
 
   return (
-    <svg
-      width={size}
-      height={height}
-      viewBox="0 0 56 48"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`shrink-0 ${className}`}
+    <span
+      className={`relative inline-flex flex-col items-center justify-center shrink-0 ${className}`}
       aria-hidden="true"
-      style={{ width: size, height, display: "block", flexShrink: 0, overflow: "visible" }}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width,
+        height,
+        background: "transparent",
+        border: "none",
+        flexShrink: 0,
+      }}
     >
-      {/* Unmistakable stylish italic calligraphic capital "S" */}
-      <path
-        d="M42.5 11.5C38.5 5 22.5 4.5 17 11.8C11.8 18.6 22.5 22.2 31.2 24.8C41.8 28 42.5 38.2 28.2 40.5C17.8 42.2 10.5 38.2 8.2 33"
-        stroke={primary}
-        strokeWidth="4.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pathLength={100}
-        className={animated ? "se-sig-main" : undefined}
-      />
-      {/* Delicate calligraphic underline signature flourish */}
-      <path
-        d="M9.5 44.5C23 41.8 39 40.6 50.5 40.2"
-        stroke={accent}
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        pathLength={100}
-        className={animated ? "se-sig-tail" : undefined}
-      />
-      {/* Subtle pen-lift ink dot */}
-      <circle
-        cx="53.2"
-        cy="40"
-        r="1.7"
-        fill={dot}
-        className={animated ? "se-sig-dot" : undefined}
-      />
-    </svg>
+      <span
+        className={animated ? "se-sig-glyph" : undefined}
+        style={{
+          color,
+          fontSize: Math.round(size * 1.08),
+          lineHeight: 0.82,
+          padding: "0 4px",
+          transform: "translateY(-1px) rotate(-4deg)",
+          userSelect: "none",
+        }}
+      >
+        S
+      </span>
+      {/* Graceful animated signature underline flourish */}
+      <svg
+        width={width}
+        height={10}
+        viewBox="0 0 56 10"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          width: "100%",
+          height: 10,
+          overflow: "visible",
+          pointerEvents: "none",
+        }}
+      >
+        <path
+          d="M6 7.5C20 4.5 36 3.5 48.5 3.5"
+          stroke={accent}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          pathLength={100}
+          className={animated ? "se-sig-tail" : undefined}
+        />
+        <circle
+          cx="52"
+          cy="3.4"
+          r="1.5"
+          fill={dot}
+          className={animated ? "se-sig-dot" : undefined}
+        />
+      </svg>
+    </span>
   );
 }
 
@@ -133,11 +146,11 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <span
-      className="se-logo-root inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+      className="se-logo-root inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: "8px",
+        gap: "6px",
         width: "auto",
         height: "auto",
         background: "transparent",
