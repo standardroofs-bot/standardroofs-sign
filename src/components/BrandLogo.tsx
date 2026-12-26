@@ -4,18 +4,19 @@ interface BrandLogoMarkProps {
   className?: string;
   size?: number;
   variant?: "emblem" | "monogram" | "inverse";
+  animated?: boolean;
 }
 
 /**
- * Custom flowing calligraphic "S" signature monogram — faithful to the
- * horizontal cursive "S" loops in the Standard eSignature notebook sketch:
- * smooth open upper loop, sweeping waist, wide lower cradle, and a clean
- * effortless baseline flourish extending rightward (no harsh crossing slash).
+ * Stylish calligraphic italic "S" signature monogram with smooth
+ * CSS fountain-pen draw animation on load and hover.
+ * Uses pathLength="100" for crisp, zero-JS pen-signing stroke playback.
  */
 export function BrandLogoMark({
   className = "",
-  size = 44,
+  size = 48,
   variant = "monogram",
+  animated = true,
 }: BrandLogoMarkProps) {
   const isInverse = variant === "inverse";
   const isEmblem = variant === "emblem";
@@ -33,62 +34,78 @@ export function BrandLogoMark({
         style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
         <rect width="64" height="64" rx="16" fill="#2563EB" />
-        {/* Smooth continuous flowing calligraphic S */}
-        <path
-          d="M44.5 18.5C41.8 13.8 34.4 12.6 28.4 15.2C21.6 18.2 19.6 24.4 25.4 27.6C31.2 30.8 40.4 31.4 43.2 36.8C46.2 42.6 39.2 48.2 29.8 48.4C21.4 48.6 14.8 45.2 13.6 39.8"
-          stroke="#FFFFFF"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Clean graceful signature baseline swoosh (below, not slashing through) */}
-        <path
-          d="M14 50.8C24.8 48.2 38.6 46.8 52.4 46.4"
-          stroke="#BFDBFE"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
+        <g transform="translate(2, 11) scale(0.76)">
+          <path
+            d="M12 38C18 22 39 5 52 10C60 13 51 25 36 26C19 27 14 40 28 44C41 48 56 42 70 33"
+            stroke="#FFFFFF"
+            strokeWidth="5.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength={100}
+            className={animated ? "se-sig-main" : undefined}
+          />
+          <path
+            d="M18 49C33 46 50 43 68 41"
+            stroke="#BFDBFE"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            pathLength={100}
+            className={animated ? "se-sig-tail" : undefined}
+          />
+          <circle
+            cx="71"
+            cy="40.5"
+            r="2.2"
+            fill="#FFFFFF"
+            className={animated ? "se-sig-dot" : undefined}
+          />
+        </g>
       </svg>
     );
   }
 
   const primary = isInverse ? "#FFFFFF" : "#2563EB";
   const accent = isInverse ? "#93C5FD" : "#1D4ED8";
-  const height = Math.round(size * (46 / 68));
+  const dot = isInverse ? "#DBEAFE" : "#2563EB";
+  const height = Math.round(size * (44 / 72));
 
   return (
     <svg
       width={size}
       height={height}
-      viewBox="0 0 68 46"
+      viewBox="0 0 72 44"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
       aria-hidden="true"
-      style={{ width: size, height, display: "block", flexShrink: 0 }}
+      style={{ width: size, height, display: "block", flexShrink: 0, overflow: "visible" }}
     >
-      {/* Flowing open cursive "S" leaning gently rightward like a real executive signature */}
+      {/* Continuous flowing italic calligraphic "S" signature stroke */}
       <path
-        d="M44.2 10.6C40.4 5.8 31.2 4.8 23.8 8.4C15.8 12.2 13.4 19.6 20.6 23.4C27.2 26.8 38.2 27.2 42.2 32.8C46.2 38.4 39.4 42.6 27.8 42.2C18.2 41.9 10.4 38.6 7.8 32.6"
+        d="M9 32C15 16 35 2.5 47 7C55 10 47 20.5 32.5 21.5C16.5 22.6 12.5 33.5 25.5 36.8C37.5 39.8 51.5 35 64.5 26.5"
         stroke={primary}
-        strokeWidth="4"
+        strokeWidth="3.8"
         strokeLinecap="round"
         strokeLinejoin="round"
+        pathLength={100}
+        className={animated ? "se-sig-main" : undefined}
       />
-      {/* Delicate outer upper ribbon return loop (matches sketched double-loop feel) */}
+      {/* Effortless graceful underline pen-flourish tail */}
       <path
-        d="M44.2 10.6C47.8 15 41.6 20.6 32.2 20.8C24.4 21 18.8 17.8 18.2 13.4"
+        d="M14 40.5C28 38.2 46 36.2 63 35.5"
         stroke={accent}
         strokeWidth="1.9"
         strokeLinecap="round"
-        opacity="0.55"
+        pathLength={100}
+        className={animated ? "se-sig-tail" : undefined}
       />
-      {/* Effortless horizontal pen-flick tail extending smoothly rightward */}
-      <path
-        d="M8.4 34.4C18.6 39.4 38.8 41.2 63.2 37.8"
-        stroke={accent}
-        strokeWidth="2.1"
-        strokeLinecap="round"
+      {/* Subtle pen-lift ink dot at tip of flourish */}
+      <circle
+        cx="66.5"
+        cy="35.2"
+        r="1.65"
+        fill={dot}
+        className={animated ? "se-sig-dot" : undefined}
       />
     </svg>
   );
@@ -101,19 +118,21 @@ interface BrandLogoProps {
   tagline?: string;
   lightText?: boolean;
   variant?: "emblem" | "monogram" | "inverse";
+  animated?: boolean;
 }
 
 export function BrandLogo({
-  size = 46,
+  size = 50,
   wordmarkClassName = "text-[19px]",
   showTagline = false,
   tagline = "Workspace Platform",
   lightText = false,
   variant = "monogram",
+  animated = true,
 }: BrandLogoProps) {
   return (
     <span
-      className="inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+      className="se-logo-root inline-flex items-center gap-2 whitespace-nowrap shrink-0"
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -126,7 +145,7 @@ export function BrandLogo({
         flexShrink: 0,
       }}
     >
-      <BrandLogoMark size={size} variant={variant} />
+      <BrandLogoMark size={size} variant={variant} animated={animated} />
       <span
         className="leading-tight whitespace-nowrap shrink-0"
         style={{ display: "inline-block", width: "auto", height: "auto", background: "transparent" }}
