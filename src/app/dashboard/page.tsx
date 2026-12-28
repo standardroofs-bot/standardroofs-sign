@@ -7,11 +7,19 @@ import DashboardClient from "@/components/DashboardClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ view?: string; q?: string }>;
+}) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     redirect("/login");
   }
+
+  const sp = (await searchParams) || {};
+  const initialView = sp.view === "documents" ? "documents" : "dashboard";
+  const initialSearch = typeof sp.q === "string" ? sp.q : "";
 
   const [requests, templateCount] = await Promise.all([
     prisma.signatureRequest.findMany({
@@ -62,6 +70,8 @@ export default async function DashboardPage() {
         userId={user.id}
         userName={user.name}
         userRole={user.role}
+        initialView={initialView}
+        initialSearch={initialSearch}
       />
     </AppShell>
   );

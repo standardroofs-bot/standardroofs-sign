@@ -65,6 +65,8 @@ interface DashboardClientProps {
   userId?: string;
   userName?: string;
   userRole?: string;
+  initialView?: "dashboard" | "documents";
+  initialSearch?: string;
 }
 
 export default function DashboardClient({
@@ -76,8 +78,11 @@ export default function DashboardClient({
   userId,
   userName,
   userRole,
+  initialView = "dashboard",
+  initialSearch = "",
 }: DashboardClientProps) {
   const isSuperAdminUser = String(userRole || "").toUpperCase() === "SUPER_ADMIN";
+  const isDocumentsView = initialView === "documents";
   const hour = new Date().getHours();
   const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const rawName = (userName || "").trim();
@@ -89,7 +94,11 @@ export default function DashboardClient({
   const [availableCredits, setAvailableCredits] = useState(creditBalance);
   const [filterCat, setFilterCat] = useState<string>("ALL");
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
+
+  useEffect(() => {
+    setSearchQuery(initialSearch);
+  }, [initialSearch]);
   const quickstartKey = `se_quickstart_dismissed_${userId || "default"}`;
   const [showQuickstart, setShowQuickstart] = useState<boolean>(true);
 
@@ -233,13 +242,15 @@ export default function DashboardClient({
         <div>
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100/80 text-blue-700 text-[11px] font-bold tracking-wide uppercase mb-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-            Document signing workspace
+            {isDocumentsView ? "All Agreements" : "Document signing workspace"}
           </div>
           <h1 className="text-2xl sm:text-[28px] font-black text-slate-900 tracking-tight leading-tight">
-            {greetingHeading}
+            {isDocumentsView ? "Documents & Agreements" : greetingHeading}
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-xl leading-relaxed">
-            Prepare, send, sign, and track agreements with optional selfie and GPS verification.
+            {isDocumentsView
+              ? "Search, filter, track, sign, and download all agreements in one focused view."
+              : "Prepare, send, sign, and track agreements with optional selfie and GPS verification."}
           </p>
         </div>
 
@@ -298,8 +309,8 @@ export default function DashboardClient({
         </div>
       </div>
 
-      {/* Compact Collapsible Quickstart Guide (Dismissal Persisted) */}
-      {showQuickstart && (
+      {/* Compact Collapsible Quickstart Guide (Dismissal Persisted, hidden on Documents view) */}
+      {!isDocumentsView && showQuickstart && (
         <div className="bg-gradient-to-r from-[#0F172A] via-[#13264D] to-[#0F172A] px-5 py-4 rounded-2xl text-white shadow-md border border-slate-800 relative overflow-hidden">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
             <div className="flex items-center gap-2">
@@ -374,7 +385,8 @@ export default function DashboardClient({
         </div>
       )}
 
-      {/* World-Class Bento-Grid Metric Cards */}
+      {/* World-Class Bento-Grid Metric Cards (hidden on focused Documents view) */}
+      {!isDocumentsView && (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {/* Card 1: Total Agreements */}
         <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between">
@@ -458,6 +470,7 @@ export default function DashboardClient({
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Table Container */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">

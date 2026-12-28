@@ -75,7 +75,14 @@ export default function AppShell({ user, children }: AppShellProps) {
   const [orgOpen, setOrgOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [currentQuery, setCurrentQuery] = useState("");
   const userMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setCurrentQuery(window.location.search || "");
+    }
+  }, [pathname]);
   const quickCreateRef = useRef<HTMLDivElement>(null);
   const [events, setEvents] = useState<NotificationEvent[]>([]);
   const [unread, setUnread] = useState(0);
@@ -176,16 +183,35 @@ export default function AppShell({ user, children }: AppShellProps) {
   }
 
   const navItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, match: (p: string) => p === "/dashboard" },
+    {
+      href: "/dashboard",
+      label: "Dashboard",
+      icon: LayoutDashboard,
+      match: (p: string, q: string) => p === "/dashboard" && !q.includes("view=documents"),
+    },
     {
       href: "/dashboard?view=documents",
       label: "Documents",
       icon: FileText,
-      match: (p: string) => p.startsWith("/requests/") && p !== "/requests/new",
+      match: (p: string, q: string) =>
+        (p === "/dashboard" && q.includes("view=documents")) ||
+        (p.startsWith("/requests/") && p !== "/requests/new"),
     },
-    { href: "/templates", label: "Templates", icon: Files, match: (p: string) => p === "/templates" || (p.startsWith("/templates/") && p !== "/templates/create") },
+    {
+      href: "/templates",
+      label: "Templates",
+      icon: Files,
+      match: (p: string, q: string) =>
+        (p === "/templates" && !q.includes("tab=signforms")) ||
+        (p.startsWith("/templates/") && p !== "/templates/create"),
+    },
     { href: "/templates/create", label: "Create Template", icon: Plus, match: (p: string) => p === "/templates/create" },
-    { href: "/templates?tab=signforms", label: "SignForms", icon: Link2, match: () => false },
+    {
+      href: "/templates?tab=signforms",
+      label: "SignForms",
+      icon: Link2,
+      match: (p: string, q: string) => p === "/templates" && q.includes("tab=signforms"),
+    },
     {
       href: "/send",
       label: "Send",
@@ -323,12 +349,16 @@ export default function AppShell({ user, children }: AppShellProps) {
         >
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = item.match(pathname);
+            const active = item.match(pathname, currentQuery);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileNavOpen(false)}
+                onClick={() => {
+                  const qi = item.href.indexOf("?");
+                  setCurrentQuery(qi >= 0 ? item.href.slice(qi) : "");
+                  setMobileNavOpen(false);
+                }}
                 title={collapsed ? item.label : undefined}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all whitespace-nowrap ${
                   collapsed ? "justify-center px-0" : ""
