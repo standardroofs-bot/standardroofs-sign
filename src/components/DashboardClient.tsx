@@ -239,8 +239,8 @@ export default function DashboardClient({
   return (
     <div className="space-y-5 pb-10">
       {/* Compact Executive SaaS Header with Integrated Plan & Credits Pill */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100/80 text-blue-700 text-[11px] font-bold tracking-wide uppercase mb-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
             {isDocumentsView ? "All Agreements" : "Document signing workspace"}
@@ -520,8 +520,8 @@ export default function DashboardClient({
             </div>
           </div>
 
-          {/* Category Filter Pills (Clean scrollbar hidden) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Category Filter Pills (wrap cleanly on laptop & mobile) */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
               onClick={() => setFilterCat("ALL")}
@@ -587,14 +587,14 @@ export default function DashboardClient({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[960px] text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3.5 px-5">Document / Reference</th>
-                  <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Signers &amp; Audit Status</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+                  <th className="py-3.5 px-5 min-w-[220px]">Document / Reference</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Category</th>
+                  <th className="py-3.5 px-4 min-w-[220px]">Signers &amp; Audit Status</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-3.5 px-5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -616,8 +616,8 @@ export default function DashboardClient({
                     </td>
 
                     {/* Category */}
-                    <td className="py-4 px-4 text-xs font-semibold text-slate-600">
-                      <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-[11px]">
+                    <td className="py-4 px-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
+                      <span className="inline-flex whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-[11px]">
                         {CATEGORY_LABELS[req.category as DocumentCategory] || req.category}
                       </span>
                     </td>
@@ -628,7 +628,7 @@ export default function DashboardClient({
                         {req.signers.map((s) => (
                           <span
                             key={s.id}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                            className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
                               s.status === "SIGNED"
                                 ? "bg-emerald-50 text-emerald-800 border-emerald-200/80"
                                 : s.status === "VIEWED"
@@ -652,32 +652,32 @@ export default function DashboardClient({
                     </td>
 
                     {/* Overall Status */}
-                    <td className="py-4 px-4">
+                    <td className="py-4 px-4 whitespace-nowrap">
                       {req.status === "COMPLETED" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Completed
                         </span>
                       ) : req.status === "PARTIALLY_SIGNED" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                           Partially Signed
                         </span>
                       ) : ["SENT", "DELIVERED", "VIEWED", "PENDING_SIGNATURE"].includes(req.status) ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                           Pending Signature
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           {STATUS_LABELS[req.status] || req.status}
                         </span>
                       )}
                     </td>
 
                     {/* Actions */}
-                    <td className="py-4 px-5 text-right">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2 whitespace-nowrap">
                         {(() => {
                           const nextActive = req.signers.find(
                             (s) => s.status === "PENDING" || s.status === "VIEWED"
@@ -686,7 +686,7 @@ export default function DashboardClient({
                             <Link
                               href={`/s/${nextActive.token}`}
                               target="_blank"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 !text-white text-xs font-bold shadow-xs transition"
                               title={`Sign as ${nextActive.name} (${nextActive.role})`}
                             >
                               <PenTool className="w-3.5 h-3.5 text-blue-300" />
@@ -699,7 +699,7 @@ export default function DashboardClient({
                           href={`/api/requests/${req.id}/pdf?variant=${req.hasSignedPdf ? "signed" : "original"}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 hover:text-[#2563EB] text-slate-700 text-xs font-semibold transition shadow-2xs"
+                          className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 hover:text-[#2563EB] text-slate-700 text-xs font-semibold transition shadow-2xs"
                           title={req.hasSignedPdf ? "View signed PDF" : "View document PDF"}
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -708,7 +708,7 @@ export default function DashboardClient({
 
                         <a
                           href={`/api/requests/${req.id}/pdf?variant=${req.hasSignedPdf ? "signed" : "original"}&download=1`}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition ${
+                          className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition ${
                             req.hasSignedPdf
                               ? "bg-emerald-600 hover:bg-emerald-700 !text-white"
                               : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
@@ -721,7 +721,7 @@ export default function DashboardClient({
 
                         <Link
                           href={`/requests/${req.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs"
+                          className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs"
                         >
                           <span>Manage</span>
                           <ExternalLink className="w-3 h-3 text-slate-400" />
