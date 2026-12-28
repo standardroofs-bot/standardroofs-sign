@@ -11,6 +11,7 @@ import {
   Files,
   ExternalLink,
   Download,
+  Eye,
   PenTool,
   Search,
   FileSpreadsheet,
@@ -694,16 +695,29 @@ export default function DashboardClient({
                           ) : null;
                         })()}
 
-                        {req.hasSignedPdf && (
-                          <a
-                            href={`/api/requests/${req.id}/pdf?variant=signed&download=1`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
-                            title="Download signed PDF and signing record"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>Signed PDF</span>
-                          </a>
-                        )}
+                        <a
+                          href={`/api/requests/${req.id}/pdf?variant=${req.hasSignedPdf ? "signed" : "original"}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 hover:text-[#2563EB] text-slate-700 text-xs font-semibold transition shadow-2xs"
+                          title={req.hasSignedPdf ? "View signed PDF" : "View document PDF"}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
+                        </a>
+
+                        <a
+                          href={`/api/requests/${req.id}/pdf?variant=${req.hasSignedPdf ? "signed" : "original"}&download=1`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition ${
+                            req.hasSignedPdf
+                              ? "bg-emerald-600 hover:bg-emerald-700 !text-white"
+                              : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                          }`}
+                          title={req.hasSignedPdf ? "Download signed PDF and signing record" : "Download PDF"}
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>{req.hasSignedPdf ? "Signed PDF" : "Download"}</span>
+                        </a>
 
                         <Link
                           href={`/requests/${req.id}`}
