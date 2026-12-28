@@ -13,8 +13,12 @@ export async function POST(req: Request) {
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const mobileRaw = String(body.mobileNumber || body.phone || "").trim();
-    const mobileDigits = mobileRaw.replace(/\D/g, "").slice(-10);
-    const mobileNumber = mobileDigits ? `+91 ${mobileDigits}` : "";
+    const cleanedDigits = mobileRaw.replace(/\D/g, "");
+    const mobileNumber = mobileRaw.startsWith("+")
+      ? `+${cleanedDigits}`
+      : cleanedDigits
+        ? `+${cleanedDigits}`
+        : "";
     const gstin = String(body.gstin || "").trim().toUpperCase();
     const designation = String(body.designation || "").trim().slice(0, 80);
     const cityState = String(body.cityState || "").trim().slice(0, 120);
@@ -38,9 +42,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (mobileDigits.length !== 10) {
+    if (!/^\+[1-9]\d{6,14}$/.test(mobileNumber)) {
       return NextResponse.json(
-        { error: "Please enter a valid 10-digit mobile number." },
+        { error: "Please enter a valid international phone number in E.164 format." },
         { status: 400 }
       );
     }

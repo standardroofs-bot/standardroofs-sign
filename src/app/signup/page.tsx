@@ -10,14 +10,22 @@ import {
   Eye,
   EyeOff,
   FileText,
+  Globe2,
   Lock,
   Mail,
   MapPin,
-  Phone,
   User,
   BadgeCheck,
+  Clock,
 } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
+import {
+  COUNTRIES,
+  detectBrowserCountry,
+  detectBrowserTimezone,
+  formatE164,
+  isValidE164,
+} from "@/lib/countries";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -26,13 +34,23 @@ export default function SignupPage() {
   const [gstin, setGstin] = useState("");
   const [designation, setDesignation] = useState("");
   const [cityState, setCityState] = useState("");
+  const [countryCode, setCountryCode] = useState("US");
+  const [dialCode, setDialCode] = useState("+1");
+  const [timezone, setTimezone] = useState("UTC");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [mobileNumber, setMobileNumber] = useState("");
+  const [localPhone, setLocalPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const detected = detectBrowserCountry();
+    setCountryCode(detected.code);
+    setDialCode(detected.dial);
+    setTimezone(detectBrowserTimezone());
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -46,20 +64,24 @@ export default function SignupPage() {
     };
   }, [router]);
 
-  function handleMobileChange(raw: string) {
-    const digits = raw.replace(/\D/g, "").slice(0, 10);
-    setMobileNumber(digits);
+  function handleCountrySelect(code: string) {
+    setCountryCode(code);
+    const found = COUNTRIES.find((c) => c.code === code);
+    if (found) setDialCode(found.dial);
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
-    const digits = mobileNumber.replace(/\D/g, "");
-    if (digits.length !== 10) {
-      setError("Please enter a valid 10-digit Indian mobile number.");
+    const e164 = formatE164(dialCode, localPhone);
+    if (!isValidE164(e164)) {
+      setError("Please enter a valid international phone number (7–15 digits).");
       return;
     }
+
+    const countryName = COUNTRIES.find((c) => c.code === countryCode)?.name || countryCode;
+    const combinedLocation = [cityState.trim(), countryName].filter(Boolean).join(", ");
 
     setLoading(true);
     try {
@@ -71,10 +93,12 @@ export default function SignupPage() {
           companyName,
           gstin,
           designation,
-          cityState,
+          cityState: combinedLocation,
+          country: countryCode,
+          timezone,
           name,
           email,
-          mobileNumber: `+91 ${digits}`,
+          mobileNumber: e164,
           password,
         }),
       });
@@ -97,7 +121,7 @@ export default function SignupPage() {
       <div className="auth-heading">
         <span className="auth-kicker">START YOUR WORKSPACE</span>
         <h2>Create your account</h2>
-        <p>Set up a place for your business agreements and signature requests.</p>
+        <p>Set up a global workspace for agreements and electronic signatures.</p>
       </div>
       <a className="auth-google" href="/api/auth/google/start">
         <GoogleMark />
@@ -149,14 +173,14 @@ export default function SignupPage() {
                   required
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
-                  placeholder="Acme Industries Pvt. Ltd."
+                  placeholder="Acme Corporation"
                 />
               </div>
             </div>
             <div className="auth-field-grid-2">
               <div>
                 <label className="auth-label" htmlFor="signup-gstin">
-                  GSTIN <span>Optional</span>
+                  Tax ID / VAT / GSTIN <span>Optional</span>
                 </label>
                 <div className="auth-field">
                   <Briefcase size={16} />
@@ -164,10 +188,10 @@ export default function SignupPage() {
                     id="signup-gstin"
                     name="gstin"
                     type="text"
-                    maxLength={15}
+                    maxLength={24}
                     value={gstin}
                     onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                    placeholder="33ABCDE1234F1Z5"
+                    placeholder="Tax ID or VAT"
                   />
                 </div>
               </div>
@@ -191,7 +215,7 @@ export default function SignupPage() {
             </div>
             <div>
               <label className="auth-label" htmlFor="signup-city-state">
-                City / State <span>Optional</span>
+                City / Region <span>Optional</span>
               </label>
               <div className="auth-field">
                 <MapPin size={16} />
@@ -202,7 +226,7 @@ export default function SignupPage() {
                   type="text"
                   value={cityState}
                   onChange={(e) => setCityState(e.target.value)}
-                  placeholder="Erode, Tamil Nadu"
+                  placeholder="London / New York / Dubai"
                 />
               </div>
             </div>
@@ -230,26 +254,71 @@ export default function SignupPage() {
 
         <div>
           <label className="auth-label" htmlFor="signup-mobile">
-            Mobile number <span>Required · 10 digits</span>
+            Phone / WhatsApp number <span>International E.164</span>
           </label>
           <div className="auth-phone-group">
-            <span className="auth-phone-prefix" aria-hidden="true">
-              <Phone size={14} />
-              +91
-            </span>
+            <select
+              aria-label="Country dial code"
+              value={countryCode}
+              onChange={(e) => handleCountrySelect(e.target.value)}
+              className="auth-phone-prefix cursor-pointer border-r border-slate-200 bg-slate-100 px-2.5 text-xs font-semibold text-slate-800 outline-none"
+              style={{ maxWidth: 118, height: 40, borderRadius: 0 }}
+            >
+              {COUNTRIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.flag} {c.code} {c.dial}
+                </option>
+              ))}
+            </select>
             <input
               id="signup-mobile"
               name="tel"
               autoComplete="tel-national"
               type="tel"
-              inputMode="numeric"
-              pattern="[0-9]{10}"
-              maxLength={10}
+              inputMode="tel"
               required
-              value={mobileNumber}
-              onChange={(e) => handleMobileChange(e.target.value)}
-              placeholder="98765 43210"
+              value={localPhone}
+              onChange={(e) => setLocalPhone(e.target.value.replace(/[^\d\s\-()]/g, "").slice(0, 18))}
+              placeholder="415 555 0199"
             />
+          </div>
+        </div>
+
+        <div className="auth-field-grid-2">
+          <div>
+            <label className="auth-label" htmlFor="signup-country">
+              Country
+            </label>
+            <div className="auth-field">
+              <Globe2 size={16} />
+              <select
+                id="signup-country"
+                value={countryCode}
+                onChange={(e) => handleCountrySelect(e.target.value)}
+                style={{ width: "100%", paddingLeft: 40, paddingRight: 10 }}
+              >
+                {COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.flag} {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="auth-label" htmlFor="signup-tz">
+              Time zone
+            </label>
+            <div className="auth-field">
+              <Clock size={16} />
+              <input
+                id="signup-tz"
+                type="text"
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+                placeholder="UTC"
+              />
+            </div>
           </div>
         </div>
 

@@ -312,7 +312,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
           <div className="v4-footer-bottom">
             <div className="v4-footer-meta">
-              <span>© {new Date().getFullYear()} Standard eSignature · Designed for business in India</span>
+              <span>© {new Date().getFullYear()} Standard eSignature · Built for global business</span>
             </div>
             <div className="v4-footer-legal-links">
               <Link href="/privacy">Privacy</Link>

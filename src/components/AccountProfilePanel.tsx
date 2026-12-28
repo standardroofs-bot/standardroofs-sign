@@ -19,6 +19,7 @@ import {
   KeyRound,
 } from "lucide-react";
 import BillingPanel from "@/components/BillingPanel";
+import { COUNTRIES, formatE164, parseE164 } from "@/lib/countries";
 
 type SettingsTab = "profile" | "security" | "notifications" | "billing" | "workspace";
 
@@ -77,7 +78,10 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
   }, [urlTab]);
 
   // Profile state
+  const parsedPhone = parseE164(initialProfile.mobileNumber);
   const [name, setName] = useState(initialProfile.name);
+  const [phoneCountry, setPhoneCountry] = useState(parsedPhone.country.code);
+  const [localPhone, setLocalPhone] = useState(parsedPhone.local);
   const [mobileNumber, setMobileNumber] = useState(initialProfile.mobileNumber);
   const [title, setTitle] = useState(initialProfile.title);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -437,15 +441,40 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
               </div>
               <div>
                 <label className="mb-1 flex items-center gap-1 text-xs font-semibold text-slate-700">
-                  <Phone size={12} /> Phone / WhatsApp Number
+                  <Phone size={12} /> Phone / WhatsApp Number (E.164)
                 </label>
-                <input
-                  type="tel"
-                  value={mobileNumber}
-                  onChange={(e) => setMobileNumber(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
-                />
+                <div className="flex overflow-hidden rounded-xl border border-slate-300 bg-white focus-within:border-[#2563EB]">
+                  <select
+                    aria-label="Country dial code"
+                    value={phoneCountry}
+                    onChange={(e) => {
+                      const code = e.target.value;
+                      setPhoneCountry(code);
+                      const c = COUNTRIES.find((item) => item.code === code);
+                      setMobileNumber(formatE164(c?.dial || "+1", localPhone));
+                    }}
+                    className="border-r border-slate-200 bg-slate-50 px-2 py-2 text-xs font-semibold text-slate-800 outline-none"
+                    style={{ maxWidth: 108 }}
+                  >
+                    {COUNTRIES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.flag} {c.code} {c.dial}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="tel"
+                    value={localPhone}
+                    onChange={(e) => {
+                      const next = e.target.value.replace(/[^\d\s\-()]/g, "");
+                      setLocalPhone(next);
+                      const c = COUNTRIES.find((item) => item.code === phoneCountry);
+                      setMobileNumber(formatE164(c?.dial || "+1", next));
+                    }}
+                    placeholder="415 555 0199"
+                    className="min-w-0 flex-1 px-3 py-2 text-sm outline-none"
+                  />
+                </div>
               </div>
             </div>
 
