@@ -248,10 +248,10 @@ export default function AppShell({ user, children }: AppShellProps) {
             title="Standard eSignature"
           >
             {collapsed ? (
-              <BrandLogoMark size={30} variant="inverse" animated={false} />
+              <BrandLogoMark size={32} variant="emblem" animated={false} />
             ) : (
               <BrandLogo
-                size={30}
+                size={26}
                 wordmarkClassName="text-[15px]"
                 lightText
                 variant="inverse"

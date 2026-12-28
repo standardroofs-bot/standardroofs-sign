@@ -8,14 +8,14 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Restored Standard eSignature mark:
- * Royal-blue cursive "S" signature loop + dark navy diagonal fountain pen,
- * rendered inside a padded 116x116 viewBox (+8px margin on all four sides)
- * so zero strokes or nib points are ever clipped at any size.
+ * Standard eSignature mark:
+ * A flowing royal-blue (#2563EB) calligraphic "S" monogram that trails
+ * seamlessly into a handwritten flourish/underline, with a sleek dark-navy
+ * (#0F172A) & silver fountain-pen nib poised right at the finishing tip.
  */
 export function BrandLogoMark({
   className = "",
-  size = 44,
+  size = 38,
   variant = "monogram",
   animated = true,
 }: BrandLogoMarkProps) {
@@ -27,109 +27,116 @@ export function BrandLogoMark({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 116 116"
+        viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`shrink-0 ${className}`}
         aria-hidden="true"
         style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
-        <rect width="116" height="116" rx="28" fill="#2563EB" />
-        <g transform="translate(8, 8) rotate(90 50 50)">
-          {/* Exact traced flowing S loop */}
-          <path
-            d="M54 84C52 68 62 60 76 60C82 60 89 60 91 49C93 34 80 26 67 27C55 28 46 36 39 43C31 51 22 50 18 41C14 31 18 24 26 28C33 32 39 40 46 50C54 61 63 72 69 80"
-            stroke="#FFFFFF"
-            strokeWidth="5.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            pathLength={100}
-            className={animated ? "se-sig-main" : undefined}
-          />
-          <path
-            d="M91 49C94 68 85 88 73 91"
-            stroke="#BFDBFE"
-            strokeWidth="4.4"
-            strokeLinecap="round"
-            pathLength={100}
-            className={animated ? "se-sig-tail" : undefined}
-          />
-          {/* Minimalist angled pen body pointing directly into the signing tip */}
-          <path
-            d="M29 10L74 55L70 59L25 14Z"
-            fill="#FFFFFF"
-            stroke="#FFFFFF"
-            strokeWidth="1.2"
-            strokeLinejoin="round"
-          />
-          {/* Pen nib cone */}
-          <path d="M74 55L79 62L70 59Z" fill="#DBEAFE" />
-        </g>
-      </svg>
-    );
-  }
-
-  const primary = isInverse ? "#FFFFFF" : "#2563EB";
-  const accent = isInverse ? "#93C5FD" : "#1D4ED8";
-  const penFill = isInverse ? "#FFFFFF" : "#0F172A";
-  const penTip = isInverse ? "#93C5FD" : "#2563EB";
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 116 116"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`shrink-0 ${className}`}
-      aria-hidden="true"
-      style={{ width: size, height: size, display: "block", flexShrink: 0, overflow: "visible" }}
-    >
-      <g transform="translate(8, 8) rotate(90 50 50)">
-        {/* Left teardrop loop -> crossing waist -> wide right arch -> inner bottom curl */}
+        <rect width="64" height="64" rx="15" fill="#2563EB" />
+        {/* White calligraphic S -> smooth lower loop -> trailing flourish */}
         <path
-          d="M54 83C52 67 62 60 75 60C83 60 89 56 90 46C92 31 79 24 65 26C53 28 45 36 38 43C30 51 20 50 16 40C12 30 17 22 25 26C33 30 40 39 48 50C56 61 64 71 70 79"
-          stroke={primary}
-          strokeWidth="5"
+          d="M31 15C24 12 16 15 15 22C14 28 21 30 27 33C33 36 37 40 33 46C29 52 19 52 14 47C11 44 12 40 16 40C21 40 28 45 36 47C41 48 45 47 48 44"
+          stroke="#FFFFFF"
+          strokeWidth="3.6"
           strokeLinecap="round"
           strokeLinejoin="round"
           pathLength={100}
           className={animated ? "se-sig-main" : undefined}
         />
-        {/* Graceful outer bottom-right sweep */}
+        {/* Trailing ink taper */}
         <path
-          d="M90 46C94 67 85 88 71 91"
-          stroke={accent}
-          strokeWidth="4.2"
+          d="M44 46.5L49 43.5"
+          stroke="#BFDBFE"
+          strokeWidth="2.8"
           strokeLinecap="round"
           pathLength={100}
           className={animated ? "se-sig-tail" : undefined}
         />
-        {/* Sleek diagonal pen shaft pointing straight from top-left into the signing knot */}
+        {/* Poised fountain-pen nib right at the tip */}
+        <g transform="translate(48.5 43.5) rotate(-42)">
+          <path d="M0 0L6.5 -4.6L13 -2.2L7.4 3.4L0 0Z" fill="#FFFFFF" />
+          <path d="M6.5 -4.6L13 -2.2L7.4 3.4L5 0.6Z" fill="#DBEAFE" />
+          <line x1="1.2" y1="-0.4" x2="6.2" y2="-2.2" stroke="#2563EB" strokeWidth="1.1" strokeLinecap="round" />
+          <circle cx="6.8" cy="-2.4" r="1.1" fill="#2563EB" />
+        </g>
+      </svg>
+    );
+  }
+
+  const primary = isInverse ? "#60A5FA" : "#2563EB";
+  const flourish = isInverse ? "#93C5FD" : "#1D4ED8";
+  const nibDark = isInverse ? "#FFFFFF" : "#0F172A";
+  const nibSteel = isInverse ? "#CBD5E1" : "#64748B";
+  const nibSlit = isInverse ? "#0F172A" : "#E2E8F0";
+  const inkDot = isInverse ? "#93C5FD" : "#2563EB";
+  const markWidth = Math.round(size * (110 / 64));
+
+  return (
+    <svg
+      width={markWidth}
+      height={size}
+      viewBox="0 0 110 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`shrink-0 ${className}`}
+      aria-hidden="true"
+      style={{ width: markWidth, height: size, display: "block", flexShrink: 0 }}
+    >
+      {/* Sweeping royal-blue calligraphic "S" with smooth lower loop */}
+      <path
+        d="M36 14C29 9 18 12 16 21C14 29 22 32 30 35C38 38 43 43 38 50C33 56 20 56 14 50C10 46 12 41 18 42C25 43 32 49 44 50C57 51 71 48 84 42"
+        stroke={primary}
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={100}
+        className={animated ? "se-sig-main" : undefined}
+      />
+      {/* Delicate trailing flourish flowing right into the pen nib tip */}
+      <path
+        d="M66 47.5C73 45.8 79.5 43.8 86 40.8"
+        stroke={flourish}
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={100}
+        className={animated ? "se-sig-tail" : undefined}
+      />
+      {/* Tiny ink bead right where the nib finishes the stroke */}
+      <circle
+        cx="86"
+        cy="40.8"
+        r="1.9"
+        fill={inkDot}
+        className={animated ? "se-sig-dot" : undefined}
+      />
+      {/* Sleek dark-navy & steel-blue fountain-pen nib poised at the tip */}
+      <g transform="translate(86 40.8) rotate(-42)">
+        {/* Nib body (left/upper dark navy bevel) */}
         <path
-          d="M31 11L74 54L69 59L26 16Z"
-          fill={penFill}
-          stroke={penFill}
+          d="M0 0L8.8 -6.4L18 -3.4L10.6 4.4L0 0Z"
+          fill={nibDark}
+        />
+        {/* Steel/silver right bevel facet */}
+        <path
+          d="M0 0L10.6 4.4L18 -3.4L11.4 -0.4L0 0Z"
+          fill={nibSteel}
+          opacity="0.85"
+        />
+        {/* Center slit */}
+        <line
+          x1="1.6"
+          y1="-0.5"
+          x2="8.8"
+          y2="-2.9"
+          stroke={nibSlit}
           strokeWidth="1.2"
-          strokeLinejoin="round"
+          strokeLinecap="round"
         />
-        {/* Subtle pen clip / top bevel accent */}
-        <path
-          d="M26 16L22 12C20.5 10.5 22.5 8 24.5 9L31 11Z"
-          fill={penTip}
-        />
-        {/* Crisp fountain-pen nib tip touching the exact signing node */}
-        <path
-          d="M74 54L79.5 62L69 59Z"
-          fill={penTip}
-        />
-        <circle
-          cx="79.5"
-          cy="62"
-          r="2.2"
-          fill={primary}
-          className={animated ? "se-sig-dot" : undefined}
-        />
+        {/* Breather hole */}
+        <circle cx="9.6" cy="-3.2" r="1.3" fill={inkDot} />
       </g>
     </svg>
   );
@@ -146,7 +153,7 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({
-  size = 44,
+  size = 38,
   wordmarkClassName = "text-[19px]",
   showTagline = false,
   tagline = "Workspace Platform",
@@ -156,11 +163,11 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <span
-      className="se-logo-root inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+      className="se-logo-root inline-flex items-center gap-2.5 whitespace-nowrap shrink-0"
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: "8px",
+        gap: "10px",
         width: "auto",
         height: "auto",
         background: "transparent",
