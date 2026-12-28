@@ -68,6 +68,8 @@ model Organization {
   templates              Template[]
   requests               SignatureRequest[]
   creditTransactions     CreditTransaction[]
+  apiKeys                ApiKey[]
+  webhookEndpoints       WebhookEndpoint[]
 }
 
 model User {
@@ -269,4 +271,37 @@ model CreditTransaction {
   @@index([organizationId, createdAt])
   @@index([referenceId])
   @@unique([type, referenceId])
+}
+
+model ApiKey {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  label          String
+  keyPrefix      String
+  keyHash        String       @unique
+  scopes         String       @default("documents:read,documents:write")
+  lastUsedAt     DateTime?
+  revokedAt      DateTime?
+  createdById    String
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, revokedAt])
+}
+
+model WebhookEndpoint {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  label          String       @default("")
+  url            String
+  secret         String
+  eventsJson     String       @default("[\"document.sent\",\"document.viewed\",\"document.signed\",\"document.completed\",\"document.declined\",\"document.recalled\"]")
+  isActive       Boolean      @default(true)
+  lastStatus     Int?
+  lastDeliveryAt DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([organizationId, isActive])
 }

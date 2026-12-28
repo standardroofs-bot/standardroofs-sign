@@ -313,10 +313,6 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
           <div className="v4-footer-bottom">
             <div className="v4-footer-meta">
               <span>© {new Date().getFullYear()} Standard eSignature · Designed for business in India</span>
-              <small>
-                Standard eSignature is not UIDAI Aadhaar eSign. Illustrative sample agreements are
-                shown. Privacy and terms pages are drafts awaiting legal review.
-              </small>
             </div>
             <div className="v4-footer-legal-links">
               <Link href="/privacy">Privacy</Link>

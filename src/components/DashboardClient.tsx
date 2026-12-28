@@ -68,6 +68,9 @@ interface DashboardClientProps {
   userRole?: string;
   initialView?: "dashboard" | "documents";
   initialSearch?: string;
+  trialActive?: boolean;
+  trialExpired?: boolean;
+  trialDaysRemaining?: number;
 }
 
 export default function DashboardClient({
@@ -81,6 +84,9 @@ export default function DashboardClient({
   userRole,
   initialView = "dashboard",
   initialSearch = "",
+  trialActive = false,
+  trialExpired = false,
+  trialDaysRemaining = 0,
 }: DashboardClientProps) {
   const isSuperAdminUser = String(userRole || "").toUpperCase() === "SUPER_ADMIN";
   const isDocumentsView = initialView === "documents";
@@ -264,20 +270,35 @@ export default function DashboardClient({
               <span className="h-3 w-px bg-emerald-300" />
               <span>Unlimited Access</span>
             </div>
+          ) : trialActive ? (
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200 bg-blue-50/90 px-3.5 py-2 text-xs font-semibold text-blue-900">
+              <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span className="font-bold text-[#2563EB]">
+                Trial · {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} left
+              </span>
+              <span className="h-3 w-px bg-blue-200" />
+              <span>Full Access</span>
+              <span className="h-3 w-px bg-blue-200" />
+              <span>
+                <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"}
+              </span>
+            </div>
           ) : (
             <div
-              className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
-                availableCredits > 0
-                  ? "border-blue-200 bg-[#F3F7FF] text-slate-800"
-                  : "border-amber-300 bg-amber-50 text-amber-900"
+              className={`inline-flex flex-wrap items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+                trialExpired || availableCredits === 0
+                  ? "border-amber-300 bg-amber-50 text-amber-900"
+                  : "border-blue-200 bg-[#F3F7FF] text-slate-800"
               }`}
             >
-              <span className="font-bold text-[#2563EB]">{planName}</span>
+              <span className={`font-bold ${trialExpired ? "text-amber-800" : "text-[#2563EB]"}`}>
+                {trialExpired ? "Limited Access" : planName}
+              </span>
               <span className="h-3 w-px bg-slate-300" />
               <span>
                 <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"} left
               </span>
-              {(planTier === "FREE" || availableCredits === 0) && (
+              {(planTier === "FREE" || trialExpired || availableCredits === 0) && (
                 <>
                   <span className="h-3 w-px bg-slate-300" />
                   <Link

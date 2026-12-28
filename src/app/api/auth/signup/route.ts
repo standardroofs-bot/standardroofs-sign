@@ -12,8 +12,12 @@ export async function POST(req: Request) {
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const mobileNumber = String(body.mobileNumber || body.phone || "").trim();
-    const gstin = String(body.gstin || "").trim();
+    const mobileRaw = String(body.mobileNumber || body.phone || "").trim();
+    const mobileDigits = mobileRaw.replace(/\D/g, "").slice(-10);
+    const mobileNumber = mobileDigits ? `+91 ${mobileDigits}` : "";
+    const gstin = String(body.gstin || "").trim().toUpperCase();
+    const designation = String(body.designation || "").trim().slice(0, 80);
+    const cityState = String(body.cityState || "").trim().slice(0, 120);
 
     let companyName = String(body.companyName || "").trim();
     if (accountType === "PERSONAL") {
@@ -34,9 +38,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (accountType === "PERSONAL" && !mobileNumber) {
+    if (mobileDigits.length !== 10) {
       return NextResponse.json(
-        { error: "A mobile number is required for a Personal Account." },
+        { error: "Please enter a valid 10-digit mobile number." },
         { status: 400 }
       );
     }
@@ -73,6 +77,7 @@ export async function POST(req: Request) {
           email,
           phone: mobileNumber,
           mobileNumber,
+          address: accountType === "BUSINESS" ? cityState : "",
           accountType,
           gstin,
           planTier: freePlan.id,
@@ -94,7 +99,7 @@ export async function POST(req: Request) {
           accountType,
           passwordHash,
           role: "ADMIN",
-          title: accountType === "PERSONAL" ? "Personal" : "Owner / MD",
+          title: accountType === "PERSONAL" ? "Personal" : designation || "Owner / MD",
           activeOrgId: org.id,
           memberships: {
             create: {

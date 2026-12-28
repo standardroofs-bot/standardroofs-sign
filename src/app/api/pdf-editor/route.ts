@@ -99,7 +99,7 @@ export async function POST(req: Request) {
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!hasFeature(user.activeOrg.planTier, "pdf_editor", user.role)) {
+  if (!hasFeature(user.activeOrg.planTier, "pdf_editor", user.role, user.activeOrg.createdAt)) {
     return planUpgradeErrorResponse("pdf_editor");
   }
 

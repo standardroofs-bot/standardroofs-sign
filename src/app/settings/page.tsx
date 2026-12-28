@@ -6,6 +6,7 @@ import { hasFeature } from "@/lib/entitlements";
 import AppShell from "@/components/AppShell";
 import SettingsClient from "@/components/SettingsClient";
 import AccountProfilePanel from "@/components/AccountProfilePanel";
+import DeveloperIntegrationsPanel from "@/components/DeveloperIntegrationsPanel";
 import { UpgradeLockBanner } from "@/components/UpgradeLockBanner";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +34,18 @@ export default async function SettingsPage() {
   const currentMembership = memberships.find((m) => m.userId === user.id);
   const activeRole = currentMembership?.role || user.role;
   const planConfig = getPlanConfig(user.activeOrg.planTier);
-  const canManageTeam = user.role === "SUPER_ADMIN" || hasFeature(user.activeOrg.planTier, "team_workspace");
+  const canManageTeam = hasFeature(
+    user.activeOrg.planTier,
+    "team_workspace",
+    user.role,
+    user.activeOrg.createdAt
+  );
+  const canUseApi = hasFeature(
+    user.activeOrg.planTier,
+    "api_limited",
+    user.role,
+    user.activeOrg.createdAt
+  );
 
   const users = memberships.map((m) => ({
     id: m.user.id,
@@ -76,6 +88,7 @@ export default async function SettingsPage() {
         initialUsers={users}
         currentUserRole={activeRole}
       />
+      <DeveloperIntegrationsPanel canUseApi={canUseApi} />
     </>
   ) : null;
 

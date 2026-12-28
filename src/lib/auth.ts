@@ -43,7 +43,7 @@ export async function getSessionUser() {
           organization: { select: {
             id: true, name: true, slug: true, plan: true, planTier: true, publicBaseUrl: true,
             storageQuotaBytes: true, storageUsedBytes: true, storageLimitBytes: true,
-            monthlyDocLimit: true, docsSentThisMonth: true, creditBalance: true,
+            monthlyDocLimit: true, docsSentThisMonth: true, creditBalance: true, createdAt: true,
           } },
         },
         orderBy: { createdAt: "asc" },

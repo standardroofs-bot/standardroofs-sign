@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPlanConfig } from "@/lib/plans";
+import { getTrialStatus } from "@/lib/entitlements";
 import AppShell from "@/components/AppShell";
 import DashboardClient from "@/components/DashboardClient";
 
@@ -58,6 +59,7 @@ export default async function DashboardPage({
   }));
 
   const planConfig = getPlanConfig(user.activeOrg.planTier);
+  const trialStatus = getTrialStatus(user.activeOrg.createdAt, user.activeOrg.planTier, user.role);
 
   return (
     <AppShell user={user}>
@@ -72,6 +74,9 @@ export default async function DashboardPage({
         userRole={user.role}
         initialView={initialView}
         initialSearch={initialSearch}
+        trialActive={trialStatus.isTrialActive}
+        trialExpired={trialStatus.isTrialExpired}
+        trialDaysRemaining={trialStatus.daysRemaining}
       />
     </AppShell>
   );

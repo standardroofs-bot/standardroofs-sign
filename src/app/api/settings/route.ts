@@ -102,7 +102,7 @@ export async function PATCH(req: Request) {
     if (!isAdmin) {
       return NextResponse.json({ error: "Admin role required to add team members." }, { status: 403 });
     }
-    if (!hasFeature(user.activeOrg?.planTier, "team_workspace", user.role)) {
+    if (!hasFeature(user.activeOrg?.planTier, "team_workspace", user.role, user.activeOrg?.createdAt)) {
       return planUpgradeErrorResponse("team_workspace");
     }
 
