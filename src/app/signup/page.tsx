@@ -19,6 +19,7 @@ import {
   Clock,
 } from "lucide-react";
 import { AuthFrame } from "@/components/AuthFrame";
+import { PhoneInput } from "@/components/PhoneInput";
 import {
   COUNTRIES,
   detectBrowserCountry,
@@ -256,32 +257,19 @@ export default function SignupPage() {
           <label className="auth-label" htmlFor="signup-mobile">
             Phone / WhatsApp number <span>International E.164</span>
           </label>
-          <div className="auth-phone-group">
-            <select
-              aria-label="Country dial code"
-              value={countryCode}
-              onChange={(e) => handleCountrySelect(e.target.value)}
-              className="auth-phone-prefix cursor-pointer border-r border-slate-200 bg-slate-100 px-2.5 text-xs font-semibold text-slate-800 outline-none"
-              style={{ maxWidth: 118, height: 40, borderRadius: 0 }}
-            >
-              {COUNTRIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.flag} {c.code} {c.dial}
-                </option>
-              ))}
-            </select>
-            <input
-              id="signup-mobile"
-              name="tel"
-              autoComplete="tel-national"
-              type="tel"
-              inputMode="tel"
-              required
-              value={localPhone}
-              onChange={(e) => setLocalPhone(e.target.value.replace(/[^\d\s\-()]/g, "").slice(0, 18))}
-              placeholder="415 555 0199"
-            />
-          </div>
+          <PhoneInput
+            id="signup-mobile"
+            name="tel"
+            countryCode={countryCode}
+            onCountryChange={(c) => {
+              setCountryCode(c.code);
+              setDialCode(c.dial);
+            }}
+            value={localPhone}
+            onChange={setLocalPhone}
+            required
+            placeholder={countryCode === "IN" ? "98765 43210" : "415 555 0199"}
+          />
         </div>
 
         <div className="auth-field-grid-2">

@@ -8,60 +8,107 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Standard eSignature mark:
- * Renders the exact transparent calligraphic "S" + fountain-pen signing
- * logo image from /logo-mark.png cleanly without distortion or clipping.
+ * Standard eSignature mark (inline vector SVG — zero stale PNG cache):
+ * Features the figure-8 / infinity-style cursive "S" (compact rounded top-right
+ * loop, flowing diagonal stem, wide horizontal-oval lower loop) leading into the
+ * signature flourish, curved underline, and dark-navy + silver fountain-pen nib.
  */
 export function BrandLogoMark({
   className = "",
   size = 38,
   variant = "monogram",
+  animated = true,
 }: BrandLogoMarkProps) {
   const isInverse = variant === "inverse";
   const isEmblem = variant === "emblem";
 
-  if (isEmblem || isInverse) {
+  if (isEmblem) {
     return (
-      <span
-        className={`inline-flex shrink-0 items-center justify-center bg-white ${
-          isEmblem ? "rounded-xl p-1 shadow-sm" : "rounded-lg px-1 py-0.5"
-        } ${className}`}
-        style={{
-          height: isEmblem ? size : size + 4,
-          width: isEmblem ? size : "auto",
-          flexShrink: 0,
-        }}
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 64 64"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={`shrink-0 ${className}`}
+        aria-hidden="true"
+        style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
-        <img
-          src="/logo-mark.png"
-          alt="Standard eSignature"
-          className="h-full w-auto object-contain select-none"
-          style={{
-            height: "100%",
-            width: "auto",
-            maxWidth: "none",
-            display: "block",
-          }}
-          draggable={false}
+        <rect width="64" height="64" rx="15" fill="#2563EB" />
+        {/* Figure-8 cursive S with compact top-right loop & wide sweeping bottom loop */}
+        <path
+          d="M33 17C36 11 26 9 21 14C17 19 22 26 27 32C32 38 30 47 21 49C12 51 7 44 10 36C14 29 24 31 33 35C38 37 42 36 46 33"
+          stroke="#FFFFFF"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          pathLength={100}
+          className={animated ? "se-sig-main" : undefined}
         />
-      </span>
+        <path
+          d="M32 45C40 42 48 41 55 43"
+          stroke="#BFDBFE"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          pathLength={100}
+          className={animated ? "se-sig-tail" : undefined}
+        />
+        <g transform="translate(46 33) rotate(-50)">
+          <path d="M0 0L6 -4.2L12.5 -2.2L7.5 3.1L0 0Z" fill="#FFFFFF" />
+          <path d="M0 0L7.5 3.1L12.5 -2.2L7.8 -0.2L0 0Z" fill="#DBEAFE" />
+          <line x1="1.1" y1="-0.3" x2="6" y2="-1.9" stroke="#2563EB" strokeWidth="1" strokeLinecap="round" />
+          <circle cx="6.6" cy="-2.1" r="1" fill="#2563EB" />
+        </g>
+      </svg>
     );
   }
 
+  const primary = isInverse ? "#60A5FA" : "#2563EB";
+  const underline = isInverse ? "#93C5FD" : "#1D4ED8";
+  const nibDark = isInverse ? "#FFFFFF" : "#0F172A";
+  const nibSilver = isInverse ? "#CBD5E1" : "#94A3B8";
+  const nibSlit = isInverse ? "#0F172A" : "#E2E8F0";
+  const markWidth = Math.round(size * (116 / 68));
+
   return (
-    <img
-      src="/logo-mark.png"
-      alt="Standard eSignature"
-      className={`shrink-0 object-contain select-none ${className}`}
-      style={{
-        height: size,
-        width: "auto",
-        maxWidth: "none",
-        display: "block",
-        flexShrink: 0,
-      }}
-      draggable={false}
-    />
+    <svg
+      width={markWidth}
+      height={size}
+      viewBox="0 0 116 68"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`shrink-0 ${className}`}
+      aria-hidden="true"
+      style={{ width: markWidth, height: size, display: "block", flexShrink: 0 }}
+    >
+      {/* Figure-8 / infinity-style cursive "S": compact rounded top-right loop, diagonal stem, wide sweeping lower oval loop -> signature tail */}
+      <path
+        d="M40 16C43 9 32 8 27 14C22 20 27 28 33 34C40 42 40 53 29 56C17 59 9 50 13 41C17 32 30 33 41 37C47 39 51 41 55 37C58 34 61 36 65 39C69 42 75 39 81 36"
+        stroke={primary}
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={100}
+        className={animated ? "se-sig-main" : undefined}
+      />
+      {/* Smooth curved signature underline */}
+      <path
+        d="M45 50C59 45 73 43 86 46"
+        stroke={underline}
+        strokeWidth="2.9"
+        strokeLinecap="round"
+        pathLength={100}
+        className={animated ? "se-sig-tail" : undefined}
+      />
+      {/* Dark-navy & silver fountain-pen nib poised cleanly at the finishing tip */}
+      <g transform="translate(81 36) rotate(-52)">
+        <path d="M0 0L8 -5.8L17 -3.2L10 4.2L0 0Z" fill={nibDark} />
+        <path d="M0 0L10 4.2L17 -3.2L10.6 -0.3L0 0Z" fill={nibSilver} opacity="0.9" />
+        <line x1="1.5" y1="-0.4" x2="8.2" y2="-2.6" stroke={nibSlit} strokeWidth="1.1" strokeLinecap="round" />
+        <circle cx="9" cy="-2.9" r="1.2" fill={nibDark} />
+        <path d="M17 -3.2L30 -6.5L26 2.8L10 4.2Z" fill={nibDark} />
+      </g>
+    </svg>
   );
 }
 

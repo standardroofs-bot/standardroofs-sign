@@ -87,7 +87,47 @@ export function parseE164(raw: string): { country: CountryDialCode; local: strin
 }
 
 export function detectBrowserCountry(): CountryDialCode {
+  const byCode = (code: string) => COUNTRIES.find((c) => c.code === code) || COUNTRIES[0];
   try {
+    const tz =
+      typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone || "" : "";
+    // Check time zone FIRST because many international users keep browser locale as en-US.
+    if (tz.startsWith("Asia/Kolkata") || tz.startsWith("Asia/Calcutta")) return byCode("IN");
+    if (tz.startsWith("Asia/Dubai") || tz.startsWith("Asia/Abu_Dhabi")) return byCode("AE");
+    if (tz.startsWith("Asia/Singapore")) return byCode("SG");
+    if (tz.startsWith("Asia/Riyadh")) return byCode("SA");
+    if (tz.startsWith("Asia/Qatar")) return byCode("QA");
+    if (tz.startsWith("Asia/Kuwait")) return byCode("KW");
+    if (tz.startsWith("Asia/Muscat")) return byCode("OM");
+    if (tz.startsWith("Asia/Bahrain")) return byCode("BH");
+    if (tz.startsWith("Asia/Tokyo")) return byCode("JP");
+    if (tz.startsWith("Asia/Seoul")) return byCode("KR");
+    if (tz.startsWith("Asia/Shanghai") || tz.startsWith("Asia/Chongqing")) return byCode("CN");
+    if (tz.startsWith("Asia/Hong_Kong")) return byCode("HK");
+    if (tz.startsWith("Asia/Kuala_Lumpur")) return byCode("MY");
+    if (tz.startsWith("Asia/Jakarta")) return byCode("ID");
+    if (tz.startsWith("Asia/Manila")) return byCode("PH");
+    if (tz.startsWith("Asia/Bangkok")) return byCode("TH");
+    if (tz.startsWith("Asia/Karachi")) return byCode("PK");
+    if (tz.startsWith("Asia/Dhaka")) return byCode("BD");
+    if (tz.startsWith("Asia/Colombo")) return byCode("LK");
+    if (tz.startsWith("Asia/Kathmandu")) return byCode("NP");
+    if (tz.startsWith("Europe/London")) return byCode("GB");
+    if (tz.startsWith("Europe/Dublin")) return byCode("IE");
+    if (tz.startsWith("Europe/Berlin")) return byCode("DE");
+    if (tz.startsWith("Europe/Paris")) return byCode("FR");
+    if (tz.startsWith("Europe/Amsterdam")) return byCode("NL");
+    if (tz.startsWith("Europe/Zurich")) return byCode("CH");
+    if (tz.startsWith("Europe/Madrid")) return byCode("ES");
+    if (tz.startsWith("Europe/Rome")) return byCode("IT");
+    if (tz.startsWith("Europe/Stockholm")) return byCode("SE");
+    if (tz.startsWith("Australia/")) return byCode("AU");
+    if (tz.startsWith("Pacific/Auckland")) return byCode("NZ");
+    if (tz.startsWith("America/Toronto") || tz.startsWith("America/Vancouver")) return byCode("CA");
+    if (tz.startsWith("America/Sao_Paulo")) return byCode("BR");
+    if (tz.startsWith("America/Mexico_City")) return byCode("MX");
+    if (tz.startsWith("America/")) return byCode("US");
+
     const locale = typeof navigator !== "undefined" ? navigator.language || "" : "";
     const parts = locale.split("-");
     if (parts.length >= 2) {
@@ -95,24 +135,10 @@ export function detectBrowserCountry(): CountryDialCode {
       const found = COUNTRIES.find((c) => c.code === region);
       if (found) return found;
     }
-    const tz =
-      typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone || "" : "";
-    if (tz.startsWith("Asia/Kolkata") || tz.startsWith("Asia/Calcutta")) {
-      return COUNTRIES.find((c) => c.code === "IN") || COUNTRIES[0];
-    }
-    if (tz.startsWith("Europe/London")) {
-      return COUNTRIES.find((c) => c.code === "GB") || COUNTRIES[0];
-    }
-    if (tz.startsWith("Asia/Dubai")) {
-      return COUNTRIES.find((c) => c.code === "AE") || COUNTRIES[0];
-    }
-    if (tz.startsWith("Asia/Singapore")) {
-      return COUNTRIES.find((c) => c.code === "SG") || COUNTRIES[0];
-    }
   } catch {
     // ignore
   }
-  return COUNTRIES.find((c) => c.code === "US") || COUNTRIES[0];
+  return byCode("US");
 }
 
 export function detectBrowserTimezone(): string {
