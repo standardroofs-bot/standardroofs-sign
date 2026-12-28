@@ -792,7 +792,7 @@ export default function NewRequestClient({
         </div>
 
         {/* Sticky Bottom Action Bar */}
-        <div className="sticky bottom-3 z-10 flex items-center justify-end gap-2.5 rounded-xl border border-slate-200 bg-white/95 backdrop-blur-md p-3 shadow-lg">
+        <div className="sticky bottom-3 z-10 flex items-center justify-end gap-2.5 rounded-xl border border-slate-200 bg-white/95 backdrop-blur-md p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-lg">
           <Link
             href="/dashboard"
             className="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"

@@ -319,7 +319,7 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead className="sticky top-0 z-10 bg-[#F5F9FF] border-b border-blue-100">
               <tr>
-                <th className="w-[34%] px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <th className="sticky left-0 z-20 bg-[#F5F9FF] w-[34%] min-w-[145px] px-4 sm:px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
                   Features
                 </th>
                 {plans.map((p) => (
@@ -405,7 +405,7 @@ function GroupRows({
       {isOpen &&
         rows.map((row) => (
           <tr key={row.label} className="border-t border-slate-100 hover:bg-blue-50/30">
-            <td className="px-5 py-3.5 text-sm text-slate-700">{row.label}</td>
+            <td className="sticky left-0 z-10 bg-white px-4 sm:px-5 py-3.5 text-sm text-slate-700">{row.label}</td>
             {row.values.map((val, idx) => (
               <td key={`${row.label}-${idx}`} className="px-3 py-3.5 text-center">
                 <CellValue value={val} />

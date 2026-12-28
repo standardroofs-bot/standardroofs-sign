@@ -386,9 +386,9 @@ export default function DashboardClient({
         </div>
       )}
 
-      {/* World-Class Bento-Grid Metric Cards (hidden on focused Documents view) */}
+      {/* World-Class Bento-Grid Metric Cards (2x2 on mobile, 4-col on desktop) */}
       {!isDocumentsView && (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {/* Card 1: Total Agreements */}
         <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between">
           <div className="flex items-center justify-between">

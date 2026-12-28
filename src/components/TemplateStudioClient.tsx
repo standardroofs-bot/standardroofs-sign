@@ -748,7 +748,7 @@ export default function TemplateStudioClient({
       </div>
 
       {/* Sticky Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 lg:left-60 z-20 border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-end gap-2.5 shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 lg:left-60 z-20 border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] flex items-center justify-end gap-2.5 shadow-lg">
         <Link
           href="/templates"
           className="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"

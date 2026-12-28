@@ -87,7 +87,7 @@ export function IntegrationMarketplace() {
         </label>
 
         <div
-          className="flex flex-wrap items-center gap-1.5 rounded-full border border-slate-200 bg-white p-1.5 shadow-sm"
+          className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border border-slate-200 bg-white p-1.5 shadow-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible"
           aria-label="Filter integrations"
         >
           {categories.map((item) => {
@@ -98,7 +98,7 @@ export function IntegrationMarketplace() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(item)}
-                className={`relative rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
+                className={`relative min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold transition-colors md:min-h-0 ${
                   active ? "text-white" : "text-slate-600 hover:text-[#2563EB]"
                 }`}
               >
