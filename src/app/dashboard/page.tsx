@@ -59,7 +59,11 @@ export default async function DashboardPage({
   }));
 
   const planConfig = getPlanConfig(user.activeOrg.planTier);
-  const trialStatus = getTrialStatus(user.activeOrg.createdAt, user.activeOrg.planTier, user.role);
+  const trialStatus = getTrialStatus(
+    user.activeOrg.createdAt ?? null,
+    user.activeOrg.planTier,
+    user.role
+  );
 
   return (
     <AppShell user={user}>
