@@ -27,6 +27,7 @@ interface BillingTransaction {
 }
 
 interface BillingHistory {
+  isSuperAdmin?: boolean;
   plan: {
     id: string;
     name: string;
@@ -181,6 +182,18 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
         <div className="py-8 text-center text-sm text-slate-500">Loading billing details…</div>
       ) : data ? (
         <>
+          {data.isSuperAdmin && (
+            <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              <CheckCircle2 size={18} className="shrink-0 text-emerald-600" />
+              <div>
+                <span className="font-bold">Super Admin — Unlimited Platform Access.</span>{" "}
+                <span className="text-emerald-800">
+                  This account is never restricted by Free plan caps or 14-day trial expiration.
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Plan</div>

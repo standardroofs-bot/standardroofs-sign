@@ -4,14 +4,15 @@ import { prisma } from "@/lib/prisma";
 import AppShell from "@/components/AppShell";
 import AdminDashboardClient from "@/components/AdminDashboardClient";
 import { PLANS, PlanTier } from "@/lib/plans";
+import { isPlatformOwner } from "@/lib/owner-auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const user = await getSessionUser();
 
-  // Strict Security Gate: Super Admin only
-  if (!user || user.role !== "SUPER_ADMIN") {
+  // Strict Security Gate: Super Admin / Platform Owner only
+  if (!user || !isPlatformOwner(user)) {
     redirect("/dashboard");
   }
 
@@ -30,9 +31,25 @@ export default async function AdminPage() {
     prisma.signatureRequest.count({ where: { status: "COMPLETED" } }),
     prisma.organization.findMany({
       orderBy: { createdAt: "desc" },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        email: true,
+        phone: true,
+        accountType: true,
+        status: true,
+        planTier: true,
+        monthlyDocLimit: true,
+        docsSentThisMonth: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
+        isEnterpriseDedicated: true,
+        adminNotes: true,
+        createdAt: true,
         memberships: {
-          include: {
+          select: {
+            role: true,
             user: { select: { id: true, name: true, email: true, role: true, title: true } },
           },
         },

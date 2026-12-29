@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPlanConfig } from "@/lib/plans";
 import { canManageOrganization } from "@/lib/organization-access";
+import { isPlatformOwner } from "@/lib/owner-auth";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -49,16 +50,18 @@ export async function GET() {
     },
   });
 
-  const plan = getPlanConfig(org.planTier);
+  const isOwner = isPlatformOwner(user);
+  const plan = getPlanConfig(isOwner ? "ENTERPRISE" : org.planTier);
 
   return NextResponse.json({
+    isSuperAdmin: isOwner,
     plan: {
       id: plan.id,
-      name: plan.name,
-      priceInr: plan.priceInr,
-      priceLabel: plan.priceLabel,
-      monthlyDocLimit: org.monthlyDocLimit,
-      storageLabel: plan.storageLabel,
+      name: isOwner ? "Super Admin (Unlimited)" : plan.name,
+      priceInr: isOwner ? null : plan.priceInr,
+      priceLabel: isOwner ? "Unlimited Platform Access" : plan.priceLabel,
+      monthlyDocLimit: isOwner ? -1 : org.monthlyDocLimit,
+      storageLabel: isOwner ? "Unlimited" : plan.storageLabel,
     },
     usage: {
       creditBalance: org.creditBalance,

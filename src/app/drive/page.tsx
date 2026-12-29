@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import AppShell from "@/components/AppShell";
 import DriveClient from "@/components/DriveClient";
+import { isPlatformOwner } from "@/lib/owner-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -68,12 +69,14 @@ export default async function DrivePage() {
     user.activeOrg.storageQuotaBytes ||
     BigInt(1073741824);
 
+  const isOwner = isPlatformOwner(user);
+
   return (
     <AppShell user={user}>
       <DriveClient
         orgName={user.activeOrg.name}
-        planTier={user.activeOrg.planTier || "FREE"}
-        monthlyDocLimit={user.activeOrg.monthlyDocLimit ?? 10}
+        planTier={isOwner ? "SUPER ADMIN · UNLIMITED" : user.activeOrg.planTier || "FREE"}
+        monthlyDocLimit={isOwner ? -1 : user.activeOrg.monthlyDocLimit ?? 10}
         docsSentThisMonth={user.activeOrg.docsSentThisMonth ?? 0}
         usedBytes={totalUsed.toString()}
         storageLimitBytes={storageLimit.toString()}
