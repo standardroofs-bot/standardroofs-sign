@@ -28,7 +28,30 @@ export default async function SettingsPage() {
       orderBy: { createdAt: "asc" },
     }),
     prisma.user.findUnique({ where: { id: user.id }, select: { googleSubject: true, mobileNumber: true } }),
-    prisma.organization.findUnique({ where: { id: user.activeOrg.id } }),
+    prisma.organization.findUnique({
+      where: { id: user.activeOrg.id },
+      select: {
+        id: true,
+        name: true,
+        tagline: true,
+        website: true,
+        email: true,
+        phone: true,
+        address: true,
+        publicBaseUrl: true,
+        smtpHost: true,
+        smtpPort: true,
+        smtpUser: true,
+        smtpPass: true,
+        smtpFrom: true,
+        whatsappWebhookUrl: true,
+        whatsappPhoneNumberId: true,
+        whatsappBusinessAccountId: true,
+        whatsappApiToken: true,
+        smsWebhookUrl: true,
+        fast2smsApiKey: true,
+      },
+    }),
   ]);
   const settings = user.role === "SUPER_ADMIN" ? globalSettings : null;
 

@@ -92,6 +92,28 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
       });
       const result = await res.json();
       if (!res.ok) {
+        // When Razorpay Live keys are on hold, automatically submit a clean Upgrade Request instead of failing.
+        if (res.status === 503 || String(result.error || "").toLowerCase().includes("not configured")) {
+          const reqRes = await fetch("/api/billing/upgrade-request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              planTier: payload.planTier || "PRO",
+              planName: payload.planTier === "BUSINESS" ? "Business" : payload.planTier === "PRO" ? "Standard" : payload.packId || "Upgrade",
+              billingCycle: payload.billingCycle || cycle,
+            }),
+          });
+          const reqData = await reqRes.json();
+          if (reqRes.ok) {
+            setMessage({
+              type: "ok",
+              text:
+                reqData.message ||
+                "Upgrade request submitted! Our team at info@standardesignature.com will activate your plan shortly.",
+            });
+            return;
+          }
+        }
         setMessage({ type: "err", text: result.error || "Billing action failed." });
         return;
       }

@@ -271,17 +271,28 @@ export default function DashboardClient({
               <span>Unlimited Access</span>
             </div>
           ) : trialActive ? (
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200 bg-blue-50/90 px-3.5 py-2 text-xs font-semibold text-blue-900">
-              <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
-              <span className="font-bold text-[#2563EB]">
-                Trial · {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} left
-              </span>
-              <span className="h-3 w-px bg-blue-200" />
-              <span>Full Access</span>
-              <span className="h-3 w-px bg-blue-200" />
-              <span>
-                <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"}
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/settings?tab=billing"
+                className="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200 bg-blue-50/90 px-3.5 py-2 text-xs font-semibold text-blue-900 hover:border-blue-300 hover:bg-blue-100/70 transition"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span className="font-bold text-[#2563EB]">
+                  Trial · {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} left
+                </span>
+                <span className="h-3 w-px bg-blue-200" />
+                <span>Full Access</span>
+                <span className="h-3 w-px bg-blue-200" />
+                <span>
+                  <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"}
+                </span>
+              </Link>
+              <Link
+                href="/settings?tab=billing"
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
+              >
+                Upgrade Plan
+              </Link>
             </div>
           ) : (
             <div

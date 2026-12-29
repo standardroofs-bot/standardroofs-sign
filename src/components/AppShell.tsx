@@ -243,19 +243,19 @@ export default function AppShell({ user, children }: AppShellProps) {
     return (
       <div className="flex h-full flex-col bg-[#0B1220] text-slate-200 select-none">
         {/* Top Brand Row */}
-        <div className={`flex h-16 items-center border-b border-white/10 ${collapsed ? "justify-center px-2" : "justify-between px-4"}`}>
+        <div className={`flex h-16 items-center border-b border-white/10 ${collapsed ? "justify-center px-2" : "justify-between gap-1 px-3"}`}>
           <Link
             href="/dashboard"
             onClick={() => setMobileNavOpen(false)}
-            className="flex items-center min-w-0 overflow-hidden"
+            className="flex items-center min-w-0 shrink-0"
             title="Standard eSignature"
           >
             {collapsed ? (
               <BrandLogoMark size={32} variant="emblem" animated={false} />
             ) : (
               <BrandLogo
-                size={26}
-                wordmarkClassName="text-[15px]"
+                size={20}
+                wordmarkClassName="text-[13.5px]"
                 lightText
                 variant="inverse"
                 animated={false}
@@ -267,7 +267,7 @@ export default function AppShell({ user, children }: AppShellProps) {
               type="button"
               onClick={() => setMobileNavOpen(false)}
               aria-label="Close sidebar"
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition"
+              className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition"
             >
               <X className="w-4 h-4" />
             </button>
@@ -277,7 +277,7 @@ export default function AppShell({ user, children }: AppShellProps) {
                 type="button"
                 onClick={() => setSidebarCollapsed(true)}
                 title="Collapse sidebar"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
+                className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
               >
                 <PanelLeftClose className="w-4 h-4" />
               </button>
@@ -401,21 +401,28 @@ export default function AppShell({ user, children }: AppShellProps) {
             <Link
               href="/settings?tab=billing"
               onClick={() => setMobileNavOpen(false)}
-              title={`${creditBalance} credits left`}
-              className={`flex items-center gap-2.5 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-slate-200 hover:bg-white/10 transition ${
+              title={`${creditBalance} credits left — Upgrade Plan`}
+              className={`flex items-center justify-between gap-2 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-slate-200 hover:bg-white/10 transition ${
                 collapsed ? "justify-center px-0" : ""
               }`}
             >
-              <CreditCard className="w-4 h-4 shrink-0 text-blue-400" />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CreditCard className="w-4 h-4 shrink-0 text-blue-400" />
+                {!collapsed && (
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold leading-tight text-white">
+                      {creditBalance} {creditBalance === 1 ? "credit" : "credits"} left
+                    </div>
+                    <div className="text-[10px] font-medium text-blue-300 truncate">
+                      Manage plan &amp; billing
+                    </div>
+                  </div>
+                )}
+              </div>
               {!collapsed && (
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold leading-tight text-white">
-                    {creditBalance} credits left
-                  </div>
-                  <div className="text-[10px] font-medium text-blue-300 truncate">
-                    Manage plan &amp; billing
-                  </div>
-                </div>
+                <span className="shrink-0 rounded-full bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold text-white">
+                  Upgrade
+                </span>
               )}
             </Link>
           )}
