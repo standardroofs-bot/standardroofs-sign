@@ -8,110 +8,193 @@ interface SendMailOptions {
   text?: string;
 }
 
-export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
-  sent: boolean;
-  reason?: string;
-}> {
+interface ResolvedSmtpConfig {
+  source: "ENV" | "COMPANY_SETTINGS" | "ORGANIZATION";
+  host: string;
+  port: number;
+  user: string;
+  pass: string;
+  from: string;
+}
+
+function cleanEnvValue(value: string | undefined | null): string {
+  const trimmed = String(value ?? "").trim();
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+async function resolveSmtpConfig(): Promise<ResolvedSmtpConfig | null> {
+  // 1. Prefer complete .env credentials so stale DB rows never silently override valid live SMTP.
+  const envHost = cleanEnvValue(process.env.SMTP_HOST);
+  const envPort = Number(cleanEnvValue(process.env.SMTP_PORT) || 465);
+  const envUser = cleanEnvValue(process.env.SMTP_USER);
+  const envPass = cleanEnvValue(process.env.SMTP_PASS);
+  const envFrom = cleanEnvValue(process.env.SMTP_FROM);
+
+  if (envHost && envUser && envPass) {
+    return {
+      source: "ENV",
+      host: envHost,
+      port: envPort,
+      user: envUser,
+      pass: envPass,
+      from: envFrom || `Standard eSignature <${envUser}>`,
+    };
+  }
+
+  // 2. Fallback to platform CompanySettings (complete tuple only — never mix fields across sources).
   const settings = await prisma.companySettings
     .findUnique({ where: { id: "default" } })
     .catch(() => null);
 
-  let host = (settings?.smtpHost || process.env.SMTP_HOST || "").trim();
-  let port = Number(settings?.smtpPort || process.env.SMTP_PORT || 587);
-  let user = (settings?.smtpUser || process.env.SMTP_USER || "").trim();
-  let pass = settings?.smtpPass || process.env.SMTP_PASS || "";
-  let configuredFrom = (settings?.smtpFrom || process.env.SMTP_FROM || "").trim();
-
-  // Fallback: if CompanySettings & env SMTP are empty, use any active Organization's configured SMTP
-  if (!host || !user || !pass) {
-    const fallbackOrg = await prisma.organization
-      .findFirst({
-        where: {
-          smtpHost: { not: "" },
-          smtpUser: { not: "" },
-          smtpPass: { not: "" },
-        },
-        orderBy: { updatedAt: "desc" },
-        select: {
-          name: true,
-          smtpHost: true,
-          smtpPort: true,
-          smtpUser: true,
-          smtpPass: true,
-          smtpFrom: true,
-        },
-      })
-      .catch(() => null);
-
-    if (fallbackOrg) {
-      host = fallbackOrg.smtpHost.trim();
-      port = Number(fallbackOrg.smtpPort || 587);
-      user = fallbackOrg.smtpUser.trim();
-      pass = fallbackOrg.smtpPass;
-      configuredFrom = (fallbackOrg.smtpFrom || "").trim();
-    }
+  if (settings?.smtpHost && settings?.smtpUser && settings?.smtpPass) {
+    const dbUser = settings.smtpUser.trim();
+    return {
+      source: "COMPANY_SETTINGS",
+      host: settings.smtpHost.trim(),
+      port: Number(settings.smtpPort || 465),
+      user: dbUser,
+      pass: settings.smtpPass.trim(),
+      from: (settings.smtpFrom || "").trim() || `${settings.companyName || "Standard eSignature"} <${dbUser}>`,
+    };
   }
 
-  if (!host || !user || !pass) {
+  // 3. Fallback to most recently updated Organization with complete SMTP credentials.
+  const fallbackOrg = await prisma.organization
+    .findFirst({
+      where: {
+        smtpHost: { not: "" },
+        smtpUser: { not: "" },
+        smtpPass: { not: "" },
+      },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        name: true,
+        smtpHost: true,
+        smtpPort: true,
+        smtpUser: true,
+        smtpPass: true,
+        smtpFrom: true,
+      },
+    })
+    .catch(() => null);
+
+  if (fallbackOrg) {
+    const orgUser = fallbackOrg.smtpUser.trim();
+    return {
+      source: "ORGANIZATION",
+      host: fallbackOrg.smtpHost.trim(),
+      port: Number(fallbackOrg.smtpPort || 465),
+      user: orgUser,
+      pass: fallbackOrg.smtpPass.trim(),
+      from: (fallbackOrg.smtpFrom || "").trim() || `${fallbackOrg.name || "Standard eSignature"} <${orgUser}>`,
+    };
+  }
+
+  return null;
+}
+
+function buildTransport(cfg: ResolvedSmtpConfig, authMethod?: "LOGIN") {
+  const isSecure = cfg.port === 465;
+  return nodemailer.createTransport({
+    host: cfg.host,
+    port: cfg.port,
+    secure: isSecure,
+    requireTLS: cfg.port === 587,
+    ...(authMethod ? { authMethod } : {}),
+    auth: {
+      user: cfg.user,
+      pass: cfg.pass,
+    },
+    tls: {
+      minVersion: "TLSv1.2",
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
+}
+
+export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
+  sent: boolean;
+  reason?: string;
+}> {
+  const cfg = await resolveSmtpConfig();
+  if (!cfg) {
     return {
       sent: false,
-      reason: "SMTP_NOT_CONFIGURED: Missing SMTP_HOST, SMTP_USER, or SMTP_PASS in env or workspace settings.",
+      reason: "SMTP_NOT_CONFIGURED: Missing SMTP_HOST, SMTP_USER, or SMTP_PASS in .env or database.",
     };
   }
 
-  // Always align the default From address with the authenticated SMTP user to avoid spoofing rejections.
-  const brandName = settings?.companyName || "Standard eSignature";
-  const from = configuredFrom || `${brandName} <${user}>`;
-  const isSecure = port === 465;
+  const plainText =
+    opts.text ||
+    opts.html
+      .replace(/<style[\s\S]*?<\/style>/gi, "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+  const mailOptions = {
+    from: cfg.from,
+    to: opts.to,
+    subject: opts.subject,
+    text: plainText,
+    html: opts.html,
+  };
 
   try {
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: isSecure,
-      requireTLS: port === 587,
-      auth: { user, pass },
-      connectionTimeout: 10000,
-      greetingTimeout: 10000,
-      socketTimeout: 15000,
-    });
-
-    const plainText =
-      opts.text ||
-      opts.html
-        .replace(/<style[\s\S]*?<\/style>/gi, "")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-    await transporter.sendMail({
-      from,
-      to: opts.to,
-      subject: opts.subject,
-      text: plainText,
-      html: opts.html,
-    });
+    const transporter = buildTransport(cfg);
+    await transporter.sendMail(mailOptions);
     return { sent: true };
   } catch (err) {
-    const smtpErr = err as {
-      code?: string;
-      responseCode?: number;
-      command?: string;
-      message?: string;
-    };
+    const firstErr = err as { code?: string; responseCode?: number; command?: string; message?: string };
+
+    // Hostinger and some SMTP relays reject PLAIN auth; retry once with explicit LOGIN auth.
+    if (firstErr?.code === "EAUTH" || firstErr?.responseCode === 535) {
+      try {
+        const retryTransporter = buildTransport(cfg, "LOGIN");
+        await retryTransporter.sendMail(mailOptions);
+        return { sent: true };
+      } catch (retryErr) {
+        const rErr = retryErr as { code?: string; responseCode?: number; command?: string; message?: string };
+        const detail = [
+          rErr?.code ? `code=${rErr.code}` : "",
+          rErr?.responseCode ? `responseCode=${rErr.responseCode}` : "",
+          rErr?.command ? `command=${rErr.command}` : "",
+          rErr?.message || "Failed to send SMTP email",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        console.error(
+          "SMTP_SEND_ERROR:",
+          detail,
+          `(source=${cfg.source} host=${cfg.host} port=${cfg.port} secure=${cfg.port === 465} user=${cfg.user} authMethod=LOGIN)`
+        );
+        return { sent: false, reason: detail };
+      }
+    }
+
     const detail = [
-      smtpErr?.code ? `code=${smtpErr.code}` : "",
-      smtpErr?.responseCode ? `responseCode=${smtpErr.responseCode}` : "",
-      smtpErr?.command ? `command=${smtpErr.command}` : "",
-      smtpErr?.message || "Failed to send SMTP email",
+      firstErr?.code ? `code=${firstErr.code}` : "",
+      firstErr?.responseCode ? `responseCode=${firstErr.responseCode}` : "",
+      firstErr?.command ? `command=${firstErr.command}` : "",
+      firstErr?.message || "Failed to send SMTP email",
     ]
       .filter(Boolean)
       .join(" ");
-    console.error("SMTP_SEND_ERROR:", detail, `(host=${host} port=${port} secure=${isSecure})`);
-    return {
-      sent: false,
-      reason: detail,
-    };
+    console.error(
+      "SMTP_SEND_ERROR:",
+      detail,
+      `(source=${cfg.source} host=${cfg.host} port=${cfg.port} secure=${cfg.port === 465} user=${cfg.user})`
+    );
+    return { sent: false, reason: detail };
   }
 }
 
