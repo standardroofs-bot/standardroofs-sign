@@ -222,7 +222,10 @@ export default function AppShell({ user, children }: AppShellProps) {
     { href: "/editor", label: "PDF Editor", icon: FileEdit, match: (p: string) => p.startsWith("/editor") },
     { href: "/settings", label: "Settings", icon: Settings, match: (p: string) => p.startsWith("/settings") },
     ...(isAdmin
-      ? [{ href: "/admin", label: "Command Center", icon: Sparkles, match: (p: string) => p.startsWith("/admin") }]
+      ? [
+          { href: "/owner", label: "Owner Portal", icon: Sparkles, match: (p: string) => p.startsWith("/owner") },
+          { href: "/admin", label: "Command Center", icon: Sparkles, match: (p: string) => p.startsWith("/admin") },
+        ]
       : []),
   ];
 

@@ -68,7 +68,9 @@ export async function POST(req: Request) {
     const passwordHash = await bcrypt.hash(password, 12);
     const freePlan = PLANS.FREE;
 
-    // Reset date 1 month from now
+    // Reset date 1 month from now & 14-day full-access trial window
+    const now = new Date();
+    const trialEndsAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
     const resetDate = new Date();
     resetDate.setMonth(resetDate.getMonth() + 1);
 
@@ -90,6 +92,8 @@ export async function POST(req: Request) {
           creditBalance: initialCredits,
           docsSentThisMonth: 0,
           billingCycleResetAt: resetDate,
+          trialStartedAt: now,
+          trialEndsAt,
           plan: "STARTER_10GB",
           storageQuotaBytes: freePlan.storageLimitBytes,
         },

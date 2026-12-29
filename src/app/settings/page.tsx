@@ -7,6 +7,7 @@ import AppShell from "@/components/AppShell";
 import SettingsClient from "@/components/SettingsClient";
 import AccountProfilePanel from "@/components/AccountProfilePanel";
 import DeveloperIntegrationsPanel from "@/components/DeveloperIntegrationsPanel";
+import AgreementTypesPanel from "@/components/AgreementTypesPanel";
 import { UpgradeLockBanner } from "@/components/UpgradeLockBanner";
 
 export const dynamic = "force-dynamic";
@@ -89,6 +90,7 @@ export default async function SettingsPage() {
         currentUserRole={activeRole}
       />
       <DeveloperIntegrationsPanel canUseApi={canUseApi} />
+      <AgreementTypesPanel />
     </>
   ) : null;
 

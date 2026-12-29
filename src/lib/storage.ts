@@ -70,6 +70,23 @@ export function isCloudflareR2Active(): boolean {
   return isR2Configured;
 }
 
+/**
+ * Generates strict tenant-isolated storage key prefixes for R2/S3 and local disk.
+ */
+export function tenantStoragePrefix(
+  orgId: string,
+  kind: "requests" | "templates" | "selfies",
+  entityId?: string
+): string {
+  const safeOrg = String(orgId || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!safeOrg) throw new Error("TENANT_ORG_ID_REQUIRED");
+  if (entityId) {
+    const safeEntity = String(entityId).replace(/[^a-zA-Z0-9_-]/g, "");
+    return `orgs/${safeOrg}/${kind}/${safeEntity}`;
+  }
+  return `orgs/${safeOrg}/${kind}`;
+}
+
 // -----------------------------------------------------------------------------
 // Core Save & Read Operations
 // -----------------------------------------------------------------------------
