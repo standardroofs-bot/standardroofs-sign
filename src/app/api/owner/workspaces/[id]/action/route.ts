@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { isPlatformOwner } from "@/lib/owner-auth";
 import { getPlanConfig, type PlanTier } from "@/lib/plans";
 import { TRIAL_DAYS } from "@/lib/entitlements";
+import { logSecurityEvent } from "@/lib/rate-limit";
 
 export async function POST(
   req: Request,
@@ -23,6 +24,12 @@ export async function POST(
 
   const body = await req.json().catch(() => ({}));
   const action = String(body.action || "").trim();
+  logSecurityEvent("OWNER_ACTION", {
+    actorId: user.id,
+    actorEmail: user.email,
+    orgId: org.id,
+    action,
+  });
 
   if (action === "extend_trial") {
     const days = Math.max(1, Math.min(365, Number(body.days || 14)));

@@ -49,10 +49,20 @@ export async function GET() {
   return NextResponse.json({ types });
 }
 
+function canMutate(role?: string | null, globalRole?: string | null) {
+  return (
+    String(globalRole || "").toUpperCase() === "SUPER_ADMIN" ||
+    ["OWNER", "ADMIN"].includes(String(role || "").toUpperCase())
+  );
+}
+
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canMutate(user.activeOrgRole, user.role)) {
+    return NextResponse.json({ error: "Only workspace owners and admins can add agreement types." }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   const name = String(body.name || "").trim().slice(0, 60);
@@ -77,6 +87,9 @@ export async function PATCH(req: Request) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canMutate(user.activeOrgRole, user.role)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const body = await req.json().catch(() => ({}));
   const id = String(body.id || "").trim();
@@ -103,6 +116,9 @@ export async function DELETE(req: Request) {
   const user = await getSessionUser();
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!canMutate(user.activeOrgRole, user.role)) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   const { searchParams } = new URL(req.url);
   const id = searchParams.get("id") || "";

@@ -3,9 +3,20 @@ import crypto from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { keyedHash } from "@/lib/auth-security";
 import { sendPlatformEmail } from "@/lib/mailer";
+import { checkRateLimit, getClientIp, logSecurityEvent } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = checkRateLimit(`otp:${ip}`, 8, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      logSecurityEvent("OTP_RATE_LIMITED", { ip });
+      return NextResponse.json(
+        { error: "Too many OTP requests. Please wait a few minutes and try again." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+      );
+    }
+
     const email = String((await req.json()).email || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
