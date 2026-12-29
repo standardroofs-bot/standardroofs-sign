@@ -8,10 +8,11 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Exact 1:1 vector trace of the Standard eSignature hand-drawn sketch:
- * - Unchanged approved "S" loop (zero left/top/bottom clipping)
- * - Graceful rightward ink flourish extending cleanly outside the S curve
- * - Sleek, unmistakable dark-navy & silver fountain pen actively signing the tip
+ * Approved Standard eSignature hand-drawn "S" + sleek classic fountain pen signing it:
+ * - Unchanged approved sketch "S" loop (zero left/top/bottom clipping)
+ * - Graceful rightward ink flourish extending cleanly outside the S loop
+ * - Long, slender, unmistakably recognizable fountain pen silhouette with sharp
+ *   two-tone nib, slit & breather hole, silver collar, tapered barrel, and clip.
  */
 const SKETCH_S_PATH =
   "M38 56C46 45 56 34 63 24C69 15 63 8 54 10C45 12 44 22 51 30C59 38 73 44 71 53C68 63 46 66 29 60C13 54 12 39 23 30C34 22 50 26 54 38C57 46 55 54 57 57";
@@ -30,15 +31,15 @@ export function BrandLogoMark({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 132 132"
+        viewBox="0 0 138 138"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`shrink-0 ${className}`}
         aria-hidden="true"
         style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
-        <rect width="132" height="132" rx="32" fill="#2563EB" />
-        <g transform="translate(4, 30)">
+        <rect width="138" height="138" rx="34" fill="#2563EB" />
+        <g transform="translate(6, 33)">
           <path
             d={SKETCH_S_PATH}
             stroke="#FFFFFF"
@@ -48,7 +49,6 @@ export function BrandLogoMark({
             pathLength={100}
             className={animated ? "se-sig-main" : undefined}
           />
-          {/* Graceful ink tail extending clear of the S loop to the signing nib */}
           <path
             d="M57 57C67 56 76 52 86 48"
             stroke="#BFDBFE"
@@ -57,15 +57,14 @@ export function BrandLogoMark({
             pathLength={100}
             className={animated ? "se-sig-tail" : undefined}
           />
-          <circle cx="86" cy="48" r="2.2" fill="#FFFFFF" />
-          {/* Sleek fountain pen clearly poised outside the S, actively signing */}
-          <g transform="translate(86 48) rotate(-46)">
-            <path d="M0 0L12 -5.8L19.5 -2.2L13 5.2L0 0Z" fill="#FFFFFF" />
-            <path d="M0 0L13 5.2L19.5 -2.2L12.5 -0.2L0 0Z" fill="#DBEAFE" />
-            <line x1="1.6" y1="-0.3" x2="10.2" y2="-1.9" stroke="#2563EB" strokeWidth="1.2" strokeLinecap="round" />
-            <circle cx="11.2" cy="-2.1" r="1.2" fill="#2563EB" />
-            <rect x="18.6" y="-4.1" width="2.8" height="8.2" rx="1" fill="#BFDBFE" transform="rotate(6 20 0)" />
-            <path d="M22 -3.8L38 -6.6L35 3.4L21.2 4Z" fill="#FFFFFF" />
+          <g transform="translate(86 48) rotate(-52)">
+            {/* Sleek tapered white fountain pen */}
+            <path d="M0 0L13 -4.5L17 -2.6L17 2.6L13 4.5Z" fill="#FFFFFF" />
+            <line x1="1.2" y1="0" x2="10.5" y2="0" stroke="#2563EB" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="11.2" cy="0" r="1.2" fill="#2563EB" />
+            <rect x="17.5" y="-3.2" width="2.6" height="6.4" rx="1" fill="#BFDBFE" />
+            <path d="M20.6 -3.5L47 -2.1C48.5 -2 49.4 -1.1 49.4 0C49.4 1.1 48.5 2 47 2.1L20.6 3.5Z" fill="#FFFFFF" />
+            <line x1="34" y1="-4.6" x2="45.5" y2="-3.8" stroke="#DBEAFE" strokeWidth="1.4" strokeLinecap="round" />
           </g>
         </g>
       </svg>
@@ -74,17 +73,18 @@ export function BrandLogoMark({
 
   const primary = isInverse ? "#60A5FA" : "#2563EB";
   const tail = isInverse ? "#93C5FD" : "#1D4ED8";
-  const nibDark = isInverse ? "#FFFFFF" : "#0F172A";
-  const nibSilver = isInverse ? "#E2E8F0" : "#CBD5E1";
-  const nibCollar = isInverse ? "#93C5FD" : "#64748B";
-  const nibSlit = isInverse ? "#0F172A" : "#334155";
-  const markWidth = Math.round(size * (128 / 74));
+  const barrel = isInverse ? "#FFFFFF" : "#0F172A";
+  const nibLight = isInverse ? "#F8FAFC" : "#E2E8F0";
+  const nibShade = isInverse ? "#CBD5E1" : "#94A3B8";
+  const collar = isInverse ? "#93C5FD" : "#64748B";
+  const slit = isInverse ? "#0F172A" : "#1E293B";
+  const markWidth = Math.round(size * (134 / 74));
 
   return (
     <svg
       width={markWidth}
       height={size}
-      viewBox="0 0 128 74"
+      viewBox="0 0 134 74"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
@@ -107,7 +107,7 @@ export function BrandLogoMark({
         pathLength={100}
         className={animated ? "se-sig-main" : undefined}
       />
-      {/* Clean rightward ink flourish clearing the S loop straight to the nib */}
+      {/* Graceful rightward ink trail leading cleanly out to the pen nib */}
       <path
         d="M57 57C67 56 76 52 86 48"
         stroke={tail}
@@ -116,28 +116,35 @@ export function BrandLogoMark({
         pathLength={100}
         className={animated ? "se-sig-tail" : undefined}
       />
-      {/* Fresh ink bead right where the pen nib touches down */}
+      {/* Tiny blue ink dot right at the nib tip */}
       <circle
         cx="86"
         cy="48"
-        r="2"
+        r="1.9"
         fill={primary}
         className={animated ? "se-sig-dot" : undefined}
       />
-      {/* Unmistakable dark-navy & silver fountain pen actively signing */}
-      <g transform="translate(86 48) rotate(-46)">
-        {/* Two-tone sharp metallic nib */}
-        <path d="M0 0L12 -5.8L19.5 -2.2L13 5.2L0 0Z" fill={nibSilver} />
-        <path d="M0 0L13 5.2L19.5 -2.2L12.5 -0.2L0 0Z" fill={nibCollar} opacity="0.55" />
-        <path d="M0 0L12 -5.8L19.5 -2.2L13 5.2Z" stroke={nibDark} strokeWidth="0.9" strokeLinejoin="round" />
-        {/* Split ink slit & breather hole */}
-        <line x1="1.6" y1="-0.3" x2="10.2" y2="-1.9" stroke={nibSlit} strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="11.2" cy="-2.1" r="1.2" fill={nibDark} />
-        {/* Silver collar ring */}
-        <rect x="18.6" y="-4.1" width="2.8" height="8.2" rx="1" fill={nibCollar} transform="rotate(6 20 0)" />
-        {/* Sleek dark-navy fountain pen barrel with bevel highlight */}
-        <path d="M22 -3.8L38 -6.6L35 3.4L21.2 4Z" fill={nibDark} />
-        <line x1="23" y1="-2" x2="36.2" y2="-4.3" stroke={nibSilver} strokeWidth="0.9" strokeLinecap="round" opacity="0.65" />
+      {/* Sleek classic fountain pen angled upward-right, unmistakably signing */}
+      <g transform="translate(86 48) rotate(-52)">
+        {/* Two-tone triangular nib */}
+        <path d="M0 0L13 -4.6L17 -2.7L17 0Z" fill={nibLight} />
+        <path d="M0 0L17 0L17 2.7L13 4.6Z" fill={nibShade} />
+        <path d="M0 0L13 -4.6L17 -2.7L17 2.7L13 4.6Z" stroke={barrel} strokeWidth="0.95" strokeLinejoin="round" />
+        {/* Crisp center ink slit & breather hole */}
+        <line x1="1.2" y1="0" x2="10.2" y2="0" stroke={slit} strokeWidth="1.15" strokeLinecap="round" />
+        <circle cx="11.2" cy="0" r="1.2" fill={barrel} />
+        {/* Metallic grip ring / collar */}
+        <rect x="17.4" y="-3.3" width="2.6" height="6.6" rx="1" fill={collar} />
+        {/* Long slender tapered dark-navy fountain pen barrel with rounded end cap */}
+        <path
+          d="M20.5 -3.6L47 -2.1C48.6 -2 49.6 -1.1 49.6 0C49.6 1.1 48.6 2 47 2.1L20.5 3.6Z"
+          fill={barrel}
+        />
+        {/* Crisp silver highlight strip along barrel */}
+        <line x1="22.5" y1="-1.5" x2="44.5" y2="-0.7" stroke={nibLight} strokeWidth="0.8" strokeLinecap="round" opacity="0.55" />
+        {/* Subtle fountain pen pocket clip */}
+        <line x1="34.5" y1="-4.9" x2="45.8" y2="-4.1" stroke={collar} strokeWidth="1.5" strokeLinecap="round" />
+        <circle cx="46.2" cy="-3.2" r="1.05" fill={collar} />
       </g>
     </svg>
   );

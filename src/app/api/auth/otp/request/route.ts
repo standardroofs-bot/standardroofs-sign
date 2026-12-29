@@ -16,32 +16,30 @@ export async function POST(req: Request) {
 
     if (user) {
       const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
-      const issued = await prisma.$transaction(
-        async (tx) => {
-          const count = await tx.passwordResetChallenge.count({
-            where: { email, createdAt: { gte: since } },
-          });
-          if (count >= 5) return false;
-          await tx.passwordResetChallenge.updateMany({
-            where: { email, consumedAt: null },
-            data: { consumedAt: new Date() },
-          });
-          await tx.passwordResetChallenge.create({
-            data: {
-              email,
-              codeHash: keyedHash(`login-otp:${email}:${code}`),
-              expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-            },
-          });
-          return true;
-        },
-        { isolationLevel: "Serializable" }
-      );
+      const issued = await prisma.$transaction(async (tx) => {
+        const count = await tx.passwordResetChallenge.count({
+          where: { email, createdAt: { gte: since } },
+        });
+        if (count >= 5) return false;
+        await tx.passwordResetChallenge.updateMany({
+          where: { email, consumedAt: null },
+          data: { consumedAt: new Date() },
+        });
+        await tx.passwordResetChallenge.create({
+          data: {
+            email,
+            codeHash: keyedHash(`login-otp:${email}:${code}`),
+            expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+          },
+        });
+        return true;
+      });
 
       if (issued) {
         const result = await sendPlatformEmail({
           to: email,
-          subject: "Your Standard eSignature sign-in code",
+          subject: `Your Standard eSignature sign-in code: ${code}`,
+          text: `Your Standard eSignature one-time sign-in code is ${code}. It expires in 10 minutes. If you did not request this code, ignore this email.`,
           html: `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:12px;">
             <h2 style="margin:0 0 12px;color:#0f172a;font-size:20px;">Sign in to Standard eSignature</h2>
             <p style="margin:0 0 16px;color:#475569;font-size:14px;">Use this one-time 6-digit code to sign in to your workspace:</p>
@@ -49,16 +47,26 @@ export async function POST(req: Request) {
             <p style="margin:16px 0 0;color:#64748b;font-size:12px;">This code expires in 10 minutes and can only be used once. If you did not request this, you can safely ignore this email.</p>
           </div>`,
         });
+
         if (!result.sent) {
-          console.error("Login OTP email delivery unavailable");
+          console.error("LOGIN_OTP_EMAIL_FAILED:", result.reason || "Unknown SMTP error");
+          return NextResponse.json(
+            {
+              error:
+                "Could not deliver the OTP email right now. Please sign in with your password or Google, or check SMTP configuration.",
+            },
+            { status: 503 }
+          );
         }
       }
     }
 
     return NextResponse.json({
-      message: "If an account exists for that email, a 6-digit sign-in code has been sent.",
+      message:
+        "If an account exists for that email, a 6-digit sign-in code has been sent. Please check your inbox and spam folder.",
     });
-  } catch {
+  } catch (err) {
+    console.error("LOGIN_OTP_ERROR:", err instanceof Error ? err.message : "Unknown error");
     return NextResponse.json({ error: "Unable to send sign-in code right now." }, { status: 500 });
   }
 }

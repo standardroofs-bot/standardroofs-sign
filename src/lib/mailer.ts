@@ -5,29 +5,60 @@ interface SendMailOptions {
   to: string;
   subject: string;
   html: string;
+  text?: string;
 }
 
 export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
   sent: boolean;
   reason?: string;
 }> {
-  const settings = await prisma.companySettings.findUnique({
-    where: { id: "default" },
-  });
+  const settings = await prisma.companySettings
+    .findUnique({ where: { id: "default" } })
+    .catch(() => null);
 
-  const host = settings?.smtpHost || process.env.SMTP_HOST || "";
-  const port = settings?.smtpPort || Number(process.env.SMTP_PORT || 587);
-  const user = settings?.smtpUser || process.env.SMTP_USER || "";
-  const pass = settings?.smtpPass || process.env.SMTP_PASS || "";
-  const from =
+  let host = settings?.smtpHost || process.env.SMTP_HOST || "";
+  let port = settings?.smtpPort || Number(process.env.SMTP_PORT || 587);
+  let user = settings?.smtpUser || process.env.SMTP_USER || "";
+  let pass = settings?.smtpPass || process.env.SMTP_PASS || "";
+  let from =
     settings?.smtpFrom ||
     process.env.SMTP_FROM ||
-    `${settings?.companyName || "Standard Roofs"} <info@standardroofs.in>`;
+    `${settings?.companyName || "Standard eSignature"} <info@standardroofs.in>`;
+
+  // Fallback: if CompanySettings & env SMTP are empty, use any active Organization's configured SMTP
+  if (!host || !user || !pass) {
+    const fallbackOrg = await prisma.organization
+      .findFirst({
+        where: {
+          smtpHost: { not: "" },
+          smtpUser: { not: "" },
+          smtpPass: { not: "" },
+        },
+        orderBy: { updatedAt: "desc" },
+        select: {
+          name: true,
+          smtpHost: true,
+          smtpPort: true,
+          smtpUser: true,
+          smtpPass: true,
+          smtpFrom: true,
+        },
+      })
+      .catch(() => null);
+
+    if (fallbackOrg) {
+      host = fallbackOrg.smtpHost;
+      port = fallbackOrg.smtpPort || 587;
+      user = fallbackOrg.smtpUser;
+      pass = fallbackOrg.smtpPass;
+      from = fallbackOrg.smtpFrom || `${fallbackOrg.name || "Standard eSignature"} <${fallbackOrg.smtpUser}>`;
+    }
+  }
 
   if (!host || !user || !pass) {
     return {
       sent: false,
-      reason: "SMTP not configured — share signing link manually or via WhatsApp.",
+      reason: "SMTP not configured — set SMTP_HOST/SMTP_USER/SMTP_PASS in .env or Workspace Settings.",
     };
   }
 
@@ -37,12 +68,24 @@ export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
       port,
       secure: port === 465,
       auth: { user, pass },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
     });
+
+    const plainText =
+      opts.text ||
+      opts.html
+        .replace(/<style[\s\S]*?<\/style>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
 
     await transporter.sendMail({
       from,
       to: opts.to,
       subject: opts.subject,
+      text: plainText,
       html: opts.html,
     });
     return { sent: true };
@@ -85,4 +128,3 @@ export function buildInviteEmailHtml(params: {
     </div>
   </div>`;
 }
-
