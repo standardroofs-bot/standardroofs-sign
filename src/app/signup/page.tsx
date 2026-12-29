@@ -178,24 +178,26 @@ export default function SignupPage() {
                 />
               </div>
             </div>
-            <div className="auth-field-grid-2">
-              <div>
-                <label className="auth-label" htmlFor="signup-gstin">
-                  Tax ID / VAT / GSTIN <span>Optional</span>
-                </label>
-                <div className="auth-field">
-                  <Briefcase size={16} />
-                  <input
-                    id="signup-gstin"
-                    name="gstin"
-                    type="text"
-                    maxLength={24}
-                    value={gstin}
-                    onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                    placeholder="Tax ID or VAT"
-                  />
+            <div className={countryCode === "IN" ? "auth-field-grid-2" : ""}>
+              {countryCode === "IN" && (
+                <div>
+                  <label className="auth-label" htmlFor="signup-gstin">
+                    GSTIN <span>Optional · India only</span>
+                  </label>
+                  <div className="auth-field">
+                    <Briefcase size={16} />
+                    <input
+                      id="signup-gstin"
+                      name="gstin"
+                      type="text"
+                      maxLength={15}
+                      value={gstin}
+                      onChange={(e) => setGstin(e.target.value.toUpperCase())}
+                      placeholder="33ABCDE1234F1Z5"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
               <div>
                 <label className="auth-label" htmlFor="signup-designation">
                   Your Role <span>Optional</span>

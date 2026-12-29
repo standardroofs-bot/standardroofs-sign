@@ -60,10 +60,10 @@ export default function ContactPage() {
                   Email Support
                 </p>
                 <a
-                  href="mailto:info@standardroofs.in"
+                  href="mailto:info@standardesignature.com"
                   className="mt-0.5 block break-all text-base font-bold text-slate-900 hover:text-[#2563EB] transition"
                 >
-                  info@standardroofs.in
+                  info@standardesignature.com
                 </a>
               </div>
             </div>

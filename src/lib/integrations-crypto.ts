@@ -42,6 +42,38 @@ export function isValidWebhookUrl(rawUrl: string): boolean {
   }
 }
 
+export async function authenticateApiKey(req: Request): Promise<{
+  apiKeyId: string;
+  organizationId: string;
+  scopes: string[];
+} | null> {
+  const auth = req.headers.get("authorization") || req.headers.get("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return null;
+  const rawKey = auth.slice("Bearer ".length).trim();
+  if (!rawKey || !rawKey.startsWith("se_live_")) return null;
+
+  const keyHash = hashApiKey(rawKey);
+  const record = await prisma.apiKey.findFirst({
+    where: { keyHash, revokedAt: null },
+    select: { id: true, organizationId: true, scopes: true },
+  });
+  if (!record) return null;
+
+  // Best-effort lastUsedAt timestamp update
+  prisma.apiKey
+    .update({ where: { id: record.id }, data: { lastUsedAt: new Date() } })
+    .catch(() => {});
+
+  return {
+    apiKeyId: record.id,
+    organizationId: record.organizationId,
+    scopes: record.scopes
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  };
+}
+
 export async function dispatchOrgWebhook(
   organizationId: string,
   event: WebhookEventType | "webhook.test",
@@ -84,6 +116,7 @@ export async function dispatchOrgWebhook(
               "Content-Type": "application/json",
               "x-standard-event": event,
               "x-standard-signature": `sha256=${signature}`,
+              "X-StandardSign-Signature": `sha256=${signature}`,
             },
             body: payload,
             signal: AbortSignal.timeout(8000),

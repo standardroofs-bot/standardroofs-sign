@@ -220,14 +220,13 @@ export default function DeveloperIntegrationsPanel({
     }
   }
 
-  const curlSnippet = `curl -X POST https://sign.standardroofs.in/api/requests \\
+  const curlSnippet = `curl -X POST https://standardesignature.com/api/v1/requests \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "title": "Sales Order #SO-1042",
-    "category": "CONTRACT_AGREEMENT",
     "signers": [
-      { "name": "Ravi Kumar", "email": "ravi@client.in", "phone": "+919876543210", "role": "Client" }
+      { "name": "Ravi Kumar", "email": "ravi@client.com", "phone": "+14155550199", "role": "Client" }
     ]
   }'`;
 
