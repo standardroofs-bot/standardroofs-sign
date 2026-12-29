@@ -1,13 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 68" fill="none">
-  <path d="M40 16C43 9 32 8 27 14C22 20 27 28 33 34C40 42 40 53 29 56C17 59 9 50 13 41C17 32 30 33 41 37C47 39 51 41 55 37C58 34 61 36 65 39C69 42 75 39 81 36" stroke="#2563EB" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M45 50C59 45 73 43 86 46" stroke="#1D4ED8" stroke-width="2.9" stroke-linecap="round"/>
-  <g transform="translate(81 36) rotate(-52)">
-    <path d="M0 0L8 -5.8L17 -3.2L10 4.2L0 0Z" fill="#0F172A"/>
-    <path d="M0 0L10 4.2L17 -3.2L10.6 -0.3L0 0Z" fill="#94A3B8" opacity="0.9"/>
-    <line x1="1.5" y1="-0.4" x2="8.2" y2="-2.6" stroke="#E2E8F0" stroke-width="1.1" stroke-linecap="round"/>
-    <circle cx="9" cy="-2.9" r="1.2" fill="#0F172A"/>
-    <path d="M17 -3.2L30 -6.5L26 2.8L10 4.2Z" fill="#0F172A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 74" fill="none">
+  <path d="M46 18C49 11 38 9 33 16C28 22 33 30 39 36C46 44 46 55 35 58C23 61 14 52 19 43C23 34 36 35 47 39C53 41 57 43 61 39C64 36 67 38 71 41C75 44 81 41 87 38" stroke="#2563EB" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50 53C64 47 79 45 92 48" stroke="#1D4ED8" stroke-width="2.9" stroke-linecap="round"/>
+  <circle cx="87" cy="38" r="2" fill="#2563EB"/>
+  <g transform="translate(87 38) rotate(-42)">
+    <path d="M0 0L11 -6.2L18 -2.8L12.5 5.2L0 0Z" fill="#CBD5E1"/>
+    <path d="M0 0L12.5 5.2L18 -2.8L12 -0.2L0 0Z" fill="#64748B" opacity="0.55"/>
+    <path d="M0 0L11 -6.2L18 -2.8L12.5 5.2Z" stroke="#0F172A" stroke-width="0.9" stroke-linejoin="round"/>
+    <line x1="1.6" y1="-0.3" x2="9.5" y2="-2.2" stroke="#334155" stroke-width="1.15" stroke-linecap="round"/>
+    <circle cx="10.4" cy="-2.4" r="1.2" fill="#0F172A"/>
+    <rect x="17.2" y="-4.6" width="2.8" height="9" rx="1" fill="#64748B" transform="rotate(6 18 0)"/>
+    <path d="M20.5 -4.2L35 -7.2L31.2 4L19.5 4.4Z" fill="#0F172A"/>
+    <line x1="21.5" y1="-2.4" x2="33.2" y2="-4.8" stroke="#CBD5E1" stroke-width="0.9" stroke-linecap="round" opacity="0.6"/>
   </g>
-  <text x="118" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4" fill="#0F172A">Standard</text>
-  <text x="216" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#2563EB">eSignature</text>
+  <text x="136" y="45" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4" fill="#0F172A">Standard</text>
+  <text x="234" y="45" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#2563EB">eSignature</text>
 </svg>
