@@ -8,12 +8,12 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Approved Standard eSignature cursive "S" + bold realistic signing fountain pen:
- * - Exact approved blue cursive "S" stroke (zero left/top/bottom clipping)
- * - Larger, clearly recognizable fountain pen (long dark-navy barrel, silver grip
- *   ring & clip, sharp two-tone nib with slit & breather hole) angled at -43 deg
- *   touching directly on the "S" exit stroke at (72, 50)
- * - Tightly trimmed viewBox (10 4 106 64) so zero dead whitespace sits next to the wordmark
+ * Approved Standard eSignature cursive "S" + actively writing fountain pen:
+ * - Exact approved blue cursive "S" stroke intact
+ * - Continuous royal-blue ink trail connects directly into nib tip (76, 51) — zero gap
+ * - Wet-ink contact dot/flare right at (76, 51)
+ * - Fountain pen angled at a natural right-hand writing tilt (-38 deg)
+ * - Subtle CSS-only signing animation on load & hover (respects prefers-reduced-motion)
  */
 const SKETCH_S_PATH =
   "M38 56C46 45 56 34 63 24C69 15 63 8 54 10C45 12 44 22 51 30C59 38 73 44 71 53C68 63 46 66 29 60C13 54 12 39 23 30C34 22 50 26 54 38C57 46 55 54 57 57";
@@ -32,15 +32,15 @@ export function BrandLogoMark({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 120 120"
+        viewBox="0 0 124 124"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`shrink-0 ${className}`}
         aria-hidden="true"
         style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
-        <rect width="120" height="120" rx="28" fill="#2563EB" />
-        <g transform="translate(-3, 24)">
+        <rect width="124" height="124" rx="28" fill="#2563EB" />
+        <g transform="translate(-4, 26)">
           <path
             d={SKETCH_S_PATH}
             stroke="#FFFFFF"
@@ -51,15 +51,17 @@ export function BrandLogoMark({
             className={animated ? "se-sig-main" : undefined}
           />
           <path
-            d="M57 57Q65 56 72 50"
+            d="M57 57C64 56.5 70.5 54.5 76 51"
             stroke="#FFFFFF"
-            strokeWidth="3.6"
+            strokeWidth="3.8"
             strokeLinecap="round"
             pathLength={100}
             className={animated ? "se-sig-tail" : undefined}
           />
-          <path d="M44 61Q60 57 76 58" stroke="#BFDBFE" strokeWidth="2.4" strokeLinecap="round" />
-          <g transform="translate(72 50) rotate(-43)">
+          <path d="M44 61Q61 57.5 80 58.5" stroke="#BFDBFE" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="76" cy="51" r="2.6" fill="#DBEAFE" opacity="0.7" />
+          <circle cx="76" cy="51" r="1.7" fill="#FFFFFF" />
+          <g transform="translate(76 51) rotate(-38)">
             <path d="M0 0L14 -5.6L19 -3.2L19 3.2L14 5.6Z" fill="#FFFFFF" />
             <line x1="1.2" y1="0" x2="11.2" y2="0" stroke="#2563EB" strokeWidth="1.4" strokeLinecap="round" />
             <circle cx="12.2" cy="0" r="1.4" fill="#2563EB" />
@@ -79,13 +81,13 @@ export function BrandLogoMark({
   const nibShade = isInverse ? "#CBD5E1" : "#94A3B8";
   const collar = isInverse ? "#93C5FD" : "#64748B";
   const slit = isInverse ? "#0F172A" : "#1E293B";
-  const markWidth = Math.round(size * (106 / 64));
+  const markWidth = Math.round(size * (114 / 64));
 
   return (
     <svg
       width={markWidth}
       height={size}
-      viewBox="10 4 106 64"
+      viewBox="10 4 114 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
@@ -107,45 +109,46 @@ export function BrandLogoMark({
         pathLength={100}
         className={animated ? "se-sig-main" : undefined}
       />
-      {/* Continuous exit stroke meeting the fountain-pen nib tip directly at (72, 50) */}
+      {/* Continuous royal-blue ink trail touching the exact nib tip (76, 51) — zero white gap */}
       <path
-        d="M57 57Q65 56 72 50"
+        d="M57 57C64 56.5 70.5 54.5 76 51"
         stroke={primary}
-        strokeWidth="3.4"
+        strokeWidth="3.5"
         strokeLinecap="round"
         pathLength={100}
         className={animated ? "se-sig-tail" : undefined}
       />
-      {/* Subtle curved signature flourish underneath */}
+      {/* Subtle curved underline flourish sweeping underneath */}
       <path
-        d="M44 61Q60 57 76 58"
+        d="M44 61Q61 57.5 80 58.5"
         stroke={flourish}
         strokeWidth="2.3"
         strokeLinecap="round"
+        pathLength={100}
+        className={animated ? "se-sig-underline" : undefined}
       />
-      {/* Crisp, bold, unmistakable fountain pen angled at -43 deg actively signing */}
-      <g transform="translate(72 50) rotate(-43)">
-        {/* Two-tone sharp metallic nib */}
-        <path d="M0 0L14 -5.6L19 -3.2L19 0Z" fill={nibLight} />
-        <path d="M0 0L19 0L19 3.2L14 5.6Z" fill={nibShade} />
-        <path d="M0 0L14 -5.6L19 -3.2L19 3.2L14 5.6Z" stroke={barrel} strokeWidth="1.05" strokeLinejoin="round" />
-        {/* Center ink slit & breather hole */}
-        <line x1="1.3" y1="0" x2="11.2" y2="0" stroke={slit} strokeWidth="1.35" strokeLinecap="round" />
-        <circle cx="12.2" cy="0" r="1.4" fill={barrel} />
-        {/* Tapered grip collar / center silver band */}
-        <rect x="19.2" y="-3.8" width="3.2" height="7.6" rx="1" fill={collar} />
-        {/* Longer bold dark-navy fountain pen barrel with rounded end cap */}
-        <path
-          d="M22.8 -4.4L50 -2.6C51.8 -2.4 52.8 -1.3 52.8 0C52.8 1.3 51.8 2.4 50 2.6L22.8 4.4Z"
-          fill={barrel}
-        />
-        {/* Crisp silver band on barrel */}
-        <rect x="33.5" y="-3.7" width="2.2" height="7.4" rx="0.6" fill={nibLight} opacity="0.85" />
-        {/* Silver barrel highlight */}
-        <line x1="24.2" y1="-2" x2="47.5" y2="-0.9" stroke={nibLight} strokeWidth="0.9" strokeLinecap="round" opacity="0.55" />
-        {/* Distinct pocket clip */}
-        <line x1="36.2" y1="-5.6" x2="48.6" y2="-4.7" stroke={collar} strokeWidth="1.6" strokeLinecap="round" />
-        <circle cx="49" cy="-3.6" r="1.2" fill={collar} />
+      {/* Pen glide wrapper (subtle CSS-only micro-glide on load & hover) */}
+      <g className={animated ? "se-pen-glide" : undefined}>
+        {/* Wet-ink contact dot & soft flare locked onto exact nib tip (76, 51) */}
+        <circle cx="76" cy="51" r="2.8" fill={primary} opacity="0.28" className={animated ? "se-sig-dot" : undefined} />
+        <circle cx="76" cy="51" r="1.75" fill={primary} className={animated ? "se-sig-dot" : undefined} />
+        {/* Realistic dark-navy & silver fountain pen at natural right-hand writing tilt (-38 deg) */}
+        <g transform="translate(76 51) rotate(-38)">
+          <path d="M0 0L14 -5.6L19 -3.2L19 0Z" fill={nibLight} />
+          <path d="M0 0L19 0L19 3.2L14 5.6Z" fill={nibShade} />
+          <path d="M0 0L14 -5.6L19 -3.2L19 3.2L14 5.6Z" stroke={barrel} strokeWidth="1.05" strokeLinejoin="round" />
+          <line x1="1.3" y1="0" x2="11.2" y2="0" stroke={slit} strokeWidth="1.35" strokeLinecap="round" />
+          <circle cx="12.2" cy="0" r="1.4" fill={barrel} />
+          <rect x="19.2" y="-3.8" width="3.2" height="7.6" rx="1" fill={collar} />
+          <path
+            d="M22.8 -4.4L50 -2.6C51.8 -2.4 52.8 -1.3 52.8 0C52.8 1.3 51.8 2.4 50 2.6L22.8 4.4Z"
+            fill={barrel}
+          />
+          <rect x="33.5" y="-3.7" width="2.2" height="7.4" rx="0.6" fill={nibLight} opacity="0.85" />
+          <line x1="24.2" y1="-2" x2="47.5" y2="-0.9" stroke={nibLight} strokeWidth="0.9" strokeLinecap="round" opacity="0.55" />
+          <line x1="36.2" y1="-5.6" x2="48.6" y2="-4.7" stroke={collar} strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="49" cy="-3.6" r="1.2" fill={collar} />
+        </g>
       </g>
     </svg>
   );
@@ -172,11 +175,11 @@ export function BrandLogo({
 }: BrandLogoProps) {
   return (
     <span
-      className="se-logo-root inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+      className="se-logo-root inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
       style={{
         display: "inline-flex",
         alignItems: "center",
-        gap: "4px",
+        gap: "6px",
         width: "auto",
         height: "auto",
         background: "transparent",

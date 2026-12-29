@@ -247,3 +247,62 @@
 
 /* Use native UI fonts with proper kerning for smoother, less compressed interface text. */
 :root{--font-sans:"Segoe UI Variable","Segoe UI",Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-kerning:normal;font-optical-sizing:auto;text-rendering:optimizeLegibility}
+
+/* === BrandLogo subtle signing animation (load & hover, respects reduced motion) === */
+@keyframes seDrawStroke {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sePenMicroGlide {
+  0% {
+    transform: translate(-3.5px, 2px);
+  }
+  65% {
+    transform: translate(0.6px, -0.4px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+.se-sig-tail {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: seDrawStroke 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.se-sig-underline {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: seDrawStroke 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.se-pen-glide {
+  animation: sePenMicroGlide 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.se-logo-root:hover .se-sig-tail {
+  animation: seDrawStroke 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.se-logo-root:hover .se-pen-glide {
+  animation: sePenMicroGlide 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-sig-main,
+  .se-sig-tail,
+  .se-sig-underline,
+  .se-pen-glide,
+  .se-logo-root:hover .se-sig-tail,
+  .se-logo-root:hover .se-pen-glide {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    transform: none !important;
+  }
+}

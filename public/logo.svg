@@ -1,8 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 4 308 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 4 316 64" fill="none">
   <path d="M38 56C46 45 56 34 63 24C69 15 63 8 54 10C45 12 44 22 51 30C59 38 73 44 71 53C68 63 46 66 29 60C13 54 12 39 23 30C34 22 50 26 54 38C57 46 55 54 57 57" stroke="#2563EB" stroke-width="4.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M57 57Q65 56 72 50" stroke="#2563EB" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M44 61Q60 57 76 58" stroke="#1D4ED8" stroke-width="2.3" stroke-linecap="round"/>
-  <g transform="translate(72 50) rotate(-43)">
+  <path d="M57 57C64 56.5 70.5 54.5 76 51" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M44 61Q61 57.5 80 58.5" stroke="#1D4ED8" stroke-width="2.3" stroke-linecap="round"/>
+  <circle cx="76" cy="51" r="2.8" fill="#2563EB" opacity="0.28"/>
+  <circle cx="76" cy="51" r="1.75" fill="#2563EB"/>
+  <g transform="translate(76 51) rotate(-38)">
     <path d="M0 0L14 -5.6L19 -3.2L19 0Z" fill="#E2E8F0"/>
     <path d="M0 0L19 0L19 3.2L14 5.6Z" fill="#94A3B8"/>
     <path d="M0 0L14 -5.6L19 -3.2L19 3.2L14 5.6Z" stroke="#0F172A" stroke-width="1.05" stroke-linejoin="round"/>
@@ -15,6 +17,6 @@
     <line x1="36.2" y1="-5.6" x2="48.6" y2="-4.7" stroke="#64748B" stroke-width="1.6" stroke-linecap="round"/>
     <circle cx="49" cy="-3.6" r="1.2" fill="#64748B"/>
   </g>
-  <text x="118" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4" fill="#0F172A">Standard</text>
-  <text x="216" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#2563EB">eSignature</text>
+  <text x="126" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4" fill="#0F172A">Standard</text>
+  <text x="224" y="42" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4" fill="#2563EB">eSignature</text>
 </svg>
