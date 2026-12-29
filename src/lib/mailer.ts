@@ -16,14 +16,11 @@ export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
     .findUnique({ where: { id: "default" } })
     .catch(() => null);
 
-  let host = settings?.smtpHost || process.env.SMTP_HOST || "";
-  let port = settings?.smtpPort || Number(process.env.SMTP_PORT || 587);
-  let user = settings?.smtpUser || process.env.SMTP_USER || "";
+  let host = (settings?.smtpHost || process.env.SMTP_HOST || "").trim();
+  let port = Number(settings?.smtpPort || process.env.SMTP_PORT || 587);
+  let user = (settings?.smtpUser || process.env.SMTP_USER || "").trim();
   let pass = settings?.smtpPass || process.env.SMTP_PASS || "";
-  let from =
-    settings?.smtpFrom ||
-    process.env.SMTP_FROM ||
-    `${settings?.companyName || "Standard eSignature"} <info@standardroofs.in>`;
+  let configuredFrom = (settings?.smtpFrom || process.env.SMTP_FROM || "").trim();
 
   // Fallback: if CompanySettings & env SMTP are empty, use any active Organization's configured SMTP
   if (!host || !user || !pass) {
@@ -47,26 +44,32 @@ export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
       .catch(() => null);
 
     if (fallbackOrg) {
-      host = fallbackOrg.smtpHost;
-      port = fallbackOrg.smtpPort || 587;
-      user = fallbackOrg.smtpUser;
+      host = fallbackOrg.smtpHost.trim();
+      port = Number(fallbackOrg.smtpPort || 587);
+      user = fallbackOrg.smtpUser.trim();
       pass = fallbackOrg.smtpPass;
-      from = fallbackOrg.smtpFrom || `${fallbackOrg.name || "Standard eSignature"} <${fallbackOrg.smtpUser}>`;
+      configuredFrom = (fallbackOrg.smtpFrom || "").trim();
     }
   }
 
   if (!host || !user || !pass) {
     return {
       sent: false,
-      reason: "SMTP not configured — set SMTP_HOST/SMTP_USER/SMTP_PASS in .env or Workspace Settings.",
+      reason: "SMTP_NOT_CONFIGURED: Missing SMTP_HOST, SMTP_USER, or SMTP_PASS in env or workspace settings.",
     };
   }
+
+  // Always align the default From address with the authenticated SMTP user to avoid spoofing rejections.
+  const brandName = settings?.companyName || "Standard eSignature";
+  const from = configuredFrom || `${brandName} <${user}>`;
+  const isSecure = port === 465;
 
   try {
     const transporter = nodemailer.createTransport({
       host,
       port,
-      secure: port === 465,
+      secure: isSecure,
+      requireTLS: port === 587,
       auth: { user, pass },
       connectionTimeout: 10000,
       greetingTimeout: 10000,
@@ -90,9 +93,24 @@ export async function sendPlatformEmail(opts: SendMailOptions): Promise<{
     });
     return { sent: true };
   } catch (err) {
+    const smtpErr = err as {
+      code?: string;
+      responseCode?: number;
+      command?: string;
+      message?: string;
+    };
+    const detail = [
+      smtpErr?.code ? `code=${smtpErr.code}` : "",
+      smtpErr?.responseCode ? `responseCode=${smtpErr.responseCode}` : "",
+      smtpErr?.command ? `command=${smtpErr.command}` : "",
+      smtpErr?.message || "Failed to send SMTP email",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    console.error("SMTP_SEND_ERROR:", detail, `(host=${host} port=${port} secure=${isSecure})`);
     return {
       sent: false,
-      reason: err instanceof Error ? err.message : "Failed to send SMTP email",
+      reason: detail,
     };
   }
 }

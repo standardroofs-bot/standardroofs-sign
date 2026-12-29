@@ -8,11 +8,10 @@ interface BrandLogoMarkProps {
 }
 
 /**
- * Approved Standard eSignature hand-drawn "S" + sleek classic fountain pen signing it:
- * - Unchanged approved sketch "S" loop (zero left/top/bottom clipping)
- * - Graceful rightward ink flourish extending cleanly outside the S loop
- * - Long, slender, unmistakably recognizable fountain pen silhouette with sharp
- *   two-tone nib, slit & breather hole, silver collar, tapered barrel, and clip.
+ * Approved Standard eSignature cursive "S" + actively signing fountain pen:
+ * - Unchanged approved "S" loop (zero left/top/bottom clipping)
+ * - Nib tip touches the EXACT end point (73, 51) of the continuous ink trail
+ * - Subtle curved royal-blue signature flourish sweeps underneath
  */
 const SKETCH_S_PATH =
   "M38 56C46 45 56 34 63 24C69 15 63 8 54 10C45 12 44 22 51 30C59 38 73 44 71 53C68 63 46 66 29 60C13 54 12 39 23 30C34 22 50 26 54 38C57 46 55 54 57 57";
@@ -31,40 +30,46 @@ export function BrandLogoMark({
       <svg
         width={size}
         height={size}
-        viewBox="0 0 138 138"
+        viewBox="0 0 124 124"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`shrink-0 ${className}`}
         aria-hidden="true"
         style={{ width: size, height: size, display: "block", flexShrink: 0 }}
       >
-        <rect width="138" height="138" rx="34" fill="#2563EB" />
-        <g transform="translate(6, 33)">
+        <rect width="124" height="124" rx="30" fill="#2563EB" />
+        <g transform="translate(6, 26)">
           <path
             d={SKETCH_S_PATH}
             stroke="#FFFFFF"
-            strokeWidth="4.4"
+            strokeWidth="4.3"
             strokeLinecap="round"
             strokeLinejoin="round"
             pathLength={100}
             className={animated ? "se-sig-main" : undefined}
           />
+          {/* Continuous ink trail ending right under the pen nib tip (73, 51) */}
           <path
-            d="M57 57C67 56 76 52 86 48"
-            stroke="#BFDBFE"
-            strokeWidth="3.2"
+            d="M57 57Q66 57 73 51"
+            stroke="#FFFFFF"
+            strokeWidth="3.6"
             strokeLinecap="round"
             pathLength={100}
             className={animated ? "se-sig-tail" : undefined}
           />
-          <g transform="translate(86 48) rotate(-52)">
-            {/* Sleek tapered white fountain pen */}
-            <path d="M0 0L13 -4.5L17 -2.6L17 2.6L13 4.5Z" fill="#FFFFFF" />
-            <line x1="1.2" y1="0" x2="10.5" y2="0" stroke="#2563EB" strokeWidth="1.2" strokeLinecap="round" />
-            <circle cx="11.2" cy="0" r="1.2" fill="#2563EB" />
-            <rect x="17.5" y="-3.2" width="2.6" height="6.4" rx="1" fill="#BFDBFE" />
-            <path d="M20.6 -3.5L47 -2.1C48.5 -2 49.4 -1.1 49.4 0C49.4 1.1 48.5 2 47 2.1L20.6 3.5Z" fill="#FFFFFF" />
-            <line x1="34" y1="-4.6" x2="45.5" y2="-3.8" stroke="#DBEAFE" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Subtle curved flourish underneath */}
+          <path
+            d="M44 61Q61 57 78 58"
+            stroke="#BFDBFE"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          <g transform="translate(73 51) rotate(-48)">
+            <path d="M0 0L12 -4.4L16 -2.5L16 2.5L12 4.4Z" fill="#FFFFFF" />
+            <line x1="1.2" y1="0" x2="9.8" y2="0" stroke="#2563EB" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="10.5" cy="0" r="1.15" fill="#2563EB" />
+            <rect x="16.4" y="-3" width="2.5" height="6" rx="1" fill="#BFDBFE" />
+            <path d="M19.4 -3.3L42 -1.9C43.4 -1.8 44.2 -1 44.2 0C44.2 1 43.4 1.8 42 1.9L19.4 3.3Z" fill="#FFFFFF" />
           </g>
         </g>
       </svg>
@@ -72,19 +77,19 @@ export function BrandLogoMark({
   }
 
   const primary = isInverse ? "#60A5FA" : "#2563EB";
-  const tail = isInverse ? "#93C5FD" : "#1D4ED8";
+  const flourish = isInverse ? "#93C5FD" : "#1D4ED8";
   const barrel = isInverse ? "#FFFFFF" : "#0F172A";
   const nibLight = isInverse ? "#F8FAFC" : "#E2E8F0";
   const nibShade = isInverse ? "#CBD5E1" : "#94A3B8";
   const collar = isInverse ? "#93C5FD" : "#64748B";
   const slit = isInverse ? "#0F172A" : "#1E293B";
-  const markWidth = Math.round(size * (134 / 74));
+  const markWidth = Math.round(size * (124 / 76));
 
   return (
     <svg
       width={markWidth}
       height={size}
-      viewBox="0 0 134 74"
+      viewBox="0 0 124 76"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 ${className}`}
@@ -97,7 +102,7 @@ export function BrandLogoMark({
         overflow: "visible",
       }}
     >
-      {/* Approved exact sketch S — untouched, zero clipping */}
+      {/* Approved exact cursive S — untouched, zero clipping */}
       <path
         d={SKETCH_S_PATH}
         stroke={primary}
@@ -107,44 +112,37 @@ export function BrandLogoMark({
         pathLength={100}
         className={animated ? "se-sig-main" : undefined}
       />
-      {/* Graceful rightward ink trail leading cleanly out to the pen nib */}
+      {/* Continuous exit stroke meeting the pen nib tip directly at (73, 51) */}
       <path
-        d="M57 57C67 56 76 52 86 48"
-        stroke={tail}
-        strokeWidth="2.9"
+        d="M57 57Q66 57 73 51"
+        stroke={primary}
+        strokeWidth="3.3"
         strokeLinecap="round"
         pathLength={100}
         className={animated ? "se-sig-tail" : undefined}
       />
-      {/* Tiny blue ink dot right at the nib tip */}
-      <circle
-        cx="86"
-        cy="48"
-        r="1.9"
-        fill={primary}
-        className={animated ? "se-sig-dot" : undefined}
+      {/* Subtle curved signature flourish sweeping underneath */}
+      <path
+        d="M44 61Q61 57 78 58"
+        stroke={flourish}
+        strokeWidth="2.3"
+        strokeLinecap="round"
       />
-      {/* Sleek classic fountain pen angled upward-right, unmistakably signing */}
-      <g transform="translate(86 48) rotate(-52)">
-        {/* Two-tone triangular nib */}
-        <path d="M0 0L13 -4.6L17 -2.7L17 0Z" fill={nibLight} />
-        <path d="M0 0L17 0L17 2.7L13 4.6Z" fill={nibShade} />
-        <path d="M0 0L13 -4.6L17 -2.7L17 2.7L13 4.6Z" stroke={barrel} strokeWidth="0.95" strokeLinejoin="round" />
-        {/* Crisp center ink slit & breather hole */}
-        <line x1="1.2" y1="0" x2="10.2" y2="0" stroke={slit} strokeWidth="1.15" strokeLinecap="round" />
-        <circle cx="11.2" cy="0" r="1.2" fill={barrel} />
-        {/* Metallic grip ring / collar */}
-        <rect x="17.4" y="-3.3" width="2.6" height="6.6" rx="1" fill={collar} />
-        {/* Long slender tapered dark-navy fountain pen barrel with rounded end cap */}
+      {/* Sleek tapered fountain pen nib touching (73, 51) directly */}
+      <g transform="translate(73 51) rotate(-48)">
+        <path d="M0 0L12 -4.4L16 -2.5L16 0Z" fill={nibLight} />
+        <path d="M0 0L16 0L16 2.5L12 4.4Z" fill={nibShade} />
+        <path d="M0 0L12 -4.4L16 -2.5L16 2.5L12 4.4Z" stroke={barrel} strokeWidth="0.9" strokeLinejoin="round" />
+        <line x1="1.2" y1="0" x2="9.8" y2="0" stroke={slit} strokeWidth="1.15" strokeLinecap="round" />
+        <circle cx="10.5" cy="0" r="1.15" fill={barrel} />
+        <rect x="16.4" y="-3" width="2.5" height="6" rx="1" fill={collar} />
         <path
-          d="M20.5 -3.6L47 -2.1C48.6 -2 49.6 -1.1 49.6 0C49.6 1.1 48.6 2 47 2.1L20.5 3.6Z"
+          d="M19.4 -3.3L42 -1.9C43.4 -1.8 44.2 -1 44.2 0C44.2 1 43.4 1.8 42 1.9L19.4 3.3Z"
           fill={barrel}
         />
-        {/* Crisp silver highlight strip along barrel */}
-        <line x1="22.5" y1="-1.5" x2="44.5" y2="-0.7" stroke={nibLight} strokeWidth="0.8" strokeLinecap="round" opacity="0.55" />
-        {/* Subtle fountain pen pocket clip */}
-        <line x1="34.5" y1="-4.9" x2="45.8" y2="-4.1" stroke={collar} strokeWidth="1.5" strokeLinecap="round" />
-        <circle cx="46.2" cy="-3.2" r="1.05" fill={collar} />
+        <line x1="21" y1="-1.4" x2="39.5" y2="-0.6" stroke={nibLight} strokeWidth="0.75" strokeLinecap="round" opacity="0.55" />
+        <line x1="30.5" y1="-4.5" x2="40.5" y2="-3.8" stroke={collar} strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="40.9" cy="-3" r="1" fill={collar} />
       </g>
     </svg>
   );
