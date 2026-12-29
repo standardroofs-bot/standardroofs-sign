@@ -1,16 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 136" fill="none">
-  <rect width="136" height="136" rx="32" fill="#2563EB"/>
-  <g transform="translate(8, 30)">
-    <path d="M46 18C49 11 38 9 33 16C28 22 33 30 39 36C46 44 46 55 35 58C23 61 14 52 19 43C23 34 36 35 47 39C53 41 57 43 61 39C64 36 67 38 71 41C75 44 81 41 87 38" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M50 53C64 47 79 45 92 48" stroke="#BFDBFE" stroke-width="3.2" stroke-linecap="round"/>
-    <circle cx="87" cy="38" r="2.2" fill="#DBEAFE"/>
-    <g transform="translate(87 38) rotate(-42)">
-      <path d="M0 0L11 -6.2L18 -2.8L12.5 5.2L0 0Z" fill="#FFFFFF"/>
-      <path d="M0 0L12.5 5.2L18 -2.8L12 -0.2L0 0Z" fill="#DBEAFE"/>
-      <line x1="1.6" y1="-0.3" x2="9.5" y2="-2.2" stroke="#2563EB" stroke-width="1.2" stroke-linecap="round"/>
-      <circle cx="10.4" cy="-2.4" r="1.2" fill="#2563EB"/>
-      <rect x="17.2" y="-4.6" width="2.8" height="9" rx="1" fill="#BFDBFE" transform="rotate(6 18 0)"/>
-      <path d="M20.5 -4.2L34 -7L30.5 3.8L19.5 4.4Z" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 116" fill="none">
+  <rect width="116" height="116" rx="28" fill="#2563EB"/>
+  <g transform="translate(8, 22)">
+    <path d="M38 56C46 45 56 34 63 24C69 15 63 8 54 10C45 12 44 22 51 30C59 38 73 44 71 53C68 63 46 66 29 60C13 54 12 39 23 30C34 22 50 26 54 38C57 46 55 54 57 57" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57 57C61 56 64 54 67 52" stroke="#BFDBFE" stroke-width="3.2" stroke-linecap="round"/>
+    <g transform="translate(67 52) rotate(-42)">
+      <path d="M0 0L10 -5.6L16.5 -2.5L11.5 4.8L0 0Z" fill="#FFFFFF"/>
+      <path d="M0 0L11.5 4.8L16.5 -2.5L11 -0.1L0 0Z" fill="#DBEAFE"/>
+      <line x1="1.5" y1="-0.3" x2="8.8" y2="-2" stroke="#2563EB" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="9.6" cy="-2.2" r="1.1" fill="#2563EB"/>
+      <rect x="15.8" y="-4.1" width="2.5" height="8" rx="1" fill="#BFDBFE" transform="rotate(6 17 0)"/>
+      <path d="M18.8 -3.7L30 -6.2L27 3.4L18 3.9Z" fill="#FFFFFF"/>
     </g>
   </g>
 </svg>
