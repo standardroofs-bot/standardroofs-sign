@@ -101,27 +101,89 @@ export const extendedPages: Record<string, {
     primaryHref: "/contact", primaryLabel: "Request the demo", secondaryHref: "/pricing", secondaryLabel: "Review pricing",
   },
   privacy: {
-    eyebrow: "Privacy notice · implementation draft",
-    title: "Privacy should be clear at every signing step.",
-    introduction: "This draft describes the product data flows visible in the current application. It is not a final Privacy Policy and must be reviewed by qualified counsel and the service operator before public release.",
+    eyebrow: "Privacy Policy · Version 1.0 · Last updated: December 30, 2026",
+    title: "Your agreements and signing data stay protected.",
+    introduction:
+      "This Privacy Policy explains how Standard eSignature collects, uses, stores, and protects personal data in accordance with the Digital Personal Data Protection Act, 2023 (DPDP Act 2023) and applicable Indian law.",
     sections: [
-      { title: "Information in a signing request", description: "Senders may store document files, signer names and contact details, request fields, event history and selected verification evidence.", points: ["Uploaded and signed documents", "Signer-provided name and contact details", "Selfie or location evidence when required and permitted"] },
-      { title: "Why the product uses it", description: "The application processes this information to route signature requests, display status and prepare a signed PDF and audit record.", points: ["Deliver the signing link", "Record request and signer actions", "Provide the completed document to the workspace"] },
-      { title: "Review before publication", description: "A final notice must identify the legal operator, retention schedule, processors, user rights, cross-border transfers, deletion process and contact details.", points: ["Confirm actual production data locations", "Name service providers and retention periods", "Provide a verified privacy contact and rights process"], status: "Legal review required" },
+      {
+        title: "Data we collect & purpose",
+        description:
+          "We process only the data required to deliver electronic signature requests, verify signers with consent, maintain audit trails, and manage workspace billing.",
+        points: [
+          "Account data: name, verified email, phone number, workspace name, and optional GSTIN/billing address",
+          "Document & signer data: uploaded PDFs, recipient contact details, signatures, timestamps, IP addresses, and optional consent-based selfie or GPS location",
+          "Usage & security logs: login history, API/webhook delivery status, and anti-abuse rate-limit telemetry",
+        ],
+      },
+      {
+        title: "Data retention & deletion",
+        description:
+          "Workspace owners control their documents and can export or request permanent deletion of workspace data at any time. Security and billing records are retained as required by Indian tax and statutory law.",
+        points: [
+          "Active documents remain accessible while your workspace is open or per your configured retention settings",
+          "Deleted templates and temporary upload tokens are removed from active storage promptly",
+          "Tax invoices and payment ledger entries are retained for statutory compliance periods",
+        ],
+      },
+      {
+        title: "Your rights & Grievance Officer (DPDP Act 2023)",
+        description:
+          "Under the DPDP Act 2023, you may access, correct, export, or request erasure of your personal data, or withdraw consent for optional processing.",
+        points: [
+          "Grievance Officer: Standard eSignature Privacy Team",
+          "Email: info@standardesignature.com · Phone / WhatsApp: +91 96864 75787",
+          "Response window: acknowledgement within 48 hours; resolution within 15 business days",
+        ],
+      },
     ],
-    primaryHref: "/contact", primaryLabel: "Ask about privacy", secondaryHref: "/security", secondaryLabel: "Review security details",
-    note: "This is an implementation draft, not legal advice or a complete notice. Do not publish as a final policy until the responsible company confirms and counsel reviews it.",
+    primaryHref: "/contact",
+    primaryLabel: "Contact Privacy Team",
+    secondaryHref: "/security",
+    secondaryLabel: "Review Security",
+    note: "Standard eSignature never sells personal data to third parties or uses customer agreements to train public AI models.",
   },
   terms: {
-    eyebrow: "Terms of service · implementation draft",
-    title: "Use signing workflows with clear responsibilities.",
-    introduction: "This draft outlines topics that the service terms must cover. It is not a binding agreement and is not ready for acceptance or production publication.",
+    eyebrow: "Terms of Service · Version 1.0 · Last updated: December 30, 2026",
+    title: "Clear terms for secure electronic signing.",
+    introduction:
+      "These Terms of Service govern your access to Standard eSignature, including our web application, signing links, REST API, and webhooks.",
     sections: [
-      { title: "Account and workspace responsibilities", description: "Final terms need to explain account access, authorized users, organization administration and how customers protect signer links and credentials.", points: ["Account eligibility and accurate details", "Workspace administrator responsibilities", "Reporting suspected account misuse"] },
-      { title: "Documents, signatures and records", description: "The product is a standard electronic-signature workflow and must not be described as UIDAI Aadhaar eSign or a qualified signature service.", points: ["Customer responsibility for documents and recipients", "Limits of identity and consent evidence", "Record export, retention and deletion"] },
-      { title: "Commercial, privacy and service terms", description: "The operating company must supply approved payment, renewal, refund, availability, support, liability, termination and dispute-resolution clauses.", points: ["Accurate company identity and address", "Plan, renewal and cancellation rules", "Governing law and dispute process"], status: "Legal review required" },
+      {
+        title: "Accounts, workspaces & lawful use",
+        description:
+          "You are responsible for safeguarding account credentials, workspace member permissions, and ensuring you have authority to send documents to recipients.",
+        points: [
+          "Provide accurate account and billing information and keep passwords confidential",
+          "Do not send spam, phishing links, unlawful content, or documents requiring excluded notarization",
+          "Standard eSignature provides electronic signatures supported by Section 10A of the IT Act, 2000; it is not UIDAI Aadhaar eSign unless explicitly enabled via a licensed ESP",
+        ],
+      },
+      {
+        title: "Billing, refunds & cancellation",
+        description:
+          "Paid subscriptions renew automatically on the selected monthly or annual cycle unless cancelled before the renewal date. Taxes/GST are shown where applicable.",
+        points: [
+          "You may downgrade or cancel your subscription anytime from Settings → Plan & Billing",
+          "Duplicate or erroneous charges are refunded within 7–10 business days after verification",
+          "Unused monthly document credits do not roll over unless explicitly included in a top-up pack",
+        ],
+      },
+      {
+        title: "Security, availability & governing law",
+        description:
+          "We maintain industry-standard encryption, tenant isolation, and SHA-256 document hashing to protect completed agreements.",
+        points: [
+          "Report suspected phishing or unauthorized signing links immediately to info@standardesignature.com",
+          "These terms are governed by the laws of India, with exclusive jurisdiction in the competent courts of Tamil Nadu, India",
+          "This platform does not provide legal advice; consult qualified counsel for jurisdiction-specific document validity requirements",
+        ],
+      },
     ],
-    primaryHref: "/contact", primaryLabel: "Contact the team", secondaryHref: "/pricing", secondaryLabel: "Review plan details",
-    note: "These are drafting notes only, not contract terms. Do not accept or rely on them until qualified counsel approves the final agreement.",
+    primaryHref: "/contact",
+    primaryLabel: "Contact Support",
+    secondaryHref: "/pricing",
+    secondaryLabel: "Review Plans",
+    note: "Support: info@standardesignature.com · +91 96864 75787 (Mon–Sat, 9:30 AM – 6:30 PM IST).",
   },
 };

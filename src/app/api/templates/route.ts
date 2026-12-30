@@ -12,6 +12,7 @@ import {
   convertSpreadsheetToPdf,
 } from "@/lib/convertToPdf";
 import { ROLE_COLORS } from "@/lib/types";
+import { sanitizeDbError } from "@/lib/db-error";
 
 const MAX_TEMPLATE_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_SPREADSHEET_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -248,6 +249,12 @@ export async function POST(req: Request) {
 
     const org = await prisma.organization.findUnique({
       where: { id: user.activeOrg.id },
+      select: {
+        id: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
+        storageQuotaBytes: true,
+      },
     });
     const currentUsed = org?.storageUsedBytes ?? BigInt(0);
     const storageLimit = org?.storageLimitBytes ?? org?.storageQuotaBytes ?? BigInt(1073741824);
@@ -341,13 +348,16 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ template }, { status: 201 });
   } catch (err) {
+    // REQ-OWN-10 / T2: Never expose raw Prisma/ORM errors to end users.
+    const errObj = err as { code?: string; name?: string } | null;
+    if (errObj?.code?.startsWith("P") || errObj?.name?.includes("Prisma")) {
+      const safe = sanitizeDbError(err, { route: "POST /api/templates", orgId: user.activeOrg?.id });
+      return NextResponse.json({ error: safe.message, code: safe.code }, { status: safe.status });
+    }
     console.error("Create template error:", err);
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Could not process PDF file. Ensure it is a valid PDF.",
+        error: "Could not process PDF file. Please ensure it is a valid, uncorrupted PDF under 25 MB.",
       },
       { status: 400 }
     );

@@ -185,7 +185,7 @@ function IndustryPacketScene({ label, reduce }: { label?: string; reduce: boolea
         className="absolute -right-8 top-24 flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-2 text-[11px] font-bold text-emerald-700 shadow-[0_14px_28px_rgba(16,185,129,0.2)]"
         style={{ transform: "translateZ(80px)" }}
       >
-        <MapPin size={13} className="text-emerald-600" /> GPS Pin Verified
+        <MapPin size={13} className="text-emerald-600" /> GPS location captured with signer consent
       </motion.div>
 
       <motion.div

@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { PLANS, PlanTier } from "@/lib/plans";
+import { getOrgTrackingId, getUserTrackingId } from "@/lib/tracking-id";
 import { isPlatformSuperAdmin } from "@/lib/organization-access";
 
 // Security Gate: Super Admin only
@@ -36,9 +37,25 @@ export async function GET() {
     prisma.signatureRequest.count({ where: { status: "COMPLETED" } }),
     prisma.organization.findMany({
       orderBy: { createdAt: "desc" },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        email: true,
+        phone: true,
+        accountType: true,
+        status: true,
+        planTier: true,
+        monthlyDocLimit: true,
+        docsSentThisMonth: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
+        isEnterpriseDedicated: true,
+        adminNotes: true,
+        createdAt: true,
         memberships: {
-          include: {
+          select: {
+            role: true,
             user: { select: { id: true, name: true, email: true, role: true, title: true } },
           },
         },
@@ -79,6 +96,7 @@ export async function GET() {
 
     return {
       id: org.id,
+      trackingId: getOrgTrackingId(org.id),
       name: org.name,
       slug: org.slug,
       email: org.email,
@@ -106,6 +124,7 @@ export async function GET() {
       owner: ownerMembership ? {
         name: ownerMembership.user.name,
         email: ownerMembership.user.email,
+        trackingId: getUserTrackingId(ownerMembership.user.id),
       } : null,
       createdAt: org.createdAt.toISOString(),
     };

@@ -9,6 +9,7 @@ import {
   creditBalancesAfterSend,
   hasEnoughDocumentCredits,
 } from "@/lib/credit-ledger";
+import { sanitizeDbError } from "@/lib/db-error";
 
 export async function GET(req: Request) {
   const user = await getSessionUser();
@@ -70,6 +71,20 @@ export async function POST(req: Request) {
 
     const org = await prisma.organization.findUnique({
       where: { id: user.activeOrg.id },
+      select: {
+        id: true,
+        name: true,
+        status: true,
+        planTier: true,
+        creditBalance: true,
+        docsSentThisMonth: true,
+        monthlyDocLimit: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
+        storageQuotaBytes: true,
+        billingCycleResetAt: true,
+        createdAt: true,
+      },
     });
     if (!org) {
       return NextResponse.json({ error: "Organization not found." }, { status: 404 });
@@ -465,9 +480,10 @@ export async function POST(req: Request) {
         console.error("Credit reservation refund failed:", refundError);
       }
     }
+    const safe = sanitizeDbError(err, { route: "POST /api/requests", orgId: user.activeOrg?.id });
     return NextResponse.json(
-      { error: "Failed to create signature request." },
-      { status: 500 }
+      { error: safe.message, code: safe.code },
+      { status: safe.status }
     );
   }
 }

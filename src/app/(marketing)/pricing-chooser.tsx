@@ -217,7 +217,7 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
               ? "Standard: $72 / year · Business: $216 / year."
               : "Standard: $6 / month · Business: $18 / month (up to 10 users)."
             : billing === "yearly"
-              ? "Standard: ₹5,988 / year · Business: ₹17,988 / year."
+              ? "Standard: ₹4,790 / year · Business: ₹14,390 / year."
               : "Standard: ₹499 / month · Business: ₹1,499 / month (up to 10 users)."}
         </p>
       </div>
@@ -283,11 +283,11 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                   {p.name === "Standard"
                     ? yearly
                       ? "₹499 × 12 billed annually"
-                      : "Or ₹5,988 billed yearly"
+                      : "Or ₹4,790 billed yearly (save 20%)"
                     : p.name === "Business"
                     ? yearly
                       ? "₹1,499 × 12 billed annually · Up to 10 users"
-                      : "Or ₹17,988 billed yearly · Up to 10 users"
+                      : "Or ₹14,390 billed yearly · Up to 15 users"
                     : p.name === "Personal"
                     ? "No card required"
                     : "White labelling & dedicated support"}

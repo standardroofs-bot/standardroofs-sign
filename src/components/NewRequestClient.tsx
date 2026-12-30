@@ -527,7 +527,7 @@ export default function NewRequestClient({
               rows={5}
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
-              placeholder={`Karthik R, +919876543210, karthik@gmail.com\nSuresh K, +919842211223\nAnitha M, anitha@standardroofs.in`}
+              placeholder={`Karthik R, +919876543210, karthik@example.com\nSuresh K, +919842211223\nAnitha M, anitha@example.com`}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
             />
             <div className="text-[11px] text-slate-500">

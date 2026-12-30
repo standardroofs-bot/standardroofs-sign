@@ -17,7 +17,17 @@ export async function POST(
   }
 
   const { id } = await context.params;
-  const org = await prisma.organization.findUnique({ where: { id } });
+  const org = await prisma.organization.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      planTier: true,
+      status: true,
+      creditBalance: true,
+      createdAt: true,
+    },
+  });
   if (!org) {
     return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
   }
@@ -33,17 +43,13 @@ export async function POST(
 
   if (action === "extend_trial") {
     const days = Math.max(1, Math.min(365, Number(body.days || 14)));
-    const base =
-      org.trialEndsAt && org.trialEndsAt.getTime() > Date.now()
-        ? org.trialEndsAt
-        : new Date();
+    const base = new Date();
     const newEnds = new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
     const updated = await prisma.organization.update({
       where: { id: org.id },
       data: {
-        trialStartedAt: org.trialStartedAt || new Date(),
+        trialStartedAt: org.createdAt || new Date(),
         trialEndsAt: newEnds,
-        // Keep createdAt untouched; trialEndsAt tracks explicit owner extension
       },
       select: { id: true, trialEndsAt: true },
     });
@@ -68,7 +74,7 @@ export async function POST(
         trialEndsAt:
           plan.id === "FREE"
             ? new Date(Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000)
-            : org.trialEndsAt,
+            : undefined,
       },
       select: { id: true, planTier: true, subscriptionEndsAt: true },
     });

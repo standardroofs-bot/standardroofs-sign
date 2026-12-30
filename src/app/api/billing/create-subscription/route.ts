@@ -75,7 +75,7 @@ export async function POST(req: Request) {
       if (targetPlan.contactOnly || targetPlan.priceInr === null || targetPlan.priceInr <= 0) {
         return NextResponse.json({ error: "This plan requires a pricing discussion and cannot be checked out online." }, { status: 400 });
       }
-      amountInr = billingCycle === "yearly" ? targetPlan.priceInr * 12 : targetPlan.priceInr;
+      amountInr = billingCycle === "yearly" ? (targetPlan.yearlyPriceInr ?? targetPlan.priceInr * 12) : targetPlan.priceInr;
       label = `${targetPlan.name} (${billingCycle === "yearly" ? "Annual" : "Monthly"})`;
     }
 
