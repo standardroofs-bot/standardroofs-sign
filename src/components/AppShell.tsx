@@ -412,7 +412,7 @@ export default function AppShell({ user, children }: AppShellProps) {
                 {!collapsed && (
                   <div className="min-w-0">
                     <div className="text-[11px] font-bold leading-tight text-white">
-                      {creditBalance} {creditBalance === 1 ? "credit" : "credits"} left
+                      {getPlanConfig(user.activeOrg?.planTier).name} · {creditBalance} {creditBalance === 1 ? "credit" : "credits"}
                     </div>
                     <div className="text-[10px] font-medium text-blue-300 truncate">
                       Manage plan &amp; billing

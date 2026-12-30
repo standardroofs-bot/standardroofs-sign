@@ -19,12 +19,14 @@ import {
   KeyRound,
   Copy,
   Check,
+  LifeBuoy,
 } from "lucide-react";
 import BillingPanel from "@/components/BillingPanel";
+import SupportTicketPanel from "@/components/SupportTicketPanel";
 import { PhoneInput } from "@/components/PhoneInput";
 import { formatE164, parseE164 } from "@/lib/countries";
 
-type SettingsTab = "profile" | "security" | "notifications" | "billing" | "workspace";
+type SettingsTab = "profile" | "security" | "notifications" | "billing" | "support" | "workspace";
 
 interface AccountProfilePanelProps {
   initialProfile: {
@@ -69,8 +71,8 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
   const searchParams = useSearchParams();
   const urlTab = searchParams.get("tab") as SettingsTab | null;
   const validTabs: SettingsTab[] = workspaceContent
-    ? ["profile", "security", "notifications", "billing", "workspace"]
-    : ["profile", "security", "notifications", "billing"];
+    ? ["profile", "security", "notifications", "billing", "support", "workspace"]
+    : ["profile", "security", "notifications", "billing", "support"];
 
   const [tab, setTab] = useState<SettingsTab>(
     urlTab && validTabs.includes(urlTab) ? urlTab : "profile"
@@ -330,6 +332,7 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
     { id: "security", label: "Security & OTP", icon: Lock },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "billing", label: "Plan & Billing", icon: CreditCard },
+    { id: "support", label: "Help & Support", icon: LifeBuoy },
     ...(workspaceContent ? [{ id: "workspace" as const, label: "Workspace & Team", icon: Building2 }] : []),
   ];
 
@@ -773,6 +776,11 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
       {/* Tab 4: Plan, Credits & Billing */}
       {tab === "billing" && (
         <BillingPanel canManageBilling={initialProfile.canManageBilling} />
+      )}
+
+      {/* Tab 4b: Customer In-App Help & Support Tickets (D23 / REQ-ADD-18) */}
+      {tab === "support" && (
+        <SupportTicketPanel />
       )}
 
       {/* Tab 5: Workspace & Team (unified inside the single Settings card) */}
