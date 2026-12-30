@@ -214,11 +214,11 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
         <p className="text-xs font-medium text-slate-500">
           {currency === "USD"
             ? billing === "yearly"
-              ? "Standard: $72 / year · Business: $216 / year."
-              : "Standard: $6 / month · Business: $18 / month (up to 10 users)."
+              ? "Approx. Standard: $58 / year · Business: $173 / year (billed in INR via Razorpay)."
+              : "Approx. Standard: $6 / month · Business: $18 / month (up to 15 users, billed in INR)."
             : billing === "yearly"
-              ? "Standard: ₹4,790 / year · Business: ₹14,390 / year."
-              : "Standard: ₹499 / month · Business: ₹1,499 / month (up to 10 users)."}
+              ? "Standard: ₹4,790 / year (save 20%) · Business: ₹14,390 / year (save 20%). 1 doc = 1 envelope sent."
+              : "Standard: ₹499 / month · Business: ₹1,499 / month (up to 15 users). 1 doc = 1 envelope sent."}
         </p>
       </div>
 

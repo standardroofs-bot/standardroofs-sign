@@ -278,9 +278,9 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
             <div className="v4-footer-col">
               <b>Platform</b>
-              <Link href="/how-it-works">Signing studio</Link>
+              <Link href="/how-it-works">How it works</Link>
               <Link href="/features">Product overview</Link>
-              <Link href="/products/document-editor">Capabilities</Link>
+              <Link href="/products/document-editor">Document editor</Link>
               <Link href="/pricing">Pricing</Link>
             </div>
 
@@ -297,6 +297,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               <b>Resources</b>
               <Link href="/integrations">Integrations</Link>
               <Link href="/developers">Developers</Link>
+              <Link href="/legal-validity">Legal validity (IT Act)</Link>
               <Link href="/trust">Trust center</Link>
               <Link href="/help">Help &amp; FAQs</Link>
             </div>
@@ -312,11 +313,13 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
           <div className="v4-footer-bottom">
             <div className="v4-footer-meta">
-              <span>© {new Date().getFullYear()} Standard eSignature · Built for global business</span>
+              <span>© {new Date().getFullYear()} Standard eSignature · India-first global e-signing · info@standardesignature.com · +91 96864 75787</span>
             </div>
             <div className="v4-footer-legal-links">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
+              <Link href="/refunds">Refunds</Link>
+              <Link href="/retention">Retention</Link>
               <Link href="/security">Security</Link>
             </div>
           </div>

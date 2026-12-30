@@ -71,6 +71,7 @@ export default function TemplatesClient({
   const router = useRouter();
   const [templates, setTemplates] = useState<TemplateItem[]>(initialTemplates);
   const [activeTab, setActiveTab] = useState<"templates" | "signforms">(initialTab);
+  const [enabledSignForms, setEnabledSignForms] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState("");
   const [showCreate, setShowCreate] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -730,19 +731,42 @@ export default function TemplatesClient({
                           <Send className="w-3 h-3" />
                           Use
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => void copyShareLink(t.id)}
-                          title="Copy reusable SignForm link"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
-                        >
-                          {copiedId === t.id ? (
-                            <Check className="w-3 h-3 text-emerald-600" />
-                          ) : (
-                            <Copy className="w-3 h-3" />
-                          )}
-                          Link
-                        </button>
+                        {activeTab === "signforms" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEnabledSignForms((prev) => ({
+                                  ...prev,
+                                  [t.id]: !prev[t.id],
+                                }))
+                              }
+                              title="Toggle public SignForm link (opt-in)"
+                              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer ${
+                                enabledSignForms[t.id]
+                                  ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                  : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                              }`}
+                            >
+                              {enabledSignForms[t.id] ? "Public ON" : "Public OFF"}
+                            </button>
+                            {enabledSignForms[t.id] && (
+                              <button
+                                type="button"
+                                onClick={() => void copyShareLink(t.id)}
+                                title="Copy reusable SignForm link"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
+                              >
+                                {copiedId === t.id ? (
+                                  <Check className="w-3 h-3 text-emerald-600" />
+                                ) : (
+                                  <Copy className="w-3 h-3" />
+                                )}
+                                Link
+                              </button>
+                            )}
+                          </>
+                        )}
                         <Link
                           href={`/templates/${t.id}`}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold"

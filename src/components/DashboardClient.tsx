@@ -325,6 +325,13 @@ export default function DashboardClient({
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Link
+              href="/templates/create"
+              className="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 text-xs font-bold transition shadow-2xs flex items-center gap-1.5"
+            >
+              <FileText className="w-4 h-4 text-emerald-600" />
+              <span>Upload &amp; Send</span>
+            </Link>
+            <Link
               href="/templates"
               className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs flex items-center gap-1.5"
             >

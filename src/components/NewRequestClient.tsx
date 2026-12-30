@@ -515,14 +515,58 @@ export default function NewRequestClient({
             ))}
           </div>
         ) : (
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
-              Paste Recipients (one per line:{" "}
-              <code className="font-mono bg-slate-100 px-1 rounded">
-                Name, +919876543210, email@domain.com
-              </code>
-              )
-            </label>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-slate-700">
+                Recipients (paste or upload CSV:{" "}
+                <code className="font-mono bg-slate-100 px-1 rounded">
+                  Name, +919876543210, email@example.com
+                </code>
+                )
+              </label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const csv =
+                      "name,phone,email\nKarthik R,+919876543210,karthik@example.com\nAnitha M,+919842211223,anitha@example.com\n";
+                    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "bulk-recipients-template.csv";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                >
+                  Download CSV Template
+                </button>
+                <label className="px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-700 cursor-pointer">
+                  Upload CSV
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const text = String(reader.result || "")
+                          .split(/\r?\n/)
+                          .filter((l, idx) => idx > 0 || !/^name\s*[,;]/i.test(l.trim()))
+                          .filter((l) => l.trim().length > 0)
+                          .join("\n");
+                        setBulkText(text);
+                      };
+                      reader.readAsText(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
             <textarea
               rows={5}
               value={bulkText}
@@ -530,8 +574,25 @@ export default function NewRequestClient({
               placeholder={`Karthik R, +919876543210, karthik@example.com\nSuresh K, +919842211223\nAnitha M, anitha@example.com`}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
             />
+            {bulkText.trim() && (() => {
+              const rows = bulkText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+              const parsed = parseBulkText();
+              const invalidCount = Math.max(0, rows.length - parsed.length);
+              return (
+                <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                  <span className="font-semibold text-emerald-700">
+                    {parsed.length} valid recipient{parsed.length === 1 ? "" : "s"} ready
+                  </span>
+                  {invalidCount > 0 && (
+                    <span className="font-semibold text-rose-600">
+                      {invalidCount} invalid row{invalidCount === 1 ? "" : "s"} skipped (need name + phone or email)
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
             <div className="text-[11px] text-slate-500">
-              Each person gets their own private document copy &amp; tracking record.
+              Each valid recipient gets their own private document copy &amp; tracking record.
             </div>
           </div>
         )}

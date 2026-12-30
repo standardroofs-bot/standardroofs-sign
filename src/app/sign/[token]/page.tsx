@@ -600,6 +600,31 @@ export default function SignDocumentPage({
           </div>
         )}
 
+        {canAct && (
+          <div
+            className="px-4 py-3 rounded-xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700"
+            role="status"
+          >
+            <div className="flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-slate-900">Anti-phishing check:</strong> Sent by{" "}
+                <strong className="text-slate-900">{data.company.name}</strong> for{" "}
+                <strong className="text-slate-900">{data.request.title}</strong>. Never pay money,
+                share OTPs for banking, or enter card/UPI PINs on a signing link.
+              </span>
+            </div>
+            <a
+              href={`mailto:info@standardesignature.com?subject=${encodeURIComponent(
+                `Report suspicious signing link: ${data.request.id}`
+              )}`}
+              className="shrink-0 font-semibold text-rose-700 hover:underline whitespace-nowrap"
+            >
+              Report abuse
+            </a>
+          </div>
+        )}
+
         {canAct && data.request.expiresAt && (
           <div className="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-600">
             <span className="flex items-center gap-1.5 font-medium">
