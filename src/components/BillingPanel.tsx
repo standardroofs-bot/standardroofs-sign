@@ -327,6 +327,18 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
             </div>
           )}
 
+          {!data.isSuperAdmin && data.usage.creditBalance <= 5 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+              <div className="flex items-center gap-2">
+                <AlertCircle size={16} className="shrink-0 text-amber-600" />
+                <span>
+                  <strong>Low credits alert:</strong> Only <strong>{data.usage.creditBalance}</strong>{" "}
+                  document credit{data.usage.creditBalance === 1 ? "" : "s"} remaining. Top up below or upgrade to avoid send interruptions.
+                </span>
+              </div>
+            </div>
+          )}
+
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Plan</div>

@@ -44,6 +44,7 @@ export default function DriveClient({
   files,
 }: DriveClientProps) {
   const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState<"ALL" | "TEMPLATE" | "ORIGINAL" | "SIGNED">("ALL");
   const currentTier = planTier.toUpperCase();
   const used = Number(usedBytes);
   const quota = Math.max(1, Number(storageLimitBytes));
@@ -51,9 +52,13 @@ export default function DriveClient({
   const docPct =
     monthlyDocLimit === -1 ? 0 : Math.min(100, (docsSentThisMonth / Math.max(1, monthlyDocLimit)) * 100);
 
-  const filtered = files.filter((f) =>
-    search.trim() ? f.name.toLowerCase().includes(search.trim().toLowerCase()) : true
-  );
+  const filtered = files.filter((f) => {
+    const matchesKind = kindFilter === "ALL" || f.kind === kindFilter;
+    const matchesSearch = search.trim()
+      ? f.name.toLowerCase().includes(search.trim().toLowerCase())
+      : true;
+    return matchesKind && matchesSearch;
+  });
 
   return (
     <div className="space-y-6">
@@ -186,10 +191,26 @@ export default function DriveClient({
 
       {/* File Browser & PDF Downloader */}
       <div className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-xs">
-        <div className="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
-          <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
-            <Layers className="w-4 h-4 text-blue-600" />
-            Stored Cloud Documents ({filtered.length})
+        <div className="p-5 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/50">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="font-bold text-slate-900 text-sm flex items-center gap-2 mr-2">
+              <Layers className="w-4 h-4 text-blue-600" />
+              Stored Cloud Documents ({filtered.length})
+            </div>
+            {(["ALL", "TEMPLATE", "ORIGINAL", "SIGNED"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setKindFilter(k)}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  kindFilter === k
+                    ? "bg-blue-600 text-white"
+                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {k === "ALL" ? "All" : k === "TEMPLATE" ? "Templates" : k === "ORIGINAL" ? "Originals" : "Signed PDFs"}
+              </button>
+            ))}
           </div>
           <div className="relative max-w-xs w-full">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

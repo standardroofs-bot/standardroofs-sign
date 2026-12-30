@@ -370,57 +370,65 @@ export default function DashboardClient({
             </button>
           </div>
 
-          <div className="grid sm:grid-cols-3 gap-3 pt-3">
-            <Link
-              href="/templates"
-              className="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group flex items-start gap-2.5"
-            >
-              <div className="w-6 h-6 shrink-0 rounded-md bg-blue-500/25 text-blue-200 flex items-center justify-center font-bold text-[11px]">
-                1
-              </div>
-              <div>
-                <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
-                  Upload Agreement <ArrowRight className="w-3 h-3" />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3">
+            {[
+              {
+                num: 1,
+                done: Boolean(userId),
+                title: "Verify Profile & Security",
+                desc: "Confirm email, mobile (+91), and workspace details.",
+                href: "/settings?tab=profile",
+              },
+              {
+                num: 2,
+                done: templateCount > 0,
+                title: "Create Sample Agreement",
+                desc: "Upload a PDF and drop Signature / Selfie / GPS fields.",
+                href: "/templates/create",
+              },
+              {
+                num: 3,
+                done: initialRequests.length > 0,
+                title: "Send for Signature",
+                desc: "Send via WhatsApp link, Email, or bulk CSV.",
+                href: "/requests/new",
+              },
+              {
+                num: 4,
+                done: initialRequests.some((r) => r.status === "COMPLETED"),
+                title: "Sign & Verify Certificate",
+                desc: "Check completed SHA-256 PDF & QR on /verify.",
+                href: "/verify",
+              },
+            ].map((step) => (
+              <Link
+                key={step.num}
+                href={step.href}
+                className={`p-3 rounded-xl border transition group flex items-start gap-2.5 ${
+                  step.done
+                    ? "bg-emerald-500/15 border-emerald-400/35 hover:bg-emerald-500/20"
+                    : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-blue-400/40"
+                }`}
+              >
+                <div
+                  className={`w-6 h-6 shrink-0 rounded-md flex items-center justify-center font-bold text-[11px] ${
+                    step.done
+                      ? "bg-emerald-500 text-white"
+                      : "bg-blue-500/25 text-blue-200"
+                  }`}
+                >
+                  {step.done ? "✓" : step.num}
                 </div>
-                <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
-                  Any PDF contract, quote, NDA, or work order.
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/templates"
-              className="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group flex items-start gap-2.5"
-            >
-              <div className="w-6 h-6 shrink-0 rounded-md bg-blue-500/25 text-blue-200 flex items-center justify-center font-bold text-[11px]">
-                2
-              </div>
-              <div>
-                <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
-                  Place Signature Fields <ArrowRight className="w-3 h-3" />
+                <div>
+                  <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
+                    {step.title} <ArrowRight className="w-3 h-3" />
+                  </div>
+                  <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                    {step.desc}
+                  </p>
                 </div>
-                <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
-                  Drag signature, date, and Selfie/GPS boxes.
-                </p>
-              </div>
-            </Link>
-
-            <Link
-              href="/requests/new"
-              className="p-3 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-blue-400/40 transition group flex items-start gap-2.5"
-            >
-              <div className="w-6 h-6 shrink-0 rounded-md bg-blue-500/25 text-blue-200 flex items-center justify-center font-bold text-[11px]">
-                3
-              </div>
-              <div>
-                <div className="font-bold text-white text-xs group-hover:text-blue-200 flex items-center gap-1">
-                  Send Link Instantly <ArrowRight className="w-3 h-3" />
-                </div>
-                <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
-                  Deliver via WhatsApp, Email, or SMS.
-                </p>
-              </div>
-            </Link>
+              </Link>
+            ))}
           </div>
         </div>
       )}

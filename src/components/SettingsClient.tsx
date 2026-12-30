@@ -401,6 +401,10 @@ export default function SettingsClient({
               <UserPlus className="w-3.5 h-3.5 text-blue-600" />
               Invite Staff / Team Member
             </div>
+            <p className="text-[11px] text-slate-500">
+              For security (D15), ask invited members to set their own password on first sign-in using Email OTP on{" "}
+              <a href="/forgot-password" className="font-semibold text-blue-600 hover:underline">/forgot-password</a>.
+            </p>
 
             <div className="grid sm:grid-cols-5 gap-2.5 text-xs">
               <input
