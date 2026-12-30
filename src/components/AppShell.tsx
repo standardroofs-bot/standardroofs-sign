@@ -29,6 +29,7 @@ import {
   Infinity as InfinityIcon,
 } from "lucide-react";
 import { BrandLogo, BrandLogoMark } from "@/components/BrandLogo";
+import { getPlanConfig } from "@/lib/plans";
 
 interface NotificationEvent {
   id: string;
@@ -690,7 +691,7 @@ export default function AppShell({ user, children }: AppShellProps) {
                             : "border-blue-200 bg-blue-50 text-[#2563EB]"
                         }`}
                       >
-                        {isAdmin ? "Unlimited Access" : "Personal"}
+                        {isAdmin ? "Unlimited Access" : getPlanConfig(user.activeOrg?.planTier).name}
                       </span>
                     </div>
                   </div>

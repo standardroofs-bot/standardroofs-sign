@@ -78,7 +78,7 @@ const FEATURE_META: Record<
     description: "Send automatic email reminders until all parties finish signing.",
   },
   team_workspace: {
-    label: "Team Management (Up to 10 Users)",
+    label: "Team Management (Up to 15 Users)",
     requiredPlan: "BUSINESS",
     description: "Invite colleagues with Owner, Admin, Member, and Viewer permissions.",
   },

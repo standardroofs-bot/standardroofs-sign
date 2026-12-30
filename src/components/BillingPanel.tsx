@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   CreditCard,
   Download,
@@ -104,6 +105,7 @@ function formatBytes(bytes: number): string {
 }
 
 export default function BillingPanel({ canManageBilling }: { canManageBilling: boolean }) {
+  const router = useRouter();
   const [data, setData] = useState<BillingHistory | null>(null);
   const [loading, setLoading] = useState(true);
   const [cycle, setCycle] = useState<"monthly" | "yearly">("monthly");
@@ -225,6 +227,7 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
                 text: `Payment verified! ${verifyData.planName || "Your plan"} is now active for this workspace.`,
               });
               await loadHistory();
+              router.refresh();
             } catch {
               setMessage({
                 type: "err",
@@ -257,6 +260,7 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
       } else {
         setMessage({ type: "ok", text: result.message || "Billing updated successfully." });
         await loadHistory();
+        router.refresh();
       }
     } catch {
       setMessage({ type: "err", text: "Network error while contacting billing service." });

@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { formatBytes } from "@/lib/types";
+import { getPlanConfig } from "@/lib/plans";
 
 interface DriveFileItem {
   id: string;
@@ -69,7 +70,9 @@ export default function DriveClient({
                   {orgName} — Cloud Storage &amp; Usage
                 </h1>
                 <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200/60 uppercase tracking-wide">
-                  {currentTier}
+                  {currentTier === "SUPER ADMIN · UNLIMITED"
+                    ? currentTier
+                    : getPlanConfig(currentTier).name}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
@@ -78,13 +81,28 @@ export default function DriveClient({
             </div>
           </div>
 
-          <Link
-            href="/settings?tab=billing"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
-          >
-            Upgrade Plan / Manage Billing
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/templates/create"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-800 shadow-2xs transition hover:bg-slate-50"
+            >
+              <FileText className="w-3.5 h-3.5 text-blue-600" />
+              Upload PDF
+            </Link>
+            <Link
+              href="/requests/new"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 shadow-2xs transition hover:bg-emerald-100"
+            >
+              Send for Signature
+            </Link>
+            <Link
+              href="/settings?tab=billing"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+            >
+              Manage Billing
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Meters Grid: Document Cap + Storage Quota */}
