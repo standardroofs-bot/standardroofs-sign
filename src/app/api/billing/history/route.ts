@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getPlanConfig } from "@/lib/plans";
 import { canManageOrganization } from "@/lib/organization-access";
 import { isPlatformOwner } from "@/lib/owner-auth";
+import { getOrgTrackingId, getUserTrackingId } from "@/lib/tracking-id";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -55,6 +56,10 @@ export async function GET() {
 
   return NextResponse.json({
     isSuperAdmin: isOwner,
+    tracking: {
+      userTrackingId: getUserTrackingId(user.id),
+      orgTrackingId: getOrgTrackingId(org.id),
+    },
     plan: {
       id: plan.id,
       name: isOwner ? "Super Admin (Unlimited)" : plan.name,

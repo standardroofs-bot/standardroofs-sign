@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLANS, type PlanTier } from "@/lib/plans";
 import { canManageOrganization } from "@/lib/organization-access";
+import { getOrgTrackingId, getUserTrackingId } from "@/lib/tracking-id";
 
 const TOP_UP_PACKS = {
   PACK_50: { credits: 50, priceInr: 850, label: "50 Document Credits" },
@@ -103,6 +104,9 @@ export async function POST(req: Request) {
       const amountPaise = amountInr * 100;
       const authHeader = `Basic ${Buffer.from(`${rzpKeyId}:${rzpSecret}`).toString("base64")}`;
 
+      const userTrackingId = getUserTrackingId(user.id);
+      const orgTrackingId = getOrgTrackingId(user.activeOrg.id);
+
       const orderRes = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
         headers: {
@@ -112,14 +116,16 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           amount: amountPaise,
           currency: "INR",
-          receipt: `rcpt_${user.activeOrg.id.slice(-6)}_${Date.now().toString().slice(-6)}`,
+          receipt: `${orgTrackingId}_${Date.now().toString().slice(-6)}`.slice(0, 40),
           notes: {
             organizationId: user.activeOrg.id,
+            orgTrackingId,
+            userId: user.id,
+            userTrackingId,
             planTier: targetPlan.id,
             billingCycle,
             creditAmount: isTopUp ? String(topUpCredits) : String(billingCycle === "yearly" ? targetPlan.monthlyDocLimit * 12 : targetPlan.monthlyDocLimit),
             purchaseType: isTopUp ? "TOP_UP" : "SUBSCRIPTION",
-            userId: user.id,
           },
         }),
       });
@@ -145,8 +151,10 @@ export async function POST(req: Request) {
         planName: label,
         creditAmount: isTopUp ? topUpCredits : (billingCycle === "yearly" ? targetPlan.monthlyDocLimit * 12 : targetPlan.monthlyDocLimit),
         orgName: user.activeOrg.name,
+        orgTrackingId,
         userEmail: user.email,
         userName: user.name,
+        userTrackingId,
       });
     }
 

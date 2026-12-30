@@ -41,6 +41,7 @@ interface AdminOrgMember {
 
 interface AdminOrg {
   id: string;
+  trackingId?: string;
   name: string;
   slug: string;
   email: string;
@@ -58,7 +59,7 @@ interface AdminOrg {
   totalTemplates: number;
   memberCount: number;
   members?: AdminOrgMember[];
-  owner: { name: string; email: string } | null;
+  owner: { name: string; email: string; trackingId?: string } | null;
   createdAt: string;
 }
 
@@ -159,10 +160,13 @@ export default function AdminDashboardClient({
   }
 
   const filteredOrgs = organizations.filter((org) => {
+    const q = search.toLowerCase();
     const matchesSearch =
-      org.name.toLowerCase().includes(search.toLowerCase()) ||
-      org.slug.toLowerCase().includes(search.toLowerCase()) ||
-      (org.owner?.email || "").toLowerCase().includes(search.toLowerCase());
+      org.name.toLowerCase().includes(q) ||
+      org.slug.toLowerCase().includes(q) ||
+      (org.trackingId || "").toLowerCase().includes(q) ||
+      (org.owner?.trackingId || "").toLowerCase().includes(q) ||
+      (org.owner?.email || "").toLowerCase().includes(q);
     const matchesTier = filterTier === "ALL" || org.planTier.toUpperCase() === filterTier;
     const matchesStatus = filterStatus === "ALL" || org.status === filterStatus;
     return matchesSearch && matchesTier && matchesStatus;
@@ -600,7 +604,7 @@ export default function AdminDashboardClient({
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-slate-900 text-sm">{org.name}</div>
                       <div className="text-[11px] text-slate-400 font-mono">
-                        slug: /{org.slug}
+                        {org.trackingId ? `${org.trackingId} · ` : ""}slug: /{org.slug}
                       </div>
                     </td>
 

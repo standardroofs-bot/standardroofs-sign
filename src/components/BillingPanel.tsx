@@ -26,8 +26,50 @@ interface BillingTransaction {
   invoiceUrl: string | null;
 }
 
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on?: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
+    };
+  }
+}
+
+let razorpayScriptPromise: Promise<boolean> | null = null;
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+  if (razorpayScriptPromise) return razorpayScriptPromise;
+
+  razorpayScriptPromise = new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => {
+      razorpayScriptPromise = null;
+      resolve(false);
+    };
+    document.body.appendChild(script);
+  });
+
+  return razorpayScriptPromise;
+}
+
 interface BillingHistory {
   isSuperAdmin?: boolean;
+  tracking?: {
+    userTrackingId: string;
+    orgTrackingId: string;
+  };
   plan: {
     id: string;
     name: string;
@@ -121,10 +163,97 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
         return;
       }
       if (result.orderId && result.keyId) {
-        setMessage({
-          type: "ok",
-          text: `Razorpay order ${result.orderId} created (${result.planName}). Complete payment in your configured Razorpay checkout.`,
+        const loaded = await loadRazorpayScript();
+        if (!loaded || !window.Razorpay) {
+          setMessage({
+            type: "err",
+            text: "Unable to load Razorpay Checkout popup. Please disable ad blockers or check your internet connection and try again.",
+          });
+          return;
+        }
+
+        const rzp = new window.Razorpay({
+          key: result.keyId,
+          amount: result.amount,
+          currency: result.currency || "INR",
+          order_id: result.orderId,
+          name: "Standard eSignature",
+          description: result.planName || "Plan Upgrade",
+          prefill: {
+            name: result.userName || "",
+            email: result.userEmail || "",
+          },
+          notes: {
+            orgTrackingId: result.orgTrackingId || data?.tracking?.orgTrackingId || "",
+            userTrackingId: result.userTrackingId || data?.tracking?.userTrackingId || "",
+            planTier: result.planTier || payload.planTier || "",
+          },
+          theme: {
+            color: "#2563EB",
+          },
+          handler: async (response: {
+            razorpay_order_id?: string;
+            razorpay_payment_id?: string;
+            razorpay_signature?: string;
+          }) => {
+            setBusyKey(key);
+            setMessage(null);
+            try {
+              const verifyRes = await fetch("/api/billing/razorpay/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature,
+                  planTier: result.planTier || payload.planTier || "PRO",
+                  billingCycle: result.billingCycle || payload.billingCycle || cycle,
+                  purchaseType: result.purchaseType || "SUBSCRIPTION",
+                  creditAmount: result.creditAmount || 0,
+                }),
+              });
+              const verifyData = await verifyRes.json().catch(() => ({}));
+              if (!verifyRes.ok) {
+                setMessage({
+                  type: "err",
+                  text: verifyData.error || "Payment verification failed. No plan changes were made.",
+                });
+                return;
+              }
+              setMessage({
+                type: "ok",
+                text: `Payment verified! ${verifyData.planName || "Your plan"} is now active for this workspace.`,
+              });
+              await loadHistory();
+            } catch {
+              setMessage({
+                type: "err",
+                text: "Network error while verifying payment. Please refresh in a moment or contact info@standardesignature.com.",
+              });
+            } finally {
+              setBusyKey(null);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setMessage({
+                type: "err",
+                text: "Payment cancelled. No plan changes were made.",
+              });
+              setBusyKey(null);
+            },
+          },
         });
+
+        rzp.on?.("payment.failed", (resp) => {
+          setMessage({
+            type: "err",
+            text: resp.error?.description || "Payment failed. Please try again with a different payment method.",
+          });
+          setBusyKey(null);
+        });
+
+        rzp.open();
       } else {
         setMessage({ type: "ok", text: result.message || "Billing updated successfully." });
         await loadHistory();
@@ -199,6 +328,13 @@ export default function BillingPanel({ canManageBilling }: { canManageBilling: b
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Current Plan</div>
               <div className="mt-1 text-xl font-extrabold text-slate-900">{data.plan.name}</div>
               <div className="mt-1 text-xs text-slate-600">{data.plan.priceLabel}</div>
+              {data.tracking && (
+                <div className="mt-2 pt-2 border-t border-slate-200/70 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-slate-500">
+                  <span>Org: <strong className="text-slate-700">{data.tracking.orgTrackingId}</strong></span>
+                  <span>·</span>
+                  <span>User: <strong className="text-slate-700">{data.tracking.userTrackingId}</strong></span>
+                </div>
+              )}
             </div>
 
             <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">

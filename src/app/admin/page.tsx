@@ -5,6 +5,7 @@ import AppShell from "@/components/AppShell";
 import AdminDashboardClient from "@/components/AdminDashboardClient";
 import { PLANS, PlanTier } from "@/lib/plans";
 import { isPlatformOwner } from "@/lib/owner-auth";
+import { getOrgTrackingId, getUserTrackingId } from "@/lib/tracking-id";
 
 export const dynamic = "force-dynamic";
 
@@ -91,6 +92,7 @@ export default async function AdminPage() {
 
     return {
       id: org.id,
+      trackingId: getOrgTrackingId(org.id),
       name: org.name,
       slug: org.slug,
       email: org.email,
@@ -119,6 +121,7 @@ export default async function AdminPage() {
         ? {
             name: ownerMembership.user.name,
             email: ownerMembership.user.email,
+            trackingId: getUserTrackingId(ownerMembership.user.id),
           }
         : null,
       createdAt: org.createdAt.toISOString(),

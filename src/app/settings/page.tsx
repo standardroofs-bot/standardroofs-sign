@@ -9,6 +9,7 @@ import AccountProfilePanel from "@/components/AccountProfilePanel";
 import DeveloperIntegrationsPanel from "@/components/DeveloperIntegrationsPanel";
 import AgreementTypesPanel from "@/components/AgreementTypesPanel";
 import { UpgradeLockBanner } from "@/components/UpgradeLockBanner";
+import { getOrgTrackingId, getUserTrackingId } from "@/lib/tracking-id";
 
 export const dynamic = "force-dynamic";
 
@@ -122,6 +123,8 @@ export default async function SettingsPage() {
       <AccountProfilePanel
         initialProfile={{
           id: user.id,
+          userTrackingId: getUserTrackingId(user.id),
+          orgTrackingId: getOrgTrackingId(user.activeOrg.id),
           name: user.name,
           email: user.email,
           mobileNumber: account?.mobileNumber || "",

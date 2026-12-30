@@ -17,6 +17,8 @@ import {
   Building2,
   LogOut,
   KeyRound,
+  Copy,
+  Check,
 } from "lucide-react";
 import BillingPanel from "@/components/BillingPanel";
 import { PhoneInput } from "@/components/PhoneInput";
@@ -27,6 +29,8 @@ type SettingsTab = "profile" | "security" | "notifications" | "billing" | "works
 interface AccountProfilePanelProps {
   initialProfile: {
     id: string;
+    userTrackingId?: string;
+    orgTrackingId?: string;
     name: string;
     email: string;
     mobileNumber: string;
@@ -112,6 +116,15 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
   const prefsKey = `se_notif_prefs_${initialProfile.id}`;
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
   const [prefsSaved, setPrefsSaved] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  function copyTrackingId(value: string, key: string) {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(value).then(() => {
+      setCopiedId(key);
+      setTimeout(() => setCopiedId((prev) => (prev === key ? null : prev)), 1800);
+    });
+  }
 
   useEffect(() => {
     try {
@@ -380,10 +393,42 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
       {/* Tab 1: Profile & Identity */}
       {tab === "profile" && (
         <div className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">User ID</div>
-              <div className="mt-1 break-all font-mono text-xs font-bold text-slate-900">{initialProfile.id}</div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">User Tracking ID</div>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-slate-900">
+                  {initialProfile.userTrackingId || initialProfile.id}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyTrackingId(initialProfile.userTrackingId || initialProfile.id, "user")}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-blue-700 hover:border-blue-300"
+                  title="Copy User Tracking ID"
+                >
+                  {copiedId === "user" ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
+                  {copiedId === "user" ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Workspace Tracking ID</div>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-slate-900">
+                  {initialProfile.orgTrackingId || "—"}
+                </span>
+                {initialProfile.orgTrackingId && (
+                  <button
+                    type="button"
+                    onClick={() => copyTrackingId(initialProfile.orgTrackingId!, "org")}
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-blue-700 hover:border-blue-300"
+                    title="Copy Workspace Tracking ID"
+                  >
+                    {copiedId === "org" ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
+                    {copiedId === "org" ? "Copied" : "Copy"}
+                  </button>
+                )}
+              </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
               <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
