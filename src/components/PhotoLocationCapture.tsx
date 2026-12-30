@@ -644,9 +644,15 @@ export default function PhotoLocationCapture({
         </div>
 
         {isVerifiedReady && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+          <span
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border ${
+              photoDataUrl || Boolean(location)
+                ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                : "text-slate-600 bg-slate-50 border-slate-200"
+            }`}
+          >
             <CheckCircle2 className="w-4 h-4" />
-            Proof Ready &amp; Sealed
+            {photoDataUrl || Boolean(location) ? "Proof Ready & Sealed" : "Optional · Ready to Capture"}
           </span>
         )}
       </div>

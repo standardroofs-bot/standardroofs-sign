@@ -37,8 +37,18 @@
 .auth-page .auth-label-row a{color:#2867be;font-size:9px}
 .auth-page .auth-input,.auth-page .auth-form input,.auth-page .auth-form select,.auth-page .auth-form textarea{height:42px;padding:0 12px;border:1px solid #d8e1e9;border-radius:2px;color:#243a56;background:#fbfcfd;font-size:10px;outline:0;transition:border-color .18s,box-shadow .18s}
 .auth-page .auth-input:focus,.auth-page .auth-form input:focus,.auth-page .auth-form select:focus,.auth-page .auth-form textarea:focus{border-color:#4e88d6;box-shadow:0 0 0 3px #3981dd18}
-.auth-page .auth-input.pl-10,.auth-page .auth-input-wrap .auth-input{padding-left:39px}
-.auth-page .auth-input-wrap>svg{top:12px;color:#8797aa}
+.auth-page .auth-field{position:relative;display:flex;align-items:center}
+.auth-page .auth-field>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#8797aa;pointer-events:none;z-index:1}
+.auth-page .auth-field>input,.auth-page .auth-input.pl-10,.auth-page .auth-input-wrap .auth-input,.auth-page .auth-input-wrap>input{width:100%;padding-left:42px;padding-right:14px}
+.auth-page .auth-field.has-toggle>input{padding-right:42px}
+.auth-page .auth-input-wrap>svg{top:50%;transform:translateY(-50%);left:13px;color:#8797aa;pointer-events:none}
+.auth-page .auth-phone-group{display:flex;align-items:stretch;width:100%;border:1px solid #d8e1e9;border-radius:8px;background:#fbfcfd;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.auth-page .auth-phone-group:focus-within{border-color:#4e88d6;box-shadow:0 0 0 3px #3981dd18}
+.auth-page .auth-phone-prefix{display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-right:1px solid #d8e1e9;background:#f1f5f9;color:#334155;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.auth-page .auth-phone-prefix svg{color:#64748b;flex-shrink:0}
+.auth-page .auth-phone-group input{flex:1;min-width:0;height:40px;padding:0 12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:14px;color:#243a56;outline:0}
+.auth-page .auth-field-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:480px){.auth-page .auth-field-grid-2{grid-template-columns:1fr}}
 .auth-page .auth-submit{position:relative;margin-top:5px;border:1px solid #2a66bf;background:#215ab0;color:#fff;cursor:pointer}
 .auth-page .auth-submit:hover{background:#2b70d5}
 .auth-page .auth-submit>svg{position:absolute;right:13px;margin:0}
@@ -79,21 +89,19 @@
 .auth-page .auth-legal{font-size:10px;line-height:1.6}
 .auth-page .auth-footer{font-size:10px}
 @media(max-width:780px){
- .auth-page{padding:15px 14px 12px}
- .auth-page .auth-top{margin-bottom:13px}
+ .auth-page{padding:12px 14px calc(16px + env(safe-area-inset-bottom, 0px))}
+ .auth-page .auth-top{margin-bottom:10px}
  .auth-page .auth-top-nav{gap:12px}
- .auth-page .auth-top-nav a{font-size:8px}
- .auth-page .auth-top-nav .auth-back{padding:7px}
+ .auth-page .auth-top-nav a{font-size:12px}
+ .auth-page .auth-top-nav .auth-back{padding:7px 10px}
  .auth-page .auth-layout{display:block;min-height:0;max-width:520px}
- .auth-page .auth-aside{display:flex;min-height:225px;padding:24px 24px 14px}
- .auth-page .auth-aside h1{max-width:370px;margin:14px 0 7px;font-size:35px}
- .auth-page .auth-aside-content>p{max-width:390px;font-size:9px}
- .auth-page .auth-assurances{grid-template-columns:1fr 1fr;gap:8px 13px;margin-top:16px;font-size:8px}
- .auth-page .auth-assurances span:last-child{display:none}
- .auth-page .auth-aside-foot{margin-top:14px;padding-top:10px}
- .auth-page .auth-panel-wrap{padding:25px 20px}
- .auth-page .auth-heading h2{font-size:26px}
- .auth-page .auth-footer{max-width:520px;font-size:7px}
+ .auth-page .auth-aside{display:flex;min-height:0;padding:18px 20px}
+ .auth-page .auth-aside h1{max-width:370px;margin:8px 0 6px;font-size:24px;line-height:1.15}
+ .auth-page .auth-aside-content>p{max-width:390px;font-size:13px;line-height:1.5}
+ .auth-page .auth-assurances,.auth-page .auth-aside-foot{display:none}
+ .auth-page .auth-panel-wrap{padding:22px 18px}
+ .auth-page .auth-heading h2{font-size:22px}
+ .auth-page .auth-footer{max-width:520px;font-size:10px}
 }
 @media(max-width:420px){
  .auth-page .auth-brand{font-size:15px}

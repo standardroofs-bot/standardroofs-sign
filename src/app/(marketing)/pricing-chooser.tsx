@@ -119,6 +119,7 @@ function CellValue({ value }: { value: string }) {
 
 export function PricingChooser({ plans }: { plans: Plan[] }) {
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly");
+  const [currency, setCurrency] = useState<"INR" | "USD">("INR");
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [differencesOnly, setDifferencesOnly] = useState(false);
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
@@ -128,6 +129,15 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
     team: true,
     support: true,
   });
+
+  const formatDisplayPrice = (planName: string, rawPrice: string, yearly: boolean) => {
+    if (currency === "INR" || rawPrice === "Free" || rawPrice === "Contact" || rawPrice === "Custom") {
+      return rawPrice;
+    }
+    if (planName === "Standard") return yearly ? "$72" : "$6";
+    if (planName === "Business") return yearly ? "$216" : "$18";
+    return rawPrice;
+  };
 
   const toggleCard = (name: string) =>
     setExpandedCards((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -175,10 +185,40 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
             </span>
           </button>
         </div>
+
+        <div
+          className="inline-flex items-center rounded-full border border-slate-200 bg-white p-1"
+          role="group"
+          aria-label="Currency selector"
+        >
+          <button
+            type="button"
+            onClick={() => setCurrency("USD")}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              currency === "USD" ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            USD $
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrency("INR")}
+            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              currency === "INR" ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            INR ₹
+          </button>
+        </div>
+
         <p className="text-xs font-medium text-slate-500">
-          {billing === "yearly"
-            ? "Standard: ₹5,988 / year · Business: ₹17,988 / year."
-            : "Standard: ₹499 / month · Business: ₹1,499 / month (up to 10 users)."}
+          {currency === "USD"
+            ? billing === "yearly"
+              ? "Approx. Standard: $58 / year · Business: $173 / year (billed in INR via Razorpay)."
+              : "Approx. Standard: $6 / month · Business: $18 / month (up to 15 users, billed in INR)."
+            : billing === "yearly"
+              ? "Standard: ₹4,790 / year (save 20%) · Business: ₹14,390 / year (save 20%). 1 doc = 1 envelope sent."
+              : "Standard: ₹499 / month · Business: ₹1,499 / month (up to 15 users). 1 doc = 1 envelope sent."}
         </p>
       </div>
 
@@ -186,8 +226,9 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
         {plans.map((p) => {
           const yearly = billing === "yearly";
-          const price = yearly ? p.yearly : p.monthly;
-          const contact = price === "Contact" || price === "Custom";
+          const rawPrice = yearly ? p.yearly : p.monthly;
+          const price = formatDisplayPrice(p.name, rawPrice, yearly);
+          const contact = rawPrice === "Contact" || rawPrice === "Custom";
           const expanded = Boolean(expandedCards[p.name]);
           const allFeatures = [...p.features, ...(p.moreFeatures || [])];
 
@@ -242,11 +283,11 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
                   {p.name === "Standard"
                     ? yearly
                       ? "₹499 × 12 billed annually"
-                      : "Or ₹5,988 billed yearly"
+                      : "Or ₹4,790 billed yearly (save 20%)"
                     : p.name === "Business"
                     ? yearly
                       ? "₹1,499 × 12 billed annually · Up to 10 users"
-                      : "Or ₹17,988 billed yearly · Up to 10 users"
+                      : "Or ₹14,390 billed yearly · Up to 15 users"
                     : p.name === "Personal"
                     ? "No card required"
                     : "White labelling & dedicated support"}
@@ -319,7 +360,7 @@ export function PricingChooser({ plans }: { plans: Plan[] }) {
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead className="sticky top-0 z-10 bg-[#F5F9FF] border-b border-blue-100">
               <tr>
-                <th className="w-[34%] px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <th className="sticky left-0 z-20 bg-[#F5F9FF] w-[34%] min-w-[145px] px-4 sm:px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
                   Features
                 </th>
                 {plans.map((p) => (
@@ -405,7 +446,7 @@ function GroupRows({
       {isOpen &&
         rows.map((row) => (
           <tr key={row.label} className="border-t border-slate-100 hover:bg-blue-50/30">
-            <td className="px-5 py-3.5 text-sm text-slate-700">{row.label}</td>
+            <td className="sticky left-0 z-10 bg-white px-4 sm:px-5 py-3.5 text-sm text-slate-700">{row.label}</td>
             {row.values.map((val, idx) => (
               <td key={`${row.label}-${idx}`} className="px-3 py-3.5 text-center">
                 <CellValue value={val} />

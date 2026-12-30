@@ -11,6 +11,7 @@ import {
   Files,
   ExternalLink,
   Download,
+  Eye,
   PenTool,
   Search,
   FileSpreadsheet,
@@ -64,6 +65,12 @@ interface DashboardClientProps {
   planTier?: string;
   userId?: string;
   userName?: string;
+  userRole?: string;
+  initialView?: "dashboard" | "documents";
+  initialSearch?: string;
+  trialActive?: boolean;
+  trialExpired?: boolean;
+  trialDaysRemaining?: number;
 }
 
 export default function DashboardClient({
@@ -74,7 +81,15 @@ export default function DashboardClient({
   planTier = "FREE",
   userId,
   userName,
+  userRole,
+  initialView = "dashboard",
+  initialSearch = "",
+  trialActive = false,
+  trialExpired = false,
+  trialDaysRemaining = 0,
 }: DashboardClientProps) {
+  const isSuperAdminUser = String(userRole || "").toUpperCase() === "SUPER_ADMIN";
+  const isDocumentsView = initialView === "documents";
   const hour = new Date().getHours();
   const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   const rawName = (userName || "").trim();
@@ -86,7 +101,11 @@ export default function DashboardClient({
   const [availableCredits, setAvailableCredits] = useState(creditBalance);
   const [filterCat, setFilterCat] = useState<string>("ALL");
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
+
+  useEffect(() => {
+    setSearchQuery(initialSearch);
+  }, [initialSearch]);
   const quickstartKey = `se_quickstart_dismissed_${userId || "default"}`;
   const [showQuickstart, setShowQuickstart] = useState<boolean>(true);
 
@@ -226,48 +245,92 @@ export default function DashboardClient({
   return (
     <div className="space-y-5 pb-10">
       {/* Compact Executive SaaS Header with Integrated Plan & Credits Pill */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100/80 text-blue-700 text-[11px] font-bold tracking-wide uppercase mb-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-            Document signing workspace
+            {isDocumentsView ? "All Agreements" : "Document signing workspace"}
           </div>
           <h1 className="text-2xl sm:text-[28px] font-black text-slate-900 tracking-tight leading-tight">
-            {greetingHeading}
+            {isDocumentsView ? "Documents & Agreements" : greetingHeading}
           </h1>
           <p className="text-sm text-slate-500 mt-1 max-w-xl leading-relaxed">
-            Prepare, send, sign, and track agreements with optional selfie and GPS verification.
+            {isDocumentsView
+              ? "Search, filter, track, sign, and download all agreements in one focused view."
+              : "Prepare, send, sign, and track agreements with optional selfie and GPS verification."}
           </p>
         </div>
 
         {/* Right: Plan & Credits Pill + Action Buttons */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 shrink-0">
-          <div
-            className={`inline-flex items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
-              availableCredits > 0
-                ? "border-blue-200 bg-[#F3F7FF] text-slate-800"
-                : "border-amber-300 bg-amber-50 text-amber-900"
-            }`}
-          >
-            <span className="font-bold text-[#2563EB]">{planName}</span>
-            <span className="h-3 w-px bg-slate-300" />
-            <span>
-              <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"} left
-            </span>
-            {(planTier === "FREE" || availableCredits === 0) && (
-              <>
-                <span className="h-3 w-px bg-slate-300" />
-                <Link
-                  href="/settings?tab=billing"
-                  className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
-                >
-                  Upgrade
-                </Link>
-              </>
-            )}
-          </div>
+          {isSuperAdminUser ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+              <span className="font-bold">Super Admin</span>
+              <span className="h-3 w-px bg-emerald-300" />
+              <span>Unlimited Access</span>
+            </div>
+          ) : trialActive ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/settings?tab=billing"
+                className="inline-flex flex-wrap items-center gap-2 rounded-full border border-blue-200 bg-blue-50/90 px-3.5 py-2 text-xs font-semibold text-blue-900 hover:border-blue-300 hover:bg-blue-100/70 transition"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span className="font-bold text-[#2563EB]">
+                  Trial · {trialDaysRemaining} {trialDaysRemaining === 1 ? "day" : "days"} left
+                </span>
+                <span className="h-3 w-px bg-blue-200" />
+                <span>Full Access</span>
+                <span className="h-3 w-px bg-blue-200" />
+                <span>
+                  <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"}
+                </span>
+              </Link>
+              <Link
+                href="/settings?tab=billing"
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-slate-800"
+              >
+                Upgrade Plan
+              </Link>
+            </div>
+          ) : (
+            <div
+              className={`inline-flex flex-wrap items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold ${
+                trialExpired || availableCredits === 0
+                  ? "border-amber-300 bg-amber-50 text-amber-900"
+                  : "border-blue-200 bg-[#F3F7FF] text-slate-800"
+              }`}
+            >
+              <span className={`font-bold ${trialExpired ? "text-amber-800" : "text-[#2563EB]"}`}>
+                {trialExpired ? "Limited Access" : planName}
+              </span>
+              <span className="h-3 w-px bg-slate-300" />
+              <span>
+                <strong>{availableCredits}</strong> {availableCredits === 1 ? "credit" : "credits"} left
+              </span>
+              {(planTier === "FREE" || trialExpired || availableCredits === 0) && (
+                <>
+                  <span className="h-3 w-px bg-slate-300" />
+                  <Link
+                    href="/settings?tab=billing"
+                    className="font-bold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+                  >
+                    Upgrade
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/templates/create"
+              className="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 text-xs font-bold transition shadow-2xs flex items-center gap-1.5"
+            >
+              <FileText className="w-4 h-4 text-emerald-600" />
+              <span>Upload &amp; Send</span>
+            </Link>
             <Link
               href="/templates"
               className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs flex items-center gap-1.5"
@@ -286,8 +349,8 @@ export default function DashboardClient({
         </div>
       </div>
 
-      {/* Compact Collapsible Quickstart Guide (Dismissal Persisted) */}
-      {showQuickstart && (
+      {/* Compact Collapsible Quickstart Guide (Dismissal Persisted, hidden on Documents view) */}
+      {!isDocumentsView && showQuickstart && (
         <div className="bg-gradient-to-r from-[#0F172A] via-[#13264D] to-[#0F172A] px-5 py-4 rounded-2xl text-white shadow-md border border-slate-800 relative overflow-hidden">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
             <div className="flex items-center gap-2">
@@ -362,8 +425,9 @@ export default function DashboardClient({
         </div>
       )}
 
-      {/* World-Class Bento-Grid Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      {/* World-Class Bento-Grid Metric Cards (2x2 on mobile, 4-col on desktop) */}
+      {!isDocumentsView && (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
         {/* Card 1: Total Agreements */}
         <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200/80 shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between">
           <div className="flex items-center justify-between">
@@ -446,6 +510,7 @@ export default function DashboardClient({
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Table Container */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
@@ -494,8 +559,8 @@ export default function DashboardClient({
             </div>
           </div>
 
-          {/* Category Filter Pills (Clean scrollbar hidden) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Category Filter Pills (wrap cleanly on laptop & mobile) */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
               onClick={() => setFilterCat("ALL")}
@@ -561,14 +626,14 @@ export default function DashboardClient({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full min-w-[960px] text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3.5 px-5">Document / Reference</th>
-                  <th className="py-3.5 px-4">Category</th>
-                  <th className="py-3.5 px-4">Signers &amp; Audit Status</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
+                  <th className="py-3.5 px-5 min-w-[220px]">Document / Reference</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Category</th>
+                  <th className="py-3.5 px-4 min-w-[220px]">Signers &amp; Audit Status</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap">Status</th>
+                  <th className="py-3.5 px-5 text-right whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -590,8 +655,8 @@ export default function DashboardClient({
                     </td>
 
                     {/* Category */}
-                    <td className="py-4 px-4 text-xs font-semibold text-slate-600">
-                      <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-[11px]">
+                    <td className="py-4 px-4 text-xs font-semibold text-slate-600 whitespace-nowrap">
+                      <span className="inline-flex whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium text-[11px]">
                         {CATEGORY_LABELS[req.category as DocumentCategory] || req.category}
                       </span>
                     </td>
@@ -602,7 +667,7 @@ export default function DashboardClient({
                         {req.signers.map((s) => (
                           <span
                             key={s.id}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                            className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
                               s.status === "SIGNED"
                                 ? "bg-emerald-50 text-emerald-800 border-emerald-200/80"
                                 : s.status === "VIEWED"
@@ -626,32 +691,32 @@ export default function DashboardClient({
                     </td>
 
                     {/* Overall Status */}
-                    <td className="py-4 px-4">
+                    <td className="py-4 px-4 whitespace-nowrap">
                       {req.status === "COMPLETED" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Completed
                         </span>
                       ) : req.status === "PARTIALLY_SIGNED" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                           Partially Signed
                         </span>
                       ) : ["SENT", "DELIVERED", "VIEWED", "PENDING_SIGNATURE"].includes(req.status) ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
                           Pending Signature
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           {STATUS_LABELS[req.status] || req.status}
                         </span>
                       )}
                     </td>
 
                     {/* Actions */}
-                    <td className="py-4 px-5 text-right">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="py-4 px-5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-2 whitespace-nowrap">
                         {(() => {
                           const nextActive = req.signers.find(
                             (s) => s.status === "PENDING" || s.status === "VIEWED"
@@ -660,7 +725,7 @@ export default function DashboardClient({
                             <Link
                               href={`/s/${nextActive.token}`}
                               target="_blank"
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition"
+                              className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 !text-white text-xs font-bold shadow-xs transition"
                               title={`Sign as ${nextActive.name} (${nextActive.role})`}
                             >
                               <PenTool className="w-3.5 h-3.5 text-blue-300" />
@@ -669,20 +734,33 @@ export default function DashboardClient({
                           ) : null;
                         })()}
 
-                        {req.hasSignedPdf && (
-                          <a
-                            href={`/api/requests/${req.id}/pdf?variant=signed&download=1`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition"
-                            title="Download signed PDF and signing record"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>Signed PDF</span>
-                          </a>
-                        )}
+                        <a
+                          href={`/api/requests/${req.id}/pdf?variant=${req.hasSignedPdf ? "signed" : "original"}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-blue-50 hover:border-blue-200 hover:text-[#2563EB] text-slate-700 text-xs font-semibold transition shadow-2xs"
+                          title={req.hasSignedPdf ? "View signed PDF" : "View document PDF"}
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
+                        </a>
+
+                        <a
+                          href={`/api/requests/${req.id}/pdf?variant=${req.hasSignedPdf ? "signed" : "original"}&download=1`}
+                          className={`inline-flex items-center gap-1 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition ${
+                            req.hasSignedPdf
+                              ? "bg-emerald-600 hover:bg-emerald-700 !text-white"
+                              : "border border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                          }`}
+                          title={req.hasSignedPdf ? "Download signed PDF and signing record" : "Download PDF"}
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>{req.hasSignedPdf ? "Signed PDF" : "Download"}</span>
+                        </a>
 
                         <Link
                           href={`/requests/${req.id}`}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs"
+                          className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition shadow-2xs"
                         >
                           <span>Manage</span>
                           <ExternalLink className="w-3 h-3 text-slate-400" />

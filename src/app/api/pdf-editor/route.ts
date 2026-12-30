@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { normalizePdfBuffer } from "@/lib/pdf";
 import { savePdfBuffer } from "@/lib/storage";
 import { ROLE_COLORS } from "@/lib/types";
+import { sanitizeDbError } from "@/lib/db-error";
 
 export interface TextLineEdit {
   pageNumber: number;
@@ -99,7 +100,7 @@ export async function POST(req: Request) {
   if (!user || !user.activeOrg) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!hasFeature(user.activeOrg.planTier, "pdf_editor", user.role)) {
+  if (!hasFeature(user.activeOrg.planTier, "pdf_editor", user.role, user.activeOrg.createdAt)) {
     return planUpgradeErrorResponse("pdf_editor");
   }
 
@@ -386,23 +387,29 @@ export async function POST(req: Request) {
 
     if (saveAsTemplate) {
       const saved = await savePdfBuffer("uploads", outputName, outBytes);
-      const tpl = await prisma.template.create({
-        data: {
-          organizationId: user.activeOrg.id,
-          name: outputName,
-          category: "GENERAL",
-          pdfPath: saved.relativePath,
-          fileSizeBytes: saved.sizeBytes,
-          pageCount: merged.getPageCount(),
-          originalHash: saved.hash,
-          rolesJson: JSON.stringify([{ name: "Client", color: ROLE_COLORS[0] }]),
-          fieldsJson: "[]",
-          createdById: user.id,
-        },
-      });
-      await prisma.organization.update({
-        where: { id: user.activeOrg.id },
-        data: { storageUsedBytes: { increment: BigInt(saved.sizeBytes) } },
+      // T1: Wrap template creation + storage increment atomically so retries never create orphan duplicates.
+      const tpl = await prisma.$transaction(async (tx) => {
+        const created = await tx.template.create({
+          data: {
+            organizationId: user.activeOrg!.id,
+            name: outputName,
+            category: "GENERAL",
+            pdfPath: saved.relativePath,
+            fileSizeBytes: saved.sizeBytes,
+            pageCount: merged.getPageCount(),
+            originalHash: saved.hash,
+            rolesJson: JSON.stringify([{ name: "Client", color: ROLE_COLORS[0] }]),
+            fieldsJson: "[]",
+            createdById: user.id,
+          },
+          select: { id: true },
+        });
+        await tx.organization.update({
+          where: { id: user.activeOrg!.id },
+          data: { storageUsedBytes: { increment: BigInt(saved.sizeBytes) } },
+          select: { id: true },
+        });
+        return created;
       });
       return NextResponse.json({ templateId: tpl.id }, { status: 201 });
     }
@@ -414,9 +421,14 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
+    const errObj = err as { code?: string; name?: string } | null;
+    if (errObj?.code?.startsWith("P") || errObj?.name?.includes("Prisma")) {
+      const safe = sanitizeDbError(err, { route: "POST /api/pdf-editor", orgId: user.activeOrg?.id });
+      return NextResponse.json({ error: safe.message, code: safe.code }, { status: safe.status });
+    }
     console.error("PDF Editor error:", err);
     return NextResponse.json(
-      { error: "Failed to process PDF file. Ensure it is not password-protected." },
+      { error: "Failed to process PDF file. Ensure it is not password-protected or corrupted." },
       { status: 400 }
     );
   }

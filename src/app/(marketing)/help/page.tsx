@@ -1,3 +1,11 @@
-import { ExtendedPage } from "../extended-page";
-export const metadata = { title: "Help center" };
-export default function HelpPage() { return <ExtendedPage pageKey="help" />; }
+import { HelpCenterClient } from "./HelpCenterClient";
+
+export const metadata = {
+  title: "Help Center",
+  description:
+    "Guides, searchable FAQs, API & webhook documentation, and direct support for Standard eSignature.",
+};
+
+export default function HelpPage() {
+  return <HelpCenterClient />;
+}

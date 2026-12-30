@@ -65,6 +65,15 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileOpen]);
+
   return (
     <div className="marketing-site v4-site">
       <header
@@ -269,9 +278,9 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
             <div className="v4-footer-col">
               <b>Platform</b>
-              <Link href="/how-it-works">Signing studio</Link>
+              <Link href="/how-it-works">How it works</Link>
               <Link href="/features">Product overview</Link>
-              <Link href="/products/document-editor">Capabilities</Link>
+              <Link href="/products/document-editor">Document editor</Link>
               <Link href="/pricing">Pricing</Link>
             </div>
 
@@ -288,6 +297,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
               <b>Resources</b>
               <Link href="/integrations">Integrations</Link>
               <Link href="/developers">Developers</Link>
+              <Link href="/legal-validity">Legal validity (IT Act)</Link>
               <Link href="/trust">Trust center</Link>
               <Link href="/help">Help &amp; FAQs</Link>
             </div>
@@ -303,15 +313,13 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
           <div className="v4-footer-bottom">
             <div className="v4-footer-meta">
-              <span>© {new Date().getFullYear()} Standard eSignature · Designed for business in India</span>
-              <small>
-                Standard eSignature is not UIDAI Aadhaar eSign. Illustrative sample agreements are
-                shown. Privacy and terms pages are drafts awaiting legal review.
-              </small>
+              <span>© {new Date().getFullYear()} Standard eSignature · India-first global e-signing · info@standardesignature.com · +91 96864 75787</span>
             </div>
             <div className="v4-footer-legal-links">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
+              <Link href="/refunds">Refunds</Link>
+              <Link href="/retention">Retention</Link>
               <Link href="/security">Security</Link>
             </div>
           </div>

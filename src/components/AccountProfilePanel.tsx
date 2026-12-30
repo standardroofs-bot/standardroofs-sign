@@ -17,14 +17,22 @@ import {
   Building2,
   LogOut,
   KeyRound,
+  Copy,
+  Check,
+  LifeBuoy,
 } from "lucide-react";
 import BillingPanel from "@/components/BillingPanel";
+import SupportTicketPanel from "@/components/SupportTicketPanel";
+import { PhoneInput } from "@/components/PhoneInput";
+import { formatE164, parseE164 } from "@/lib/countries";
 
-type SettingsTab = "profile" | "security" | "notifications" | "billing" | "workspace";
+type SettingsTab = "profile" | "security" | "notifications" | "billing" | "support" | "workspace";
 
 interface AccountProfilePanelProps {
   initialProfile: {
     id: string;
+    userTrackingId?: string;
+    orgTrackingId?: string;
     name: string;
     email: string;
     mobileNumber: string;
@@ -63,8 +71,8 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
   const searchParams = useSearchParams();
   const urlTab = searchParams.get("tab") as SettingsTab | null;
   const validTabs: SettingsTab[] = workspaceContent
-    ? ["profile", "security", "notifications", "billing", "workspace"]
-    : ["profile", "security", "notifications", "billing"];
+    ? ["profile", "security", "notifications", "billing", "support", "workspace"]
+    : ["profile", "security", "notifications", "billing", "support"];
 
   const [tab, setTab] = useState<SettingsTab>(
     urlTab && validTabs.includes(urlTab) ? urlTab : "profile"
@@ -77,7 +85,11 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
   }, [urlTab]);
 
   // Profile state
+  const parsedPhone = parseE164(initialProfile.mobileNumber);
   const [name, setName] = useState(initialProfile.name);
+  const [phoneCountry, setPhoneCountry] = useState(parsedPhone.country.code);
+  const [phoneDial, setPhoneDial] = useState(parsedPhone.country.dial);
+  const [localPhone, setLocalPhone] = useState(parsedPhone.local);
   const [mobileNumber, setMobileNumber] = useState(initialProfile.mobileNumber);
   const [title, setTitle] = useState(initialProfile.title);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -106,6 +118,15 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
   const prefsKey = `se_notif_prefs_${initialProfile.id}`;
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_PREFS);
   const [prefsSaved, setPrefsSaved] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  function copyTrackingId(value: string, key: string) {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(value).then(() => {
+      setCopiedId(key);
+      setTimeout(() => setCopiedId((prev) => (prev === key ? null : prev)), 1800);
+    });
+  }
 
   useEffect(() => {
     try {
@@ -311,6 +332,7 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
     { id: "security", label: "Security & OTP", icon: Lock },
     { id: "notifications", label: "Notifications", icon: Bell },
     { id: "billing", label: "Plan & Billing", icon: CreditCard },
+    { id: "support", label: "Help & Support", icon: LifeBuoy },
     ...(workspaceContent ? [{ id: "workspace" as const, label: "Workspace & Team", icon: Building2 }] : []),
   ];
 
@@ -342,9 +364,9 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
         </div>
       </div>
 
-      {/* Tab Navigation */}
+      {/* Tab Navigation (smooth horizontal scroll on mobile, zero wrapping/clipping) */}
       <div
-        className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-1"
+        className="flex flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-1"
         role="tablist"
         aria-label="Settings sections"
       >
@@ -357,8 +379,11 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+              onClick={() => {
+                setTab(t.id);
+                router.replace(`/settings?tab=${t.id}`, { scroll: false });
+              }}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2.5 sm:py-2 text-xs font-bold transition ${
                 active
                   ? "bg-[#2563EB] text-white shadow-sm"
                   : "text-slate-600 hover:bg-white hover:text-[#2563EB]"
@@ -374,10 +399,42 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
       {/* Tab 1: Profile & Identity */}
       {tab === "profile" && (
         <div className="space-y-5">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">User ID</div>
-              <div className="mt-1 break-all font-mono text-xs font-bold text-slate-900">{initialProfile.id}</div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">User Tracking ID</div>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-slate-900">
+                  {initialProfile.userTrackingId || initialProfile.id}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => copyTrackingId(initialProfile.userTrackingId || initialProfile.id, "user")}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-blue-700 hover:border-blue-300"
+                  title="Copy User Tracking ID"
+                >
+                  {copiedId === "user" ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
+                  {copiedId === "user" ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Workspace Tracking ID</div>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="font-mono text-xs font-bold text-slate-900">
+                  {initialProfile.orgTrackingId || "—"}
+                </span>
+                {initialProfile.orgTrackingId && (
+                  <button
+                    type="button"
+                    onClick={() => copyTrackingId(initialProfile.orgTrackingId!, "org")}
+                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 hover:text-blue-700 hover:border-blue-300"
+                    title="Copy Workspace Tracking ID"
+                  >
+                    {copiedId === "org" ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
+                    {copiedId === "org" ? "Copied" : "Copy"}
+                  </button>
+                )}
+              </div>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
               <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -437,14 +494,22 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
               </div>
               <div>
                 <label className="mb-1 flex items-center gap-1 text-xs font-semibold text-slate-700">
-                  <Phone size={12} /> Phone / WhatsApp Number
+                  <Phone size={12} /> Phone / WhatsApp Number (E.164)
                 </label>
-                <input
-                  type="tel"
-                  value={mobileNumber}
-                  onChange={(e) => setMobileNumber(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#2563EB] focus:outline-none"
+                <PhoneInput
+                  id="profile-phone"
+                  countryCode={phoneCountry}
+                  onCountryChange={(c) => {
+                    setPhoneCountry(c.code);
+                    setPhoneDial(c.dial);
+                    setMobileNumber(formatE164(c.dial, localPhone));
+                  }}
+                  value={localPhone}
+                  onChange={(next) => {
+                    setLocalPhone(next);
+                    setMobileNumber(formatE164(phoneDial, next));
+                  }}
+                  placeholder={phoneCountry === "IN" ? "98765 43210" : "415 555 0199"}
                 />
               </div>
             </div>
@@ -711,6 +776,11 @@ export default function AccountProfilePanel({ initialProfile, workspaceContent }
       {/* Tab 4: Plan, Credits & Billing */}
       {tab === "billing" && (
         <BillingPanel canManageBilling={initialProfile.canManageBilling} />
+      )}
+
+      {/* Tab 4b: Customer In-App Help & Support Tickets (D23 / REQ-ADD-18) */}
+      {tab === "support" && (
+        <SupportTicketPanel />
       )}
 
       {/* Tab 5: Workspace & Team (unified inside the single Settings card) */}

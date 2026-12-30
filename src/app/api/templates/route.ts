@@ -12,6 +12,7 @@ import {
   convertSpreadsheetToPdf,
 } from "@/lib/convertToPdf";
 import { ROLE_COLORS } from "@/lib/types";
+import { sanitizeDbError } from "@/lib/db-error";
 
 const MAX_TEMPLATE_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_SPREADSHEET_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -51,6 +52,15 @@ export async function POST(req: Request) {
       | "handover"
       | null;
     const file = formData.get("file") as File | null;
+    const structuredContentRaw = String(formData.get("structuredContent") || "").trim();
+    const rolesJsonOverride = String(formData.get("rolesJson") || "").trim();
+
+    if (user.role !== "SUPER_ADMIN" && user.activeOrgRole === "VIEWER") {
+      return NextResponse.json(
+        { error: "Viewers do not have permission to create or publish templates." },
+        { status: 403 }
+      );
+    }
 
     let pdfBuffer: Buffer;
     let defaultName = name;
@@ -102,6 +112,131 @@ export async function POST(req: Request) {
             ? "Fabrication Truss Drawing Approval"
             : "Site Measurement & Handover Certificate";
       }
+    } else if (structuredContentRaw) {
+      const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+      const parsed = JSON.parse(structuredContentRaw) as {
+        title?: string;
+        docTypeLabel?: string;
+        organizationName?: string;
+        clauses?: { heading: string; body: string }[];
+        includeWitnessBlock?: boolean;
+      };
+      const doc = await PDFDocument.create();
+      let page = doc.addPage([595.28, 841.89]); // A4
+      const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+      const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+      let y = 780;
+
+      const safeText = (s: string) =>
+        s
+          .replace(/[\u2013\u2014]/g, "-")
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/\u2022/g, "|")
+          .replace(/[^\x20-\x7E]/g, " ");
+      page.drawText(safeText(parsed.docTypeLabel || "AGREEMENT").toUpperCase(), {
+        x: 50,
+        y,
+        size: 9,
+        font: fontBold,
+        color: rgb(0.145, 0.388, 0.922),
+      });
+      y -= 24;
+      page.drawText(safeText(parsed.title || defaultName || "Untitled Agreement"), {
+        x: 50,
+        y,
+        size: 18,
+        font: fontBold,
+        color: rgb(0.06, 0.09, 0.16),
+      });
+      y -= 18;
+      page.drawText(safeText(`Prepared by ${parsed.organizationName || user.activeOrg.name}`), {
+        x: 50,
+        y,
+        size: 10,
+        font: fontRegular,
+        color: rgb(0.39, 0.45, 0.55),
+      });
+      y -= 24;
+      page.drawLine({
+        start: { x: 50, y },
+        end: { x: 545, y },
+        thickness: 1,
+        color: rgb(0.88, 0.91, 0.94),
+      });
+      y -= 26;
+
+      for (const clause of parsed.clauses || []) {
+        if (y < 140) {
+          page = doc.addPage([595.28, 841.89]);
+          y = 780;
+        }
+        page.drawText(safeText(clause.heading || "Clause"), {
+          x: 50,
+          y,
+          size: 12,
+          font: fontBold,
+          color: rgb(0.06, 0.09, 0.16),
+        });
+        y -= 16;
+        const words = safeText(clause.body || "").split(/\s+/);
+        let line = "";
+        for (const word of words) {
+          const next = line ? `${line} ${word}` : word;
+          if (next.length > 82) {
+            page.drawText(line, { x: 50, y, size: 10, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
+            y -= 14;
+            line = word;
+          } else {
+            line = next;
+          }
+        }
+        if (line) {
+          page.drawText(line, { x: 50, y, size: 10, font: fontRegular, color: rgb(0.2, 0.25, 0.33) });
+          y -= 22;
+        }
+      }
+
+      if (parsed.includeWitnessBlock) {
+        if (y < 180) {
+          page = doc.addPage([595.28, 841.89]);
+          y = 780;
+        }
+        y -= 12;
+        page.drawRectangle({
+          x: 50,
+          y: y - 76,
+          width: 495,
+          height: 84,
+          borderColor: rgb(0.145, 0.388, 0.922),
+          borderWidth: 1,
+          color: rgb(0.95, 0.97, 1),
+        });
+        page.drawText("WITNESS ATTESTATION BLOCK", {
+          x: 64,
+          y: y - 14,
+          size: 9,
+          font: fontBold,
+          color: rgb(0.145, 0.388, 0.922),
+        });
+        page.drawText("I attest that the primary signer executed this document voluntarily and in my presence.", {
+          x: 64,
+          y: y - 32,
+          size: 9,
+          font: fontRegular,
+          color: rgb(0.2, 0.25, 0.33),
+        });
+        page.drawText("Witness Name / Signature: ___________________________   Date: _______________", {
+          x: 64,
+          y: y - 58,
+          size: 9,
+          font: fontRegular,
+          color: rgb(0.2, 0.25, 0.33),
+        });
+      }
+
+      pdfBuffer = Buffer.from(await doc.save());
+      if (!defaultName) defaultName = parsed.title || "Structured Template";
     } else {
       return NextResponse.json(
         { error: "Please upload a PDF file or choose a sample roofing template." },
@@ -114,6 +249,12 @@ export async function POST(req: Request) {
 
     const org = await prisma.organization.findUnique({
       where: { id: user.activeOrg.id },
+      select: {
+        id: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
+        storageQuotaBytes: true,
+      },
     });
     const currentUsed = org?.storageUsedBytes ?? BigInt(0);
     const storageLimit = org?.storageLimitBytes ?? org?.storageQuotaBytes ?? BigInt(1073741824);
@@ -127,10 +268,20 @@ export async function POST(req: Request) {
 
     const requirePhotoLocation = formData.get("requirePhotoLocation") === "true";
 
-    const defaultRoles = [
+    let defaultRoles = [
       { name: "Client", color: ROLE_COLORS[0] },
-      { name: "Standard Roofs Engineer", color: ROLE_COLORS[1] },
+      { name: "Authorized Witness", color: ROLE_COLORS[1], roleType: "WITNESS" },
     ];
+    if (rolesJsonOverride) {
+      try {
+        const parsedRoles = JSON.parse(rolesJsonOverride);
+        if (Array.isArray(parsedRoles) && parsedRoles.length > 0) {
+          defaultRoles = parsedRoles;
+        }
+      } catch {
+        // fallback to defaultRoles
+      }
+    }
 
     const defaultFields = sampleKind
       ? [
@@ -197,13 +348,16 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ template }, { status: 201 });
   } catch (err) {
+    // REQ-OWN-10 / T2: Never expose raw Prisma/ORM errors to end users.
+    const errObj = err as { code?: string; name?: string } | null;
+    if (errObj?.code?.startsWith("P") || errObj?.name?.includes("Prisma")) {
+      const safe = sanitizeDbError(err, { route: "POST /api/templates", orgId: user.activeOrg?.id });
+      return NextResponse.json({ error: safe.message, code: safe.code }, { status: safe.status });
+    }
     console.error("Create template error:", err);
     return NextResponse.json(
       {
-        error:
-          err instanceof Error
-            ? err.message
-            : "Could not process PDF file. Ensure it is a valid PDF.",
+        error: "Could not process PDF file. Please ensure it is a valid, uncorrupted PDF under 25 MB.",
       },
       { status: 400 }
     );

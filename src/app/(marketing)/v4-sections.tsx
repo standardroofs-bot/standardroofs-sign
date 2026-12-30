@@ -848,7 +848,7 @@ const v4Plans = [
     name: "Standard",
     qty: "100 DOCUMENTS / MONTH",
     monthly: "₹499",
-    yearly: "₹5,988",
+    yearly: "₹4,790",
     suffix: "/ month",
     detail: "Built for solo operators & consultants needing verified signing.",
     cta: "Choose Standard",
@@ -866,7 +866,7 @@ const v4Plans = [
     name: "Business",
     qty: "500 DOCUMENTS / MONTH",
     monthly: "₹1,499",
-    yearly: "₹17,988",
+    yearly: "₹14,390",
     suffix: "/ month",
     detail: "For growing teams up to 10 users managing daily approvals.",
     cta: "Choose Business",
@@ -943,7 +943,7 @@ export function PricingV4Section() {
                 </button>
               ))}
             </div>
-            <small>Standard: ₹499/mo (₹5,988/yr) · Business: ₹1,499/mo (₹17,988/yr)</small>
+            <small>Standard: ₹499/mo (₹4,790/yr) · Business: ₹1,499/mo (₹14,390/yr)</small>
           </div>
         </div>
 

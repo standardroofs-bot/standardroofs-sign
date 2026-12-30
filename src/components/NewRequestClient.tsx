@@ -40,6 +40,7 @@ interface SignerDraft {
   name: string;
   email: string;
   phone: string;
+  action?: string;
 }
 
 interface BulkResultItem {
@@ -112,6 +113,16 @@ export default function NewRequestClient({
         name: "",
         email: "",
         phone: "",
+        action:
+          r.roleType === "WITNESS" || /witness/i.test(r.name)
+            ? "Signs with witness"
+            : r.roleType === "APPROVER"
+            ? "Approver"
+            : r.roleType === "IN_PERSON_SIGNER"
+            ? "In-person signer"
+            : r.roleType === "MANAGES_RECIPIENTS"
+            ? "Manages recipients"
+            : "Needs to sign",
       }))
     );
   }, [selectedTemplateId, templates]);
@@ -222,10 +233,10 @@ export default function NewRequestClient({
           Upload a PDF document first and place your signature fields.
         </p>
         <Link
-          href="/templates"
-          className="inline-block mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-xs transition"
+          href="/templates/create"
+          className="inline-block mt-4 px-4 py-2.5 rounded-xl bg-[#2563EB] !text-white text-sm font-semibold hover:bg-[#1D4ED8] shadow-xs transition"
         >
-          Upload Document →
+          Create Template →
         </Link>
       </div>
     );
@@ -403,13 +414,60 @@ export default function NewRequestClient({
         {/* Recipients */}
         {mode === "SINGLE" ? (
           <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={signingOrder === "SEQUENTIAL"}
+                  onChange={(e) => setSigningOrder(e.target.checked ? "SEQUENTIAL" : "PARALLEL")}
+                  className="rounded border-slate-300 text-[#2563EB]"
+                />
+                Send in order
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setSigners((prev) => [
+                    ...prev,
+                    { role: `Recipient ${prev.length + 1}`, name: "", email: "", phone: "" },
+                  ])
+                }
+                className="text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+              >
+                + Add recipient
+              </button>
+            </div>
+
             {signers.map((signer, idx) => (
               <div
                 key={`${signer.role}-${idx}`}
                 className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
               >
-                <div className="text-xs font-bold text-blue-700 uppercase">
-                  {signer.role}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-md bg-blue-100 text-[#2563EB] text-[11px] font-bold flex items-center justify-center">
+                      {idx + 1}
+                    </span>
+                    <span className="text-xs font-bold text-slate-800 uppercase">{signer.role}</span>
+                  </div>
+                  <select
+                    aria-label={`Action for ${signer.role}`}
+                    value={signer.action || "Needs to sign"}
+                    onChange={(e) =>
+                      setSigners((prev) =>
+                        prev.map((s, i) =>
+                          i === idx ? { ...s, action: e.target.value } : s
+                        )
+                      )
+                    }
+                    className="h-7 px-2 rounded-lg border border-slate-200 bg-white text-[11px] font-medium text-slate-700"
+                  >
+                    <option>Needs to sign</option>
+                    <option>In-person signer</option>
+                    <option>Signs with witness</option>
+                    <option>Approver</option>
+                    <option>Manages recipients</option>
+                  </select>
                 </div>
                 <div className="grid sm:grid-cols-3 gap-2.5">
                   <input
@@ -457,23 +515,84 @@ export default function NewRequestClient({
             ))}
           </div>
         ) : (
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">
-              Paste Recipients (one per line:{" "}
-              <code className="font-mono bg-slate-100 px-1 rounded">
-                Name, +919876543210, email@domain.com
-              </code>
-              )
-            </label>
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-slate-700">
+                Recipients (paste or upload CSV:{" "}
+                <code className="font-mono bg-slate-100 px-1 rounded">
+                  Name, +919876543210, email@example.com
+                </code>
+                )
+              </label>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const csv =
+                      "name,phone,email\nKarthik R,+919876543210,karthik@example.com\nAnitha M,+919842211223,anitha@example.com\n";
+                    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "bulk-recipients-template.csv";
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-[11px] font-semibold text-slate-700 cursor-pointer"
+                >
+                  Download CSV Template
+                </button>
+                <label className="px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[11px] font-semibold text-blue-700 cursor-pointer">
+                  Upload CSV
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const text = String(reader.result || "")
+                          .split(/\r?\n/)
+                          .filter((l, idx) => idx > 0 || !/^name\s*[,;]/i.test(l.trim()))
+                          .filter((l) => l.trim().length > 0)
+                          .join("\n");
+                        setBulkText(text);
+                      };
+                      reader.readAsText(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            </div>
             <textarea
               rows={5}
               value={bulkText}
               onChange={(e) => setBulkText(e.target.value)}
-              placeholder={`Karthik R, +919876543210, karthik@gmail.com\nSuresh K, +919842211223\nAnitha M, anitha@standardroofs.in`}
+              placeholder={`Karthik R, +919876543210, karthik@example.com\nSuresh K, +919842211223\nAnitha M, anitha@example.com`}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
             />
+            {bulkText.trim() && (() => {
+              const rows = bulkText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+              const parsed = parseBulkText();
+              const invalidCount = Math.max(0, rows.length - parsed.length);
+              return (
+                <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                  <span className="font-semibold text-emerald-700">
+                    {parsed.length} valid recipient{parsed.length === 1 ? "" : "s"} ready
+                  </span>
+                  {invalidCount > 0 && (
+                    <span className="font-semibold text-rose-600">
+                      {invalidCount} invalid row{invalidCount === 1 ? "" : "s"} skipped (need name + phone or email)
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
             <div className="text-[11px] text-slate-500">
-              Each person gets their own private document copy &amp; tracking record.
+              Each valid recipient gets their own private document copy &amp; tracking record.
             </div>
           </div>
         )}
@@ -733,22 +852,31 @@ export default function NewRequestClient({
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-sm cursor-pointer shadow-md shadow-blue-600/20 transition"
-        >
-          {submitting ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Send className="w-4 h-4" />
-          )}
-          <span>
-            {mode === "BULK"
-              ? "Generate All Signing Links"
-              : "Send & Get Signing Links"}
-          </span>
-        </button>
+        {/* Sticky Bottom Action Bar */}
+        <div className="sticky bottom-3 z-10 flex items-center justify-end gap-2.5 rounded-xl border border-slate-200 bg-white/95 backdrop-blur-md p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-lg">
+          <Link
+            href="/dashboard"
+            className="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+          >
+            Close
+          </Link>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex items-center justify-center gap-2 py-2.5 px-6 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-60 text-white font-semibold text-sm cursor-pointer shadow-sm shadow-blue-600/25 transition"
+          >
+            {submitting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
+            <span>
+              {mode === "BULK"
+                ? "Generate All Signing Links"
+                : "Continue"}
+            </span>
+          </button>
+        </div>
       </form>
     </div>
   );

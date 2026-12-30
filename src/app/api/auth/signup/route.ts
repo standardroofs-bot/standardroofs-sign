@@ -12,8 +12,16 @@ export async function POST(req: Request) {
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const mobileNumber = String(body.mobileNumber || body.phone || "").trim();
-    const gstin = String(body.gstin || "").trim();
+    const mobileRaw = String(body.mobileNumber || body.phone || "").trim();
+    const cleanedDigits = mobileRaw.replace(/\D/g, "");
+    const mobileNumber = mobileRaw.startsWith("+")
+      ? `+${cleanedDigits}`
+      : cleanedDigits
+        ? `+${cleanedDigits}`
+        : "";
+    const gstin = String(body.gstin || "").trim().toUpperCase();
+    const designation = String(body.designation || "").trim().slice(0, 80);
+    const cityState = String(body.cityState || "").trim().slice(0, 120);
 
     let companyName = String(body.companyName || "").trim();
     if (accountType === "PERSONAL") {
@@ -34,9 +42,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (accountType === "PERSONAL" && !mobileNumber) {
+    if (!/^\+[1-9]\d{6,14}$/.test(mobileNumber)) {
       return NextResponse.json(
-        { error: "A mobile number is required for a Personal Account." },
+        { error: "Please enter a valid international phone number in E.164 format." },
         { status: 400 }
       );
     }
@@ -60,7 +68,9 @@ export async function POST(req: Request) {
     const passwordHash = await bcrypt.hash(password, 12);
     const freePlan = PLANS.FREE;
 
-    // Reset date 1 month from now
+    // Reset date 1 month from now & 14-day full-access trial window
+    const now = new Date();
+    const trialEndsAt = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000);
     const resetDate = new Date();
     resetDate.setMonth(resetDate.getMonth() + 1);
 
@@ -73,6 +83,7 @@ export async function POST(req: Request) {
           email,
           phone: mobileNumber,
           mobileNumber,
+          address: accountType === "BUSINESS" ? cityState : "",
           accountType,
           gstin,
           planTier: freePlan.id,
@@ -81,6 +92,8 @@ export async function POST(req: Request) {
           creditBalance: initialCredits,
           docsSentThisMonth: 0,
           billingCycleResetAt: resetDate,
+          trialStartedAt: now,
+          trialEndsAt,
           plan: "STARTER_10GB",
           storageQuotaBytes: freePlan.storageLimitBytes,
         },
@@ -94,7 +107,7 @@ export async function POST(req: Request) {
           accountType,
           passwordHash,
           role: "ADMIN",
-          title: accountType === "PERSONAL" ? "Personal" : "Owner / MD",
+          title: accountType === "PERSONAL" ? "Personal" : designation || "Owner / MD",
           activeOrgId: org.id,
           memberships: {
             create: {

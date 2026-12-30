@@ -674,7 +674,7 @@ export async function generateSampleRoofingPdf(
       color: rgb(0.84, 0.87, 0.92),
     }
   );
-  page.drawText("Ph: +91-86084-75787  |  Email: info@standardroofs.in", {
+  page.drawText("Email: info@standardesignature.com  |  Web: standardesignature.com", {
     x: 42,
     y: height - 78,
     size: 8.5,

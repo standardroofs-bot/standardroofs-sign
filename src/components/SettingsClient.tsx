@@ -253,11 +253,19 @@ export default function SettingsClient({
           </div>
         </div>
 
-        {/* WhatsApp & SMS Webhook / API Gateways */}
+        {/* WhatsApp & SMS Webhook / API Gateways (D14: Platform vs BYO clarity) */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
           <div className="font-bold text-slate-900 text-sm flex items-center gap-2">
             <Phone className="w-4 h-4 text-emerald-700" />
-            3. Automated Dispatch Gateways (WhatsApp Cloud &amp; SMS)
+            3. Automated Dispatch Gateways — Bring Your Own (BYO)
+          </div>
+          <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 text-xs text-slate-700 space-y-1">
+            <div>
+              <strong className="text-slate-900">Platform Default:</strong> Email delivery and manual 1-click WhatsApp signing links work out of the box with zero setup.
+            </div>
+            <div>
+              <strong className="text-slate-900">Bring Your Own (BYO) Automation:</strong> Enter your own Meta WhatsApp Cloud API or Fast2SMS / MSG91 credentials below for automated dispatch. Automated Indian SMS requires a DLT-registered sender ID &amp; approved template.
+            </div>
           </div>
           <div className="pt-3 border-t border-emerald-100 space-y-3">
             <p className="text-xs font-bold text-slate-800">WhatsApp Business Cloud API (organization override)</p>

@@ -48,9 +48,6 @@ export function AuthFrame({
           <Link aria-current={mode === "signup" ? "page" : undefined} href="/signup">
             Create Account
           </Link>
-          <Link className="auth-back" href="/">
-            Website
-          </Link>
         </nav>
       </div>
 

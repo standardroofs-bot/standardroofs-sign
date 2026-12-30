@@ -78,7 +78,7 @@ const FEATURE_META: Record<
     description: "Send automatic email reminders until all parties finish signing.",
   },
   team_workspace: {
-    label: "Team Management (Up to 10 Users)",
+    label: "Team Management (Up to 15 Users)",
     requiredPlan: "BUSINESS",
     description: "Invite colleagues with Owner, Admin, Member, and Viewer permissions.",
   },
@@ -138,16 +138,94 @@ const TIER_RANK: Record<PlanTier, number> = {
   PRIVATE_VAULT: 3,
 };
 
+export const TRIAL_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface TrialStatus {
+  isSuperAdmin: boolean;
+  isPaidPlan: boolean;
+  isTrialActive: boolean;
+  isTrialExpired: boolean;
+  daysRemaining: number;
+  trialEndsAt: Date | null;
+  statusLabel: string;
+}
+
 export function isSuperAdmin(userRole?: string | null): boolean {
   return String(userRole || "").toUpperCase() === "SUPER_ADMIN";
+}
+
+export function getTrialStatus(
+  orgCreatedAt?: Date | string | null,
+  planTier?: string | null,
+  userRole?: string | null
+): TrialStatus {
+  if (isSuperAdmin(userRole)) {
+    return {
+      isSuperAdmin: true,
+      isPaidPlan: true,
+      isTrialActive: false,
+      isTrialExpired: false,
+      daysRemaining: TRIAL_DAYS,
+      trialEndsAt: null,
+      statusLabel: "Super Admin · Unlimited Access",
+    };
+  }
+
+  const plan = getPlanConfig(planTier);
+  if (plan.id !== "FREE") {
+    return {
+      isSuperAdmin: false,
+      isPaidPlan: true,
+      isTrialActive: false,
+      isTrialExpired: false,
+      daysRemaining: 0,
+      trialEndsAt: null,
+      statusLabel: plan.name,
+    };
+  }
+
+  const createdMs = orgCreatedAt ? new Date(orgCreatedAt).getTime() : NaN;
+  if (!Number.isFinite(createdMs)) {
+    return {
+      isSuperAdmin: false,
+      isPaidPlan: false,
+      isTrialActive: false,
+      isTrialExpired: true,
+      daysRemaining: 0,
+      trialEndsAt: null,
+      statusLabel: "Limited Access",
+    };
+  }
+
+  const trialEndsMs = createdMs + TRIAL_DAYS * DAY_MS;
+  const remainingMs = trialEndsMs - Date.now();
+  const daysRemaining = remainingMs > 0 ? Math.max(1, Math.ceil(remainingMs / DAY_MS)) : 0;
+  const isTrialActive = remainingMs > 0;
+
+  return {
+    isSuperAdmin: false,
+    isPaidPlan: false,
+    isTrialActive,
+    isTrialExpired: !isTrialActive,
+    daysRemaining,
+    trialEndsAt: new Date(trialEndsMs),
+    statusLabel: isTrialActive
+      ? `Trial · ${daysRemaining} ${daysRemaining === 1 ? "day" : "days"} left · Full Access`
+      : "Trial ended · Limited Access",
+  };
 }
 
 export function hasFeature(
   planTier: string | null | undefined,
   feature: FeatureKey,
-  userRole?: string | null
+  userRole?: string | null,
+  orgCreatedAt?: Date | string | null
 ): boolean {
   if (isSuperAdmin(userRole)) return true;
+  if (orgCreatedAt && getTrialStatus(orgCreatedAt, planTier, userRole).isTrialActive) {
+    return true;
+  }
   const current = getPlanConfig(planTier).id;
   const required = FEATURE_META[feature].requiredPlan;
   return TIER_RANK[current] >= TIER_RANK[required];
@@ -163,12 +241,13 @@ export function getFeatureMeta(feature: FeatureKey) {
 
 export function getPlanEntitlements(
   planTier: string | null | undefined,
-  userRole?: string | null
+  userRole?: string | null,
+  orgCreatedAt?: Date | string | null
 ): Record<FeatureKey, boolean> {
   const keys = Object.keys(FEATURE_META) as FeatureKey[];
   return keys.reduce(
     (acc, key) => {
-      acc[key] = hasFeature(planTier, key, userRole);
+      acc[key] = hasFeature(planTier, key, userRole, orgCreatedAt);
       return acc;
     },
     {} as Record<FeatureKey, boolean>

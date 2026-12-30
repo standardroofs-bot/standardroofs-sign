@@ -6,7 +6,10 @@ import { hasFeature } from "@/lib/entitlements";
 import AppShell from "@/components/AppShell";
 import SettingsClient from "@/components/SettingsClient";
 import AccountProfilePanel from "@/components/AccountProfilePanel";
+import DeveloperIntegrationsPanel from "@/components/DeveloperIntegrationsPanel";
+import AgreementTypesPanel from "@/components/AgreementTypesPanel";
 import { UpgradeLockBanner } from "@/components/UpgradeLockBanner";
+import { getOrgTrackingId, getUserTrackingId } from "@/lib/tracking-id";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +29,48 @@ export default async function SettingsPage() {
       orderBy: { createdAt: "asc" },
     }),
     prisma.user.findUnique({ where: { id: user.id }, select: { googleSubject: true, mobileNumber: true } }),
-    prisma.organization.findUnique({ where: { id: user.activeOrg.id } }),
+    prisma.organization.findUnique({
+      where: { id: user.activeOrg.id },
+      select: {
+        id: true,
+        name: true,
+        tagline: true,
+        website: true,
+        email: true,
+        phone: true,
+        address: true,
+        publicBaseUrl: true,
+        smtpHost: true,
+        smtpPort: true,
+        smtpUser: true,
+        smtpPass: true,
+        smtpFrom: true,
+        whatsappWebhookUrl: true,
+        whatsappPhoneNumberId: true,
+        whatsappBusinessAccountId: true,
+        whatsappApiToken: true,
+        smsWebhookUrl: true,
+        fast2smsApiKey: true,
+      },
+    }),
   ]);
   const settings = user.role === "SUPER_ADMIN" ? globalSettings : null;
 
   const currentMembership = memberships.find((m) => m.userId === user.id);
   const activeRole = currentMembership?.role || user.role;
   const planConfig = getPlanConfig(user.activeOrg.planTier);
-  const canManageTeam = user.role === "SUPER_ADMIN" || hasFeature(user.activeOrg.planTier, "team_workspace");
+  const canManageTeam = hasFeature(
+    user.activeOrg.planTier,
+    "team_workspace",
+    user.role,
+    user.activeOrg.createdAt
+  );
+  const canUseApi = hasFeature(
+    user.activeOrg.planTier,
+    "api_limited",
+    user.role,
+    user.activeOrg.createdAt
+  );
 
   const users = memberships.map((m) => ({
     id: m.user.id,
@@ -76,6 +113,8 @@ export default async function SettingsPage() {
         initialUsers={users}
         currentUserRole={activeRole}
       />
+      <DeveloperIntegrationsPanel canUseApi={canUseApi} />
+      <AgreementTypesPanel />
     </>
   ) : null;
 
@@ -84,6 +123,8 @@ export default async function SettingsPage() {
       <AccountProfilePanel
         initialProfile={{
           id: user.id,
+          userTrackingId: getUserTrackingId(user.id),
+          orgTrackingId: getOrgTrackingId(user.activeOrg.id),
           name: user.name,
           email: user.email,
           mobileNumber: account?.mobileNumber || "",

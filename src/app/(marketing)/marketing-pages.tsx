@@ -406,7 +406,7 @@ export function PricingPage() {
       name: "Standard",
       qty: "100 documents / month",
       monthly: "₹499",
-      yearly: "₹5,988",
+      yearly: "₹4,790",
       suffix: "/ mo",
       detail: "Everything solo operators and consultants need for verified signing.",
       features: [
@@ -426,7 +426,7 @@ export function PricingPage() {
       name: "Business",
       qty: "500 documents / month",
       monthly: "₹1,499",
-      yearly: "₹17,988",
+      yearly: "₹14,390",
       suffix: "/ mo",
       detail: "Built for growing teams up to 10 users managing daily agreements.",
       features: [

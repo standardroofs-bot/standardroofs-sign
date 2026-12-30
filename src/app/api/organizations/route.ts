@@ -119,7 +119,7 @@ export async function POST(req: Request) {
         { status: 403 }
       );
     }
-    if (!hasFeature(user.activeOrg.planTier, "team_workspace", user.role)) {
+    if (!hasFeature(user.activeOrg.planTier, "team_workspace", user.role, user.activeOrg.createdAt)) {
       return planUpgradeErrorResponse("team_workspace");
     }
 
